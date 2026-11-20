@@ -130,6 +130,17 @@ Captura de pe iPhone a arătat suprapunerea a două seturi de controale: bara Ap
 
 Verificat cu WebKit pe preview + producție: `T+6s bară ascunsă + toast failover`, `T+33s comutare Atlas→Vega`, 0 erori din aplicație. Deployment producție: `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH`, commit `63007f5`.
 
+### 9.3 Meniuri pe mobil (20 nov 2026, 21:55) — meniul Surse tăiat de margini, rezolvat
+
+Captura de pe iPhone a arătat meniul Surse **ieșind din player** (rândurile Wing/Orion/Atlas/Vega invizibile, deasupra containerului) și meta-ul „Odiseea · Lyra" suprapus pe sliderul de volum. Cauza: meniul era poziționat absolut cu `max-height: min(62vh, 480px)` — mai înalt decât playerul de mobil (~200 px). Remediat:
+
+- **layer flex în container** (`inset:0` + `align-items:flex-end`) cu `max-height:100%` pe meniu → meniul nu poate niciodată depăși playerul; conținutul se scroll-ează intern (`overscroll-behavior: contain`, touch scrolling nativ);
+- **overlay dim** (rgba 0,52) când meniul e deschis + **închidere la tap pe fundal** (nu pe card);
+- **scroll automat la rândul activ** la deschidere (centrare deterministă pe geometrie, funcționează pe WebKit/Safari);
+- **mobil compact (<640 px)**: player-meta ascunsă (suprapunere volum), slider volum ascuns (mute rămâne), time-inline ascuns (timeline-ul arată deja timpul), padding-uri reduse.
+
+Verificat geometric cu WebKit iPhone (390×844): `menuInContainer:true`, rând activ vizibil+centrat (`Atlas · 1 sursă ✓`), ultimul rând (Vidking) accesibil prin scroll, overlay activ, închidere la tap pe fundal (touch + mouse). Captură: `docs/player-menu-mobile.png`. Deployment producție: `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5`, commit `644862e`.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
@@ -143,7 +154,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (target production, creat 20 nov 2026, 21:44 UTC, alias https://cadru-stream.vercel.app — UX player pe embed + failover iframe; verificat cu WebKit headless).
-- **Deploymenturi anterioare:** `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială), preview-uri `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`, cadru-stream-ee607aret.
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) + docs.
+- **Deployment PRODUCȚIE (actual):** `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (target production, creat 20 nov 2026, 21:55 UTC, alias https://cadru-stream.vercel.app — meniuri mobile în-container; verificat cu WebKit headless).
+- **Deploymenturi anterioare:** `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială), preview-uri `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`, cadru-stream-ee607aret, cadru-stream-kexz3wnxv.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) + docs.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
