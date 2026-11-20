@@ -45,6 +45,44 @@ export function isAllowedUpstream(rawUrl: string): boolean {
   }
 }
 
+/**
+ * Verificare de sanitate pentru upstream-urile Wing semnate cu flag-ul „w=1".
+ * Gatewayul lane-urilor rotește CDNs arbitrate, deci aici nu există allowlist
+ * static: https obligatoriu, fără gazde locale/internale/IP literal, hostname
+ * public rezonabil. URL-ul a ajuns aici doar printr-o semnătură validă emisă de
+ * rezolvatorul nostru server-side.
+ */
+export function isSaneWingUpstream(rawUrl: string): boolean {
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    if (!host || host.length > 253) return false;
+    if (BLOCKED_HOSTS.has(host)) return false;
+    if (host === "*.localhost" || host.endsWith(".localhost")) return false;
+    if (host.endsWith(".internal") || host.endsWith(".local") || host.endsWith(".home.arpa")) return false;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      // IP literal public refuzat prin politcă — lane-urile trimit hostnameuri
+      return false;
+    }
+    if (host.includes(":")) return false;
+    if (!host.includes(".")) return false;
+    if (/^(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(host)) return false;
+    if (host.startsWith("169.254.")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Headerele de origine cerute de CDNs-urile lane-urilor Wing (manifest + segmente + subtitrări). */
+export const WING_CDN_HEADERS: Record<string, string> = {
+  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  referer: "https://cinejoy.pk/",
+  origin: "https://cinejoy.pk",
+  accept: "*/*",
+};
+
 export function assertAllowedUpstream(rawUrl: string): string {
   if (!isAllowedUpstream(rawUrl)) {
     throw new Error(`Upstream nepermis: ${new URL(rawUrl, "https://x.invalid").host || "invalid"}`);

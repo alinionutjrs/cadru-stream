@@ -1,13 +1,14 @@
 import { NextRequest } from "next/server";
 import { verifyProxyUrl } from "@/lib/signing";
-import { assertAllowedUpstream } from "@/lib/proxy-guard";
+import { assertAllowedUpstream, isSaneWingUpstream, WING_CDN_HEADERS } from "@/lib/proxy-guard";
 import { srtToVtt } from "@/lib/subtitle-file";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Proxy subtitrări: descarcă de la furnizor (gzip gestionat automat),
- * decodare UTF-8, conversie SRT → WebVTT cu diacritice corecte.
+ * decodare UTF-8, conversie SRT → WebVTT cu diacritice corecte. Modul wing
+ * adaugă headerele de origine cerute de CDNs-urile lane-urilor.
  */
 export async function GET(request: NextRequest) {
   const params = new URL(request.url).searchParams;
@@ -15,16 +16,22 @@ export async function GET(request: NextRequest) {
   if (!verified.ok) {
     return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403 });
   }
+  const wing = verified.wing;
   let target: URL;
   try {
-    target = new URL(assertAllowedUpstream(verified.target));
+    if (wing) {
+      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403 });
+    } else {
+      assertAllowedUpstream(verified.target);
+    }
+    target = new URL(verified.target);
   } catch {
     return new Response("Upstream nepermis.", { status: 403 });
   }
 
   try {
     const upstream = await fetch(target, {
-      headers: { "user-agent": "CADRUStream/2.0", accept: "*/*" },
+      headers: wing ? { ...WING_CDN_HEADERS } : { "user-agent": "CADRUStream/2.0", accept: "*/*" },
       signal: AbortSignal.timeout(20000),
       cache: "no-store",
     });

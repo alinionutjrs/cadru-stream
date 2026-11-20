@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
-import { createHmac } from "node:crypto";
-import { verifyProxyUrl } from "@/lib/signing";
-import { assertAllowedUpstream, withUpstreamSlot } from "@/lib/proxy-guard";
+import { verifyProxyUrl, signProxyUrl } from "@/lib/signing";
+import { assertAllowedUpstream, isSaneWingUpstream, WING_CDN_HEADERS, withUpstreamSlot } from "@/lib/proxy-guard";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Proxy playlist HLS: resemnează TOATE URI-urile din m3u8 (variante, segmente,
- * init, subtitrări, chei) cu URL-uri semnate — mecanism identic cu originalul
- * (u=<b64url>&exp=<unix>&sig=<hmac>), într-o singură trecere.
+ * init, subtitrări, chei) cu URL-uri semnate — într-o singură trecere. Modul
+ * wing (flag semnat w=1) propagă statutul pe toate URI-urile copil și cere
+ * upstream-ului headerele de origine ale CDNs-urilor lane-urilor.
  */
 
 type ProxyKind = "playlist" | "seg" | "sub";
@@ -19,17 +19,10 @@ function classify(line: string): ProxyKind {
   return "seg";
 }
 
-function signTarget(kind: ProxyKind, target: string): string {
-  const secret = process.env.MEDIA_SIGNING_SECRET || "cadru-dev-signing-secret";
-  const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 4;
-  const sig = createHmac("sha256", secret).update(`${kind}:${target}:${exp}`).digest("base64url");
-  return `/api/proxy/${kind}?u=${Buffer.from(target).toString("base64url")}&exp=${exp}&sig=${sig}`;
-}
-
-function rewriteUri(uri: string, base: URL): string | null {
+function rewriteUri(uri: string, base: URL, wing: boolean): string | null {
   try {
     const resolved = new URL(uri, base).toString();
-    return signTarget(classify(uri), resolved);
+    return signProxyUrl(resolved, classify(uri), undefined, { wing });
   } catch {
     return null;
   }
@@ -41,9 +34,15 @@ export async function GET(request: NextRequest) {
   if (!verified.ok) {
     return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403 });
   }
+  const wing = verified.wing;
   let target: URL;
   try {
-    target = new URL(assertAllowedUpstream(verified.target));
+    if (wing) {
+      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403 });
+    } else {
+      assertAllowedUpstream(verified.target);
+    }
+    target = new URL(verified.target);
   } catch {
     return new Response("Upstream nepermis.", { status: 403 });
   }
@@ -51,7 +50,7 @@ export async function GET(request: NextRequest) {
   try {
     return await withUpstreamSlot("media", async () => {
       const upstream = await fetch(target, {
-        headers: { "user-agent": "CADRUStream/2.0", accept: "*/*" },
+        headers: wing ? { ...WING_CDN_HEADERS } : { "user-agent": "CADRUStream/2.0", accept: "*/*" },
         signal: AbortSignal.timeout(20000),
         cache: "no-store",
       });
@@ -66,11 +65,11 @@ export async function GET(request: NextRequest) {
         if (trimmed.startsWith("#")) {
           // EXT-X-MAP / EXT-X-KEY / EXT-X-MEDIA cu atribut URI="..."
           return line.replace(/URI="([^"]+)"/g, (match, uri) => {
-            const rewritten = rewriteUri(uri, base);
+            const rewritten = rewriteUri(uri, base, wing);
             return rewritten ? `URI="${rewritten}"` : match;
           });
         }
-        const rewritten = rewriteUri(trimmed, base);
+        const rewritten = rewriteUri(trimmed, base, wing);
         return rewritten ?? line;
       });
       return new Response(lines.join("\n"), {

@@ -762,6 +762,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
             onEnded={onEnded}
             onWaiting={() => setPhase((p) => (p === "playing" ? "loading" : p))}
             onPlaying={() => { setPhase("playing"); setStatusMessage(""); }}
+            onCanPlay={() => { setStatusMessage((current) => (current.startsWith("Se verifică") ? "" : current)); }}
             onClick={togglePlay}
             onDoubleClick={toggleFullscreen}
           />
@@ -1231,7 +1232,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
         </div>
         <div className="player-meta">
           <MonitorPlay size={13} aria-hidden />
-          <span>{title}{isTv ? ` · S${season} E${episode}` : ""} · {presentServer(source).alias}</span>
+          <span>{title}{isTv ? ` · S${season} E${episode}` : ""} · {presentServer(source).alias}{isNative && resolveInfo?.server ? ` · ${resolveInfo.server}` : ""}</span>
         </div>
       </div>
     </div>

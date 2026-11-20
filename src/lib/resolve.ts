@@ -7,6 +7,7 @@
 
 import { signProxyUrl } from "./signing";
 import { assertAllowedUpstream, withUpstreamSlot } from "./proxy-guard";
+import { wingResolve } from "./wing";
 
 export interface ResolvedStream {
   url: string;
@@ -111,6 +112,31 @@ export async function resolveNative(
   return withUpstreamSlot(
     "resolve",
     async () => {
+      // 1) Canalul nativ Wing (built-in, lane-uri publice ale gatewayului).
+      if (process.env.WING_DISABLE !== "1") {
+        const wingKind = kind === "tv" ? "series" : "movie";
+        const wing = await wingResolve(wingKind, tmdbId, season, episode).catch(() => null);
+        if (wing && wing.stream.playlist) {
+          const stream = wing.stream;
+          const isMp4 = stream.type === "mp4";
+          const signed = signProxyUrl(stream.playlist, isMp4 ? "seg" : "playlist", undefined, { wing: true });
+          const streams: ResolvedStream[] = [{
+            url: signed,
+            format: isMp4 ? "mp4" : "hls",
+            label: `Wing · ${wing.lane}`,
+          }];
+          const captions: ResolvedCaption[] = stream.captions.map((c) => ({
+            url: signProxyUrl(c.url, "sub", undefined, { wing: true }),
+            lang: c.language,
+            label: `${c.language.toUpperCase()} · Wing`,
+          }));
+          for (const lane of wing.attempts) attempts.push(lane);
+          return { streams, captions, server: wing.lane, attempts };
+        }
+        for (const lane of wing?.attempts ?? []) attempts.push(lane);
+      }
+
+      // 2) Fallback: adaptorii env-configurați (contract păstrat din v1).
       for (const adapter of wingAdapters) {
         attempts.push(adapter.name);
         try {

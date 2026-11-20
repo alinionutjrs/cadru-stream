@@ -14,7 +14,7 @@ export interface SourceStat {
 }
 
 const sourceStats = new Map<string, SourceStat>(
-  ["nebula", "lisbon", "athens", "solara"].map((name) => [
+  ["nebula", "light", "sirius", "lisbon", "athens", "solara"].map((name) => [
     name,
     { name, successes: 0, failures: 0, consecutive: 0, latencyMs: 0, checkedAt: 0, retryAt: 0 },
   ])

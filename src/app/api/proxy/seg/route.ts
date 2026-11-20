@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyProxyUrl } from "@/lib/signing";
-import { assertAllowedUpstream, withUpstreamSlot } from "@/lib/proxy-guard";
+import { assertAllowedUpstream, isSaneWingUpstream, WING_CDN_HEADERS, withUpstreamSlot } from "@/lib/proxy-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +11,15 @@ export async function GET(request: NextRequest) {
   if (!verified.ok) {
     return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403 });
   }
+  const wing = verified.wing;
   let target: URL;
   try {
-    target = new URL(assertAllowedUpstream(verified.target));
+    if (wing) {
+      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403 });
+    } else {
+      assertAllowedUpstream(verified.target);
+    }
+    target = new URL(verified.target);
   } catch {
     return new Response("Upstream nepermis.", { status: 403 });
   }
@@ -23,8 +29,7 @@ export async function GET(request: NextRequest) {
     return await withUpstreamSlot("media", async () => {
       const upstream = await fetch(target, {
         headers: {
-          "user-agent": "CADRUStream/2.0",
-          accept: "*/*",
+          ...(wing ? WING_CDN_HEADERS : { "user-agent": "CADRUStream/2.0", accept: "*/*" }),
           ...(range ? { range } : {}),
         },
         signal: AbortSignal.timeout(45000),
