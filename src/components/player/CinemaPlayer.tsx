@@ -515,6 +515,17 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  // Meniul deschis: derulează corpul meniului ca rândul activ să fie vizibil (centrat)
+  useEffect(() => {
+    if (menu === "none") return;
+    const body = containerRef.current?.querySelector<HTMLElement>(".player-menu-body");
+    const active = containerRef.current?.querySelector<HTMLElement>("[data-active='true']");
+    if (!body || !active) return;
+    const b = body.getBoundingClientRect();
+    const r = active.getBoundingClientRect();
+    body.scrollTop += r.top + r.height / 2 - (b.top + Math.min(b.height, r.height) / 2);
+  }, [menu]);
+
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -790,7 +801,10 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
 
       {/* Meniuri (ancorate în player) */}
       {menu !== "none" && (
-        <div className="player-menus-layer">
+        <div
+          className="player-menus-layer"
+          onClick={(event) => { if (event.target === event.currentTarget) setMenu("none"); }}
+        >
           {menu === "servers" && (
             <PlayerMenu title="Surse" onClose={() => setMenu("none")}>
               <MenuSection label="Nativ">

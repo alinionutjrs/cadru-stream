@@ -760,15 +760,21 @@ main { min-height: 60vh; }
   padding: 6px 10px 0;
 }
 
-/* Meniuri player */
-.player-menus-layer { position: absolute; inset: 0; z-index: 8; }
+/* Meniuri player — layer flex În cadrul containerului (pe mobil meniul nu poate
+   depăși playerul; se scroll-ează intern), cu overlay dim și închidere la fundal. */
+.player-menus-layer {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  padding: 12px 14px calc(58px + env(safe-area-inset-bottom, 0px));
+  background: rgba(3, 5, 9, 0.52);
+  animation: menu-fade 180ms ease;
+}
+@keyframes menu-fade { from { opacity: 0; } }
 .player-menu {
-  position: absolute;
-  bottom: 78px;
-  right: 14px;
-  min-width: 250px;
-  max-width: 340px;
-  max-height: min(62vh, 480px);
+  position: relative;
+  min-width: min(250px, 100%);
+  max-width: min(340px, 100%);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--glass-strong);
@@ -780,8 +786,9 @@ main { min-height: 60vh; }
   overflow: hidden;
   animation: menu-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.player-menu.wide { width: min(430px, 94%); max-width: min(430px, 94%); }
-@keyframes menu-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+.player-menu.left { margin-right: auto; }
+.player-menu.center { margin: auto; align-self: center; }
+.player-menu.wide { width: min(430px, 100%); max-width: 100%; }
 .player-menu-head {
   display: flex;
   align-items: center;
@@ -792,7 +799,7 @@ main { min-height: 60vh; }
 .player-menu-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
 .player-menu-close { background: none; border: 0; color: var(--text-2); cursor: pointer; display: flex; padding: 4px; border-radius: 8px; }
 .player-menu-close:hover { color: var(--text); background: var(--surface-2); }
-.player-menu-body { overflow-y: auto; padding: 8px; }
+.player-menu-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 8px; scrollbar-width: thin; }
 .menu-section { padding: 6px 0; }
 .menu-section-label { color: var(--text-2); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px 4px; }
 .menu-row {
@@ -1120,3 +1127,14 @@ main { min-height: 60vh; }
 /* TV: focus marit + zoom redus animații */
 html.tv-mode .media-card:hover .card-frame { transform: none; }
 html.tv-mode [data-tv-focus] { border-radius: 10px; }
+
+/* Mobil îngust: player compact — meta-ul se suprapune cu sliderul de volum,
+   deci pe ecrane mici ascundem elementele redundante (mute rămâne, timeline-ul
+   din progress-row arată deja timpul). */
+@media (max-width: 640px) {
+  .player-meta { display: none; }
+  .volume-group input[type="range"] { display: none; }
+  .time-inline { display: none; }
+  .control-bar { padding: 40px 12px 10px; }
+  .controls-row { gap: 10px; }
+}

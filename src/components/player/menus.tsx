@@ -78,6 +78,7 @@ export function MenuRow({
     <button
       type="button"
       className={`menu-row ${active ? "active" : ""}`}
+      data-active={active ? "true" : undefined}
       onClick={onClick}
       disabled={disabled}
       data-tv-focus
