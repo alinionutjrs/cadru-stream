@@ -154,18 +154,19 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     }
   }, [item.kind, item.id, season, episode, isTv]);
 
-  const switchToEmbed = useCallback((target: string, auto: boolean) => {
+  const switchToEmbed = useCallback((target: string, auto: boolean, fromLabel = "Wing") => {
     const url = buildEmbedUrl(target, item.kind, String(item.id), season, episode);
     if (!url) return;
     telemetry("source_switch", 1);
     setSource(target);
     setPhase("embed");
     setStreamUrl(null);
-    setStatusMessage(
-      auto
-        ? `Wing nu a răspuns — s-a trecut automat la ${presentServer(target).alias}.`
-        : ""
-    );
+    if (auto) {
+      setToast(`${fromLabel} nu a răspuns — s-a trecut automat la ${presentServer(target).alias}.`);
+      setStatusMessage("");
+    } else {
+      setStatusMessage("");
+    }
   }, [item.kind, item.id, season, episode, telemetry]);
 
   // Rezolvarea inițială + failover
@@ -215,7 +216,6 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   }, [streamUrl, phase]);
 
   /* ------------------------- Subtitrări ------------------------- */
-
   const loadCueText = useCallback(async (caption: CaptionOption): Promise<SubtitleCue[]> => {
     try {
       const res = await fetch(caption.url, { cache: "no-store" });
@@ -508,6 +508,13 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
 
   useEffect(() => { showControls(); }, [showControls, mediaState.playing, menu]);
 
+  // Toast-urile (inclusiv mesajele de failover) se închid singure după 8 s
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(""), 8000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -649,10 +656,40 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
 
   const controlButtons = (key: string) => prefs.controls.includes(key);
 
+  /* Bara Apple TV: în faza embed iframe-ul are propriile controale — bara noastră
+     se arată doar la atingere/tastatură (3,2 s) și se ascunde singură, ca să nu
+     se suprapună dublu peste UI-ul embed-ului. Timeline-ul (0:00/0:00) se
+     ascunde complet pe embed: nu avem acces la poziția reală din iframe. */
+  const barVisible = menu !== "none" || (isNative ? controlsVisible || !mediaState.playing : controlsVisible);
+
+  // Timeout 25 s pe iframe-ul embed → failover la următorul embed (comportament original).
+  // Dacă iframe-ul a declanșat „load", nu ne amestecăm în conținutul lui (fără acces cross-origin).
+  const embedLoadedRef = useRef(false);
+  useEffect(() => {
+    if (phase !== "embed" || !embedUrl) return;
+    embedLoadedRef.current = false;
+    const timer = window.setTimeout(() => {
+      if (embedLoadedRef.current) return;
+      telemetry("embed_timeout", 1);
+      const failed = new Set(failedSources).add(source);
+      setFailedSources(failed);
+      if (prefs.embedFailover) {
+        const next = nextEmbedAfter(source, failed, prefs.embedOrder);
+        if (next) switchToEmbed(next, true, presentServer(source).alias);
+        else { setPhase("error"); setStatusMessage("Nicio sursă disponibilă pentru acest titlu."); }
+      } else {
+        setPhase("timeout");
+        setStatusMessage(`${presentServer(source).alias} nu a răspuns în timp util.`);
+      }
+    }, 25000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, embedUrl]);
+
   return (
     <div
       ref={containerRef}
-      className={`cinema-player ${controlsVisible || mediaState.playing === false ? "" : "hide-cursor"}`}
+      className={`cinema-player ${controlsVisible || (isNative && mediaState.playing === false) ? "" : "hide-cursor"}`}
       onKeyDown={onKeydown}
       onMouseMove={showControls}
       onTouchStart={showControls}
@@ -671,6 +708,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           referrerPolicy="origin"
           sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+          onLoad={() => { embedLoadedRef.current = true; }}
         />
       ) : (
         <>
@@ -1050,7 +1088,8 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
       )}
 
       {/* Bara de controale Apple TV */}
-      <div className={`control-bar ${controlsVisible || !mediaState.playing || menu !== "none" ? "visible" : ""}`}>
+      <div className={`control-bar ${barVisible ? "visible" : ""}`}>
+        {isNative && (
         <div className="progress-row">
           <span className="time-label">{formatTimecode(mediaState.time)}</span>
           <div className="scrub-wrap">
@@ -1071,6 +1110,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
           </div>
           <span className="time-label">{formatTimecode(mediaState.duration)}</span>
         </div>
+        )}
         <div className="controls-row">
           <div className="controls-left">
             {controlButtons("play") && isNative && (
