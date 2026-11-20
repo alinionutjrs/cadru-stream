@@ -1138,3 +1138,28 @@ html.tv-mode [data-tv-focus] { border-radius: 10px; }
   .control-bar { padding: 40px 12px 10px; }
   .controls-row { gap: 10px; }
 }
+
+/* Chip „Nu se încarcă? Schimbă sursa" — apare în faza embed după 25 s; comută
+   manual la următorul server fără a pretinde acces la starea internă a iframe-ului. */
+.embed-retry-chip {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: rgba(10, 13, 18, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  animation: menu-fade 180ms ease;
+}
+.embed-retry-chip:hover { background: var(--surface-2); }
+.embed-retry-chip:active { transform: scale(0.97); }

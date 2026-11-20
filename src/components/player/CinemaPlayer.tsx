@@ -5,7 +5,7 @@ import {
   Play, Pause, Volume2, Volume1, VolumeX, Maximize, Minimize,
   PictureInPicture2, SkipBack, SkipForward, Settings, Subtitles as SubtitlesIcon,
   ListVideo, Server, AudioWaveform, Airplay, Gauge, Timer,
-  Check, RotateCcw, Upload, WifiOff, MonitorPlay,
+  Check, RotateCcw, Upload, WifiOff, MonitorPlay, RefreshCw,
 } from "lucide-react";
 
 import { buildEmbedUrl, nextEmbedAfter, presentServer, SERVER_SOURCES, type MediaKind } from "@/lib/servers";
@@ -674,12 +674,17 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   const barVisible = menu !== "none" || (isNative ? controlsVisible || !mediaState.playing : controlsVisible);
 
   // Timeout 25 s pe iframe-ul embed → failover la următorul embed (comportament original).
-  // Dacă iframe-ul a declanșat „load", nu ne amestecăm în conținutul lui (fără acces cross-origin).
+  // Dacă iframe-ul a declanșat „load" (pagina providerului a ajuns), nu comutăm automat
+  // — nu putem ști ce se întâmplă înăuntru (cross-origin) și nu vrem să întrerupem o
+  // redare care poate merge; în schimb, oferim butonul manual „Schimbă sursa".
   const embedLoadedRef = useRef(false);
+  const [embedStale, setEmbedStale] = useState(false);
   useEffect(() => {
     if (phase !== "embed" || !embedUrl) return;
     embedLoadedRef.current = false;
+    setEmbedStale(false);
     const timer = window.setTimeout(() => {
+      setEmbedStale(true);
       if (embedLoadedRef.current) return;
       telemetry("embed_timeout", 1);
       const failed = new Set(failedSources).add(source);
@@ -697,6 +702,19 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, embedUrl]);
 
+  const manualEmbedFailover = useCallback(() => {
+    const failed = new Set(failedSources).add(source);
+    setFailedSources(failed);
+    const next = nextEmbedAfter(source, failed, prefs.embedOrder);
+    if (next) {
+      setToast(`Sursă schimbată: ${presentServer(next).alias}.`);
+      switchToEmbed(next, false);
+    } else {
+      setPhase("error");
+      setStatusMessage("Nicio sursă disponibilă pentru acest titlu.");
+    }
+  }, [source, failedSources, prefs.embedOrder, switchToEmbed]);
+
   return (
     <div
       ref={containerRef}
@@ -710,16 +728,23 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     >
       {/* Scenă video / embed */}
       {phase === "embed" && embedUrl ? (
-        <iframe
-          ref={iframeRef}
-          src={embedUrl}
-          title={title}
-          className="player-embed"
-          allowFullScreen
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          referrerPolicy="origin"
-          onLoad={() => { embedLoadedRef.current = true; }}
-        />
+        <>
+          <iframe
+            ref={iframeRef}
+            src={embedUrl}
+            title={title}
+            className="player-embed"
+            allowFullScreen
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            referrerPolicy="origin"
+            onLoad={() => { embedLoadedRef.current = true; }}
+          />
+          {embedStale && (
+            <button type="button" className="embed-retry-chip" onClick={manualEmbedFailover} data-tv-focus>
+              <RefreshCw size={13} aria-hidden /> Nu se încarcă? Schimbă sursa
+            </button>
+          )}
+        </>
       ) : (
         <>
           <video
