@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-11-20T20:26:06.040Z",
+  "rule": "REGULA ABSOLUTĂ: toate serverele existente păstrate cu ID-uri și URL-uri identice.",
+  "preservedCount": 8,
+  "missing": [],
+  "added": [],
+  "changed": [
+    {
+      "id": "vidsrc",
+      "urlUnchanged": true,
+      "alias": "Orion"
+    },
+    {
+      "id": "autoembed",
+      "urlUnchanged": true,
+      "alias": "Atlas"
+    },
+    {
+      "id": "vidy",
+      "urlUnchanged": true,
+      "alias": "Vega"
+    },
+    {
+      "id": "moviesapi",
+      "urlUnchanged": true,
+      "alias": "Lyra"
+    },
+    {
+      "id": "embedwave",
+      "urlUnchanged": true,
+      "alias": "Apollo"
+    },
+    {
+      "id": "vidcore",
+      "urlUnchanged": true,
+      "alias": "Sirius"
+    },
+    {
+      "id": "vidrift",
+      "urlUnchanged": true,
+      "alias": "Phoenix"
+    },
+    {
+      "id": "viduki",
+      "urlUnchanged": true,
+      "alias": "Nova"
+    }
+  ],
+  "urlIntegrityOk": true,
+  "nativeServersBefore": [
+    "wing",
+    "direct"
+  ],
+  "nativeServersAfter": [
+    "wing",
+    "direct"
+  ],
+  "wingInternalBefore": [
+    "nebula",
+    "lisbon",
+    "athens",
+    "solara"
+  ],
+  "wingInternalAfter": [
+    "nebula",
+    "lisbon",
+    "athens",
+    "solara"
+  ]
+}

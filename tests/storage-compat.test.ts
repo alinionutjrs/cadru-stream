@@ -1,0 +1,97 @@
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { setupDomStubs } from "./helpers.dom.ts";
+import {
+  storageKeyFor, readProfiles, writeProfiles, normalizeHistory,
+  normalizePlayerSettings, isValidItem, historyKey, createBackup, validateBackup, importBackup,
+} from "../src/lib/storage/profiles.ts";
+import { readOffsets, saveOffset, offsetKey } from "../src/lib/storage/sub-offsets.ts";
+
+before(() => {
+  setupDomStubs();
+});
+
+test("cheile de stocare respectă formatul original CADRU", () => {
+  assert.equal(storageKeyFor("cadru-next.watchlist", "default"), "cadru-next.watchlist");
+  assert.equal(storageKeyFor("cadru-next.history", "default"), "cadru-next.history");
+  const uuid = "0d2b1e44-1a3b-4c5d-8e6f-9071a2b3c4d5";
+  assert.equal(storageKeyFor("cadru-next.progress", uuid), `cadru.profile.${uuid}.cadru-next.progress`);
+});
+
+test("registry-ul de profiluri citim/scriem cu validare identică originalului", () => {
+  assert.equal(readProfiles().active, "default");
+  const error = writeProfiles({ active: "x", profiles: [{ id: "default", name: "P" }] });
+  assert.ok(error, "profilul activ inexistent trebuie respins");
+  assert.ok(!writeProfiles({ active: "default", profiles: [{ id: "default", name: "Profil" }] }));
+  assert.equal(readProfiles().active, "default");
+});
+
+test("normalizarea istoricului acceptă formatul original și respinge date stricate", () => {
+  const valid = {
+    item: { kind: "movie", id: 550 },
+    time: 1200,
+    duration: 7200,
+    updated: Date.now(),
+    completed: false,
+    provider: "wing",
+  };
+  const list = normalizeHistory([valid, { item: { kind: "movie", id: -1 }, time: 1, duration: 2, updated: 3, completed: true }]);
+  assert.equal(list.length, 1);
+  assert.ok(isValidItem({ kind: "tv", id: 1396 }));
+  assert.ok(!isValidItem({ kind: "season", id: 2 }));
+  assert.equal(historyKey({ kind: "tv", id: 1396 }, "2", "5"), "tv:1396:2:5");
+});
+
+test("normalizePlayerSettings păstrează câmpurile cunoscute și validează valorile", () => {
+  const original = {
+    quality: "1080",
+    captionSize: 150,
+    rate: 1.25,
+    autoNext: true,
+    embedOrder: ["vidsrc", "autoembed", "vidy", "moviesapi", "embedwave", "vidcore", "vidrift", "viduki"],
+    embedFailover: true,
+    captionOffset: 2.5,
+    captionBackground: "dark",
+    seekSeconds: 10,
+    controls: ["play", "fullscreen"],
+    autoCaptions: false,
+    captionGlow: true,
+    captionFont: "clean",
+    captionColor: "yellow",
+    captionPosition: "bottom",
+  };
+  const merged = normalizePlayerSettings(original);
+  assert.equal(merged.quality, "1080");
+  assert.equal(merged.captionSize, 150);
+  assert.equal(merged.rate, 1.25);
+  assert.deepEqual(merged.embedOrder, original.embedOrder);
+  assert.equal(merged.captionColor, "yellow");
+  assert.equal(normalizePlayerSettings({ captionSize: 137 }).captionSize, 100); // valoare invalidă → default
+  assert.equal(normalizePlayerSettings({ rate: 3 }).rate, 1);
+  assert.equal(normalizePlayerSettings(null).embedOrder.length, 8);
+});
+
+test("memoria de sincronizare nu reutilizează offseturi între versiuni diferite", () => {
+  const keyA = offsetKey({ kind: "movie", id: "550", server: "wing", release: "The.Odyssey.2026.1080p.TELESYNC" });
+  const keyB = offsetKey({ kind: "movie", id: "550", server: "vidsrc", release: "The.Odyssey.2026.1080p.BluRay" });
+  saveOffset("default", keyA, { offset: -2.4, drift: 0, method: "reference", confidence: 0.8, updated: Date.now() });
+  const map = readOffsets("default");
+  assert.ok(map[keyA]);
+  assert.ok(!map[keyB]);
+  // offseturi absurde sunt filtrate la citire
+  saveOffset("default", "x", { offset: 9999, drift: 0, method: "manual", confidence: 1, updated: Date.now() });
+  assert.ok(!readOffsets("default").x);
+});
+
+test("backup: validare și import fără pierdere de date", () => {
+  saveOffset("default", "k", { offset: 1, drift: 0, method: "manual", confidence: 1, updated: Date.now() });
+  const backup = createBackup();
+  assert.ok(backup.profiles.some((p) => p.id === "default"));
+  assert.ok(!validateBackup(backup));
+  assert.ok(validateBackup({ profiles: [{ name: "", data: {} }] }));
+  assert.ok(validateBackup({ profiles: [{ name: "X", data: { "camp-strain": 1 } }] }));
+  const result = importBackup({ profiles: [{ name: "Invitat", data: { "cadru-next.tv-mode": true } }] });
+  assert.equal(result, null);
+  const registry = JSON.parse(localStorage.getItem("cadru.profiles.v1") || "{}");
+  assert.ok(registry.profiles.some((p) => p.name.includes("Invitat")));
+});

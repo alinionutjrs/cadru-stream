@@ -1,0 +1,62 @@
+/**
+ * Preferințele utilizatorului (teme Apple-uită + comportament).
+ * Temele originale CADRU se păstrează; compatibilitate în ambele direcții.
+ */
+
+export const THEMES: Record<string, [string, string, string]> = {
+  default: ["#07090D", "#151A22", "#7CB1FF"],
+  surface: ["#17191e", "#252830", "#b7c6df"],
+  aero: ["#0d1827", "#182c41", "#8ad8f5"],
+  blue: ["#0a1226", "#142347", "#91aaff"],
+  teal: ["#081919", "#123031", "#71ddd0"],
+  forest: ["#101a11", "#1c3020", "#a3db89"],
+  mocha: ["#1a1310", "#32241d", "#ecbd9f"],
+  red: ["#1e0d13", "#351924", "#ff98a6"],
+  pink: ["#200f20", "#371e38", "#fc9de0"],
+  dark: ["#101010", "#252525", "#c0c0c0"],
+  amoled: ["#000000", "#101010", "#c5ceff"],
+};
+
+export interface Preferences {
+  theme: string;
+  customAccent: string | null;
+  previewAutoplay: boolean;
+  reduceMotion: boolean;
+  tvMode: boolean;
+  preferredServer: string;
+  autoRoSubtitles: boolean;
+}
+
+const PREFERENCE_THEMES = [...Object.keys(THEMES), "custom"];
+
+export function normalizePreferences(raw: unknown): Preferences {
+  const base: Preferences = {
+    theme: "default",
+    customAccent: null,
+    previewAutoplay: true,
+    reduceMotion: false,
+    tvMode: false,
+    preferredServer: "wing",
+    autoRoSubtitles: true,
+  };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+  const value = raw as Partial<Preferences>;
+  const merged = { ...base };
+  if (typeof value.theme === "string" && PREFERENCE_THEMES.includes(value.theme)) merged.theme = value.theme;
+  if (typeof value.customAccent === "string" && /^#[a-f\d]{6}$/i.test(value.customAccent)) merged.customAccent = value.customAccent;
+  if (typeof value.previewAutoplay === "boolean") merged.previewAutoplay = value.previewAutoplay;
+  if (typeof value.reduceMotion === "boolean") merged.reduceMotion = value.reduceMotion;
+  if (typeof value.tvMode === "boolean") merged.tvMode = value.tvMode;
+  if (typeof value.preferredServer === "string" && value.preferredServer) merged.preferredServer = value.preferredServer;
+  if (typeof value.autoRoSubtitles === "boolean") merged.autoRoSubtitles = value.autoRoSubtitles;
+  return merged;
+}
+
+export function applyTheme(prefs: Preferences): void {
+  const theme = THEMES[prefs.theme] || THEMES.default;
+  const [bg, surface, accent] = theme;
+  const root = document.documentElement.style;
+  root.setProperty("--bg", bg);
+  root.setProperty("--surface", surface);
+  root.setProperty("--accent", prefs.customAccent || accent);
+}

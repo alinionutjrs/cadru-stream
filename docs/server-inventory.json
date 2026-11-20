@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-11-20T20:26:06.009Z",
+  "embedServers": [
+    {
+      "id": "vidsrc",
+      "alias": "Orion",
+      "embedUrlBase": "https://vidsrc.net/embed/",
+      "variants": 1
+    },
+    {
+      "id": "autoembed",
+      "alias": "Atlas",
+      "embedUrlBase": "https://player.autoembed.cc/embed/",
+      "variants": 1
+    },
+    {
+      "id": "vidy",
+      "alias": "Vega",
+      "embedUrlBase": "https://www.vidy.st/",
+      "variants": 1
+    },
+    {
+      "id": "moviesapi",
+      "alias": "Lyra",
+      "embedUrlBase": "https://moviesapi.to/",
+      "variants": 1
+    },
+    {
+      "id": "embedwave",
+      "alias": "Apollo",
+      "embedUrlBase": "https://embedwave.cc/embed/",
+      "variants": 1
+    },
+    {
+      "id": "vidcore",
+      "alias": "Sirius",
+      "embedUrlBase": "https://vidcore.org/embed/",
+      "variants": 1
+    },
+    {
+      "id": "vidrift",
+      "alias": "Phoenix",
+      "embedUrlBase": "https://embed.vidrift.net/embed/",
+      "variants": 1
+    },
+    {
+      "id": "viduki",
+      "alias": "Nova",
+      "embedUrlBase": "https://www.viduki.net/1/",
+      "variants": 1
+    }
+  ],
+  "nativeServers": [
+    "wing",
+    "direct"
+  ],
+  "wingInternal": [
+    "nebula",
+    "lisbon",
+    "athens",
+    "solara"
+  ],
+  "notes": "Numărul de variante se calculează din structura reală (registry): 1 endpoint per furnizor."
+}

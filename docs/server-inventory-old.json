@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-11-20T20:26:05.972Z",
+  "source": "https://cadru-stream.vercel.app",
+  "embedServers": [
+    {
+      "id": "vidsrc",
+      "embedUrlBase": "https://vidsrc.net/embed/",
+      "variants": 1
+    },
+    {
+      "id": "autoembed",
+      "embedUrlBase": "https://player.autoembed.cc/embed/",
+      "variants": 1
+    },
+    {
+      "id": "vidy",
+      "embedUrlBase": "https://www.vidy.st/",
+      "variants": 1
+    },
+    {
+      "id": "moviesapi",
+      "embedUrlBase": "https://moviesapi.to/",
+      "variants": 1
+    },
+    {
+      "id": "embedwave",
+      "embedUrlBase": "https://embedwave.cc/embed/",
+      "variants": 1
+    },
+    {
+      "id": "vidcore",
+      "embedUrlBase": "https://vidcore.org/embed/",
+      "variants": 1
+    },
+    {
+      "id": "vidrift",
+      "embedUrlBase": "https://embed.vidrift.net/embed/",
+      "variants": 1
+    },
+    {
+      "id": "viduki",
+      "embedUrlBase": "https://www.viduki.net/1/",
+      "variants": 1
+    }
+  ],
+  "nativeServers": [
+    "wing",
+    "direct"
+  ],
+  "wingInternal": [
+    "nebula",
+    "lisbon",
+    "athens",
+    "solara"
+  ],
+  "note": "Extrage din bundle-ul client al deploymentului original (identificatori + URL-uri reale)."
+}
