@@ -119,6 +119,17 @@ Raportat pe iPhone (Brave/Safari iOS): *„Application error: a client-side exce
 
 Verificare: `scripts/e2e-webkit.mjs` (Playwright WebKit headless, viewport iPhone) — **7 pagini × 0 excepții** pe producție; singura eroare rămasă e eșecul DNS al sandbox-ului către un server embed (inexistent pe device-uri reale; failover-ul acoperă automat). Test de regresie nou: snapshot-uri stabile (**34/34 teste**). Notă: cererile `OPTIONS / → 400` de pe URL-urile de preview vin din toolbar-ul Vercel Live (`vercel.live/feedback.js`), nu din aplicație; pe producție nu apar.
 
+### 9.2 UX player pe embed (20 nov 2026, 21:44) — dublă bară de controale eliminată
+
+Captura de pe iPhone a arătat suprapunerea a două seturi de controale: bara Apple TV a aplicației (timeline „0:00/0:00" + eticheta „Odiseea · Sirius") peste controalele **proprii ale iframe-ului embed** (play mare, „0:00 / 2:56:46" — durata reală a stream-ului din embed). Cauza: în faza embed bara nu se ascundea niciodată (`mediaState.playing` rămâne false). Remediat conform constrângerii „pe iframe expunem doar comenzi controlabile reale":
+
+- **bara se auto-ascunde** în faza embed după 3,2 s de inactivitate (reatinge la tap/D-pad) — UI-ul embed-ului rămâne în supervizare;
+- **timeline-ul fals (0:00/0:00) eliminat** pe embed — nu avem acces la poziția reală din iframe și nu pretind invers;
+- **failover 25 s iframe→embed următor** (comportamentul original), cu toast informativ auto-dismiss 8 s: „Atlas nu a răspuns — s-a trecut automat la Vega.";
+- meniul Surse rămâne accesibil (tap/D-pad), overlay vizibil când meniul e deschis.
+
+Verificat cu WebKit pe preview + producție: `T+6s bară ascunsă + toast failover`, `T+33s comutare Atlas→Vega`, 0 erori din aplicație. Deployment producție: `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH`, commit `63007f5`.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
@@ -132,7 +143,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (target production, creat 20 nov 2026, 21:29 UTC, alias https://cadru-stream.vercel.app, verificat cu WebKit headless — 7 pagini fără excepții).
-- **Deployment PREVIEW (hotfix):** verificat integral cu WebKit + smoke API înainte de promovare.
-- **Deploymenturi anterioare:** producție inițială `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (cu bug-ul iOS), preview `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`.
+- **Deployment PRODUCȚIE (actual):** `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (target production, creat 20 nov 2026, 21:44 UTC, alias https://cadru-stream.vercel.app — UX player pe embed + failover iframe; verificat cu WebKit headless).
+- **Deploymenturi anterioare:** `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială), preview-uri `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`, cadru-stream-ee607aret.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) + docs.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
