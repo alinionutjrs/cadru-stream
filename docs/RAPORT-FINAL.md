@@ -105,17 +105,22 @@ Compatibilitate stocare: cheile `cadru-next.*`, profilurile (≤8), istoricul (p
 2. **vidking.net** — DNSFAIL de la sandbox (și înainte de rebuild); păstrat nemodificat conform cerinței; failover îl ocolește automat.
 3. **subs5.strem.io blochează curl direct** (anti-bot Anubis) — dar prin proxy-ul aplicației funcționează (verificat în runtime: VTT cu diacritice generat corect).
 4. **Sync to Audio end-to-end în browser** — motorul, persistența și API-ul sunt testate; verificarea UX finală (pe un stream real, în fereastra preview) rămâne de făcut după deploy.
-5. **Deploy pe Vercel — în așteptarea aprobării tale** (login device-flow expirat între timp; vezi pct. 10–11).
+5. ~~Deploy pe Vercel~~ — **rezolvat 20 nov 2026**: preview și producție deployed și verificate (pct. 10–11).
 6. Sandbox rulează Node 20 vs Vercel 22 — cod compatibil ambele (`engines >=20.9.0`).
 
-## 10. URL Preview / Producție
+## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
-- **Preview local (acum, live):** serverul din workspace pe portul 3000 — panoul de preview din interfață (health, catalog, player, subtitrări RO funcționale).
-- **Preview Vercel:** pregătit — variabilele `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` sunt acum setate și pe target-ul `preview` (valori identice cu producția, aprobate de tine); deploy-ul pornește imediat după autentificarea CLI (device-flow) sau un token `vercel` de la tine.
-- **Producție:** https://cadru-stream.vercel.app — se promovează **după** verificarea preview-ului (planul convenit: preview-first), cu rollback pregătit.
+| Mediu | URL | Stare |
+|---|---|---|
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE — home 200 (1,03 s), health OK (fleet nebula/lisbon/athens/solara), „Odiseea” 173 min/tt33764258, „Breaking Bad” 5 sezoane, subtitrări RO (1/90 film, 5/74 serial), VTT cu diacritice prin proxy semnat, player pe paginile watch, cele 8 servere embed prezente în bundle-ul de producție |
+| Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
+| Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
+
+Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (target production+preview); `.env.local` creat automat de CLI a fost șters imediat; în repo nu există niciun secret.
 
 ## 11. Commit / deployment ID
 
-- **Commit:** — în sandbox nu există repository Git configurat (reconstrucția trăiește în `/home/user/cadru-stream/`, 63 fișiere sursă + tooling + docs); la deploy pot inițializa git și push-ui pe repo-ul dorit.
-- **Deployment vechi de producție (punct de rollback):** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
-- **Deployment nou:** în așteptarea autentificării (login device-flow expirat; conectorul Vercel are limită de payload pentru fișiere inline — sursa are ~311 KB). Imediat după aprobare: deploy preview → verificare live → promovare producție, cu ID-urile raportate în această secțiune.
+- **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1).
+- **Deployment PRODUCȚIE:** `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (target production, creat 20 nov 2026, 21:12 UTC, alias https://cadru-stream.vercel.app).
+- **Deployment PREVIEW:** `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK` (verificat integral înainte de promovare).
+- **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` restaurează starea veche instant.
