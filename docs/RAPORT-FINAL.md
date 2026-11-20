@@ -141,6 +141,10 @@ Captura de pe iPhone a arătat meniul Surse **ieșind din player** (rândurile W
 
 Verificat geometric cu WebKit iPhone (390×844): `menuInContainer:true`, rând activ vizibil+centrat (`Atlas · 1 sursă ✓`), ultimul rând (Vidking) accesibil prin scroll, overlay activ, închidere la tap pe fundal (touch + mouse). Captură: `docs/player-menu-mobile.png`. Deployment producție: `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5`, commit `644862e`.
 
+### 9.4 Sandbox iframe eliminat (21 nov 2026, 00:00) — providerii blocau redarea
+
+Capturi de pe iPhone: providerul embed afișa „**Iframe Sandbox Detected** — The iframe element has sandbox attribute restrictions that block script execution…". Atributul `sandbox` (adăugat de mine ca întărire de securitate) este **detectat de provideri și refuză redarea** — o modificare de facto a comportamentului serverelor, interzisă de cerința „servere nemodificate". Aplicația originală nu sanda iframe-urile embed. Remediat: atribut eliminat complet; se păstrează `allow="autoplay; encrypted-media; picture-in-picture; fullscreen"`, `allowFullScreen`, `referrerPolicy="origin"` (iframe cross-origin nu are acces la origin-ul nostru, iar comenzile expuse rămân doar cele recontrolabile). Verificat local cu WebKit: `hasSandbox:false`, cererea către `player.autoembed.cc` pleacă normal. Deployment producție: `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3`, commit `14f9f8d`.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
@@ -154,7 +158,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (target production, creat 20 nov 2026, 21:55 UTC, alias https://cadru-stream.vercel.app — meniuri mobile în-container; verificat cu WebKit headless).
-- **Deploymenturi anterioare:** `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială), preview-uri `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`, cadru-stream-ee607aret, cadru-stream-kexz3wnxv.
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) + docs.
+- **Deployment PRODUCȚIE (actual):** `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (target production, creat 21 nov 2026, 00:00 UTC, alias https://cadru-stream.vercel.app — sandbox eliminat de pe embed-uri; verificat cu WebKit headless).
+- **Deploymenturi anterioare:** `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială), preview-uri `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`, cadru-stream-ee607aret, cadru-stream-kexz3wnxv, cadru-stream-hc8dv66ro.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) + docs.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
