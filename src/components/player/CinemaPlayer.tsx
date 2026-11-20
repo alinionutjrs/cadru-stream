@@ -718,7 +718,6 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
           allowFullScreen
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           referrerPolicy="origin"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
           onLoad={() => { embedLoadedRef.current = true; }}
         />
       ) : (
