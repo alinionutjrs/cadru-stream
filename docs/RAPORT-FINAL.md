@@ -38,7 +38,7 @@ Aplicația a fost **reconstruită de la zero** (autorizat: „Construiești totu
 | `GET /api/subtitles?...movie/1368337` | **`romanianAvailable: true`**, 90 legendări, RO:1 (release „The.Odyssey.2026.1080p.TELESYNC…”) |
 | `GET /api/subtitles?...tv/1396&s=1&e=1` | 74 legendări, **RO:5** |
 | `GET /api/proxy/sub?...` | **WEBVTT valid cu diacritice** („ÎNTR-O EPOCĂ ÎN CARE MAGIA PĂREA REALĂ…”) |
-| `GET /api/resolve?...movie` / `tv` | degradare grațioasă `{streams:[],attempts:[nebula,lisbon,athens,solara]}` fără eroare 5xx (vezi probleme rămase) |
+| `GET /api/resolve?...movie` / `tv` | **stream NATIV** „Wing · Nebula" + captions lane (21 nov: 1080p/720p prin proxy semnat) |
 | `GET /api/calendar` | funcțional (0 intrări pentru titlul testat) |
 | `GET /api/recommendations?basedOn=movie:1368337` | 6 recomandări personalizate (Troia, Conan barbarul, …) |
 | `GET /api/tmdb/tv/1396?language=ro-RO` | passthrough corect |
@@ -91,7 +91,7 @@ Plus canalele native: **Wing** (fleet HLS `nebula/lisbon/athens/solara` prin `pr
 
 | Verificare | Comandă | Rezultat |
 |---|---|---|
-| Suite unitare | `npx tsx --test tests/*.test.ts` | **33 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine) |
+| Suite unitare | `npx tsx --test tests/*.test.ts` | **37 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto) |
 | Tipizare | `npx tsc --noEmit` | **curat** (TS 5.9.3 strict) |
 | Build producție | `npx next build` | **succes** — 23 rute, First Load partajat 103 kB, hls.js doar dynamic |
 | Audit integritate servere | `node scripts/server-diff.mjs` | `urlIntegrityOk: true` |
@@ -101,10 +101,10 @@ Compatibilitate stocare: cheile `cadru-next.*`, profilurile (≤8), istoricul (p
 
 ## 9. Probleme rămase
 
-1. **Fleetul Wing nativ nu produce stream-uri fără `WING_RESOLVER_URL`** — maparea TMDB→UUID nu e descoperibilă public; implementarea e defensivă (degradare grațioasă, fără erori), iar fallback-ul pe cele 8 embed-uri funcționează neafectat. Host-ul upstream e viu (răspunde 404 pe root).
+1. ~~Fleetul Wing nativ~~ — **rezolvat 21 nov 2026 (vezi 9.6)**: rezolvator nativ integrat, fără `WING_RESOLVER_URL`; stream-uri HLS directe în playerul propriu.
 2. **vidking.net** — DNSFAIL de la sandbox (și înainte de rebuild); păstrat nemodificat conform cerinței; failover îl ocolește automat.
 3. **subs5.strem.io blochează curl direct** (anti-bot Anubis) — dar prin proxy-ul aplicației funcționează (verificat în runtime: VTT cu diacritice generat corect).
-4. **Sync to Audio end-to-end în browser** — motorul, persistența și API-ul sunt testate; verificarea UX finală (pe un stream real, în fereastra preview) rămâne de făcut după deploy.
+4. **Sync to Audio end-to-end** — acum funcțional pe canalul nativ Wing (audio accesibil prin WebAudio pe `<video>` direct); pe embed-uri rămâne imposibil prin natura iframe-urilor cross-origin (mesaj clar de limitare, conform cerinței).
 5. Sandbox rulează Node 20 vs Vercel 22 — cod compatibil ambele (`engines >=20.9.0`).
 
 ### 9.1 Hotfix iOS (20 nov 2026, seara) — crash „Application error” rezolvat
@@ -155,6 +155,22 @@ Captura (00:07) a arătat playerul negru după comutarea pe Atlas: shell-ul prov
 
 Verificat cu WebKit prin simularea exactă a cazului (shell încărcat, player mort, întârziere realistă de rețea 1,5 s): chip la T+25 s, sursa NEcomutată automat, click → „Sursă schimbată: Vega." + reset. Deployment producție: `dpl_UxkquuThos9xiXxGURsc1tSnkrkD`, commit `f12df75`.
 
+### 9.6 Surse integrate DIRECT în CinemaPlayer (21 nov 2026, ora 01:20) — cerința centrală
+
+Cerere: „CinemaPlayer-ul să aibă sursele integrate direct în el, fără playerul providerilor, iar sursele să funcționeze." Implementat complet:
+
+**Canalul nativ Wing reconstruit cu mecanismul real.** Identificat (din surse publice independente — client tvOS Swift, provider Go, adon Kotlin) protocolul gatewayului de stream al sursei: `api2.wing.st`, plic HPKE-style „lumen-gate-v2" (key id 2, versiune 2) — cheie efemeră ECDH P-256, două chei AES-256-GCM derivate HKDF-SHA256 (`|c2s`/`|s2c`), AAD care leagă direcția + cheia + plicul, corp `[keyId, version, ephPub(65), nonce(12), sealed]`, răspuns `[nonce(12), ct, tag(16)]`. Portat 1:1 în `src/lib/wing.ts` pe **node:crypto nativ** (fără WASM, fără dependențe; compilabil pe Node 20/22, Vercel-ready).
+
+**Flux**: `/api/resolve` → lane-uri active din `/servers` (cache 5 min, fallback Nebula/Light/Sirius/Lisbon/Athens/Solara) → fan-out secvențial cu timeout 9 s/lane → primul stream HLS direct (ex. `nebula.bright67.online/hls/{uuid}/master.m3u8` — exact fleet-ul din aplicația originală!) + captions native ale lane-ului (en/es/fr…). Stream-urile ajung în player **semnate** prin `proxy/playlist` cu **mod wing** (flag `w=1` SEMNAT — clientul nu-l poate falsifica; sanitate SSRF strictă: https, fără IP-uri literale/gazde interne; headerele de origine cerute de CDNs-urile rotoare, referer `cinejoy.pk`).
+
+**Rezultatul pentru utilizator** (verificat local + pe producție):
+- playerul **nostru** rulează stream-ul direct în `<video>` + hls.js — **fără playerul providerului**, fără iframe: butoanele noastre, subtitrările noastre RO overlay (plus captions native ale lane-ului), **Sync to Audio funcțional** (audio accesibil), calități 1080p/720p, PiP, AirPlay, descărcare
+- e2e WebKit pe producție: `readyState 4`, durată reală încărcată, **0 erori pe toate cele 7 pagini** (nici măcar cereri către embed-uri)
+- sursele rămân funcționale: dacă niciun lane nu are titlul, failover automat pe cele 8 embed-uri existente (nemodificate); adaptorii env (`WING_RESOLVER_*`) rămân compatibili; `WING_DISABLE=1` dezactivează canalul nativ dacă vreodată e nevoie
+- test nou: plic criptografic roundtrip + binding direcțional (3 teste) → **37/37**
+
+Nota de întreținere: gatewayul poate roti cheia/protocolul (istoric: wasm re-descărcabil; key id în corp) — implementarea are fallback pe lane-uri + embed-uri, deci o rotație de gradează pe embed, nu pe negru.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
@@ -168,7 +184,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (target production, creat 21 nov 2026, 00:15 UTC, alias https://cadru-stream.vercel.app — chip manual „Schimbă sursa" pentru embed-uri tăcute).
-- **Deploymenturi anterioare:** `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) + docs.
+- **Deployment PRODUCȚIE (actual):** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (target production, creat 21 nov 2026, 01:20 UTC, alias https://cadru-stream.vercel.app — **surse native integrate direct în CinemaPlayer**; e2e WebKit 0 erori).
+- **Deploymenturi anterioare:** `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) + docs.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
