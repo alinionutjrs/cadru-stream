@@ -105,8 +105,19 @@ Compatibilitate stocare: cheile `cadru-next.*`, profilurile (≤8), istoricul (p
 2. **vidking.net** — DNSFAIL de la sandbox (și înainte de rebuild); păstrat nemodificat conform cerinței; failover îl ocolește automat.
 3. **subs5.strem.io blochează curl direct** (anti-bot Anubis) — dar prin proxy-ul aplicației funcționează (verificat în runtime: VTT cu diacritice generat corect).
 4. **Sync to Audio end-to-end în browser** — motorul, persistența și API-ul sunt testate; verificarea UX finală (pe un stream real, în fereastra preview) rămâne de făcut după deploy.
-5. ~~Deploy pe Vercel~~ — **rezolvat 20 nov 2026**: preview și producție deployed și verificate (pct. 10–11).
-6. Sandbox rulează Node 20 vs Vercel 22 — cod compatibil ambele (`engines >=20.9.0`).
+5. Sandbox rulează Node 20 vs Vercel 22 — cod compatibil ambele (`engines >=20.9.0`).
+
+### 9.1 Hotfix iOS (20 nov 2026, seara) — crash „Application error” rezolvat
+
+Raportat pe iPhone (Brave/Safari iOS): *„Application error: a client-side exception has occurred”*. **Reprodus în sandbox cu WebKit headless** (același motor ca Safari iOS) și rezolvat complet:
+
+| Cauză | Remediu |
+|---|---|
+| **React #185 „Maximum update depth exceeded”** — `readProfiles()`/`readField()` returnau obiecte noi la fiecare apel (`JSON.parse` + obiecte default noi), iar `useSyncExternalStore` cere referințe stabile → buclă infinită la hidratare pe **orice vizitator nou** | Cache de snapshot-uri stabile în `src/lib/storage/profiles.ts` (invalide la scriere, re-chechează automat la schimbări, inclusiv din altă tab) |
+| **React #418** — pagina Diagnoze calcula `localStorage` în timpul randării (SSR ≠ client) | Calcul mutat în `useEffect` |
+| Sandbox iframe: `allow-presentation` invalid pentru WebKit | Eliminat flag-ul (comenzi reale neafectate) |
+
+Verificare: `scripts/e2e-webkit.mjs` (Playwright WebKit headless, viewport iPhone) — **7 pagini × 0 excepții** pe producție; singura eroare rămasă e eșecul DNS al sandbox-ului către un server embed (inexistent pe device-uri reale; failover-ul acoperă automat). Test de regresie nou: snapshot-uri stabile (**34/34 teste**). Notă: cererile `OPTIONS / → 400` de pe URL-urile de preview vin din toolbar-ul Vercel Live (`vercel.live/feedback.js`), nu din aplicație; pe producție nu apar.
 
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
@@ -120,7 +131,8 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 
 ## 11. Commit / deployment ID
 
-- **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1).
-- **Deployment PRODUCȚIE:** `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (target production, creat 20 nov 2026, 21:12 UTC, alias https://cadru-stream.vercel.app).
-- **Deployment PREVIEW:** `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK` (verificat integral înainte de promovare).
-- **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` restaurează starea veche instant.
+- **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
+- **Deployment PRODUCȚIE (actual):** `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (target production, creat 20 nov 2026, 21:29 UTC, alias https://cadru-stream.vercel.app, verificat cu WebKit headless — 7 pagini fără excepții).
+- **Deployment PREVIEW (hotfix):** verificat integral cu WebKit + smoke API înainte de promovare.
+- **Deploymenturi anterioare:** producție inițială `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (cu bug-ul iOS), preview `dpl_2t7Wx25xcT7tB1zQX45ULM13xFrK`.
+- **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
