@@ -19,6 +19,7 @@ interface HealthPayload {
 export default function DiagnosticsPage() {
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [capabilities, setCapabilities] = useState<{ name: string; supported: boolean }[]>([]);
+  const [storageBytes, setStorageBytes] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/health", { cache: "no-store" })
@@ -39,9 +40,7 @@ export default function DiagnosticsPage() {
       { name: "Web Audio (VAD)", supported: !!(window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext) },
       { name: "Fullscreen API", supported: !!document.fullscreenEnabled },
     ]);
-  }, []);
 
-  const storageBytes = (() => {
     try {
       let total = 0;
       for (let i = 0; i < localStorage.length; i++) {
@@ -49,11 +48,11 @@ export default function DiagnosticsPage() {
         if (!key || !key.startsWith("cadru")) continue;
         total += key.length + (localStorage.getItem(key) || "").length;
       }
-      return total;
+      setStorageBytes(total);
     } catch {
-      return -1;
+      setStorageBytes(-1);
     }
-  })();
+  }, []);
 
   return (
     <div className="page-diagnostics">
@@ -100,7 +99,7 @@ export default function DiagnosticsPage() {
       <section className="settings-card">
         <h2 className="section-title">Stocare locală (profiluri)</h2>
         <p className="note">
-          {storageBytes >= 0 ? `Date CADRU: ~${(storageBytes / 1024).toFixed(1)} KB în localStorage.` : "Stocarea nu este disponibilă (mod privat)."}
+          {storageBytes === null ? "Se calculează…" : storageBytes >= 0 ? `Date CADRU: ~${(storageBytes / 1024).toFixed(1)} KB în localStorage.` : "Stocarea nu este disponibilă (mod privat)."}
         </p>
       </section>
     </div>

@@ -36,14 +36,20 @@ export interface ProfileRegistry {
 const PROFILES_KEY = "cadru.profiles.v1";
 const PROFILE_PREFIX = "cadru.profile.";
 
-export function storageKeyFor(field: StorageField, profileId: string): string {
-  return profileId === "default" ? field : `${PROFILE_PREFIX}${profileId}.${field}`;
-}
+/* Snapshot-uri STABILE pentru useSyncExternalStore: readProfiles()/readField()
+   trebuie să returneze ACEEASI referință între apeluri când datele nu s-au
+   schimbat (altfel React #185 „Maximum update depth exceeded”). Cache-ul se
+   invalidează la scriere și se re-chechează automat când raw-ul din
+   localStorage se schimbă (inclusiv din altă tab, prin evenimentul „storage”). */
 
-export function readProfiles(): ProfileRegistry {
+const DEFAULT_REGISTRY: ProfileRegistry = { active: "default", profiles: [{ id: "default", name: "Profil" }] };
+
+let profilesRawCache: string | null | undefined = undefined;
+let profilesValueCache: ProfileRegistry = DEFAULT_REGISTRY;
+
+function parseProfilesRaw(raw: string | null): ProfileRegistry {
+  if (raw === null) return DEFAULT_REGISTRY;
   try {
-    const raw = localStorage.getItem(PROFILES_KEY);
-    if (!raw) return { active: "default", profiles: [{ id: "default", name: "Profil" }] };
     const parsed = JSON.parse(raw) as ProfileRegistry;
     const valid =
       parsed &&
@@ -58,7 +64,25 @@ export function readProfiles(): ProfileRegistry {
   } catch {
     // cadem la profilul implicit
   }
-  return { active: "default", profiles: [{ id: "default", name: "Profil" }] };
+  return DEFAULT_REGISTRY;
+}
+
+export function storageKeyFor(field: StorageField, profileId: string): string {
+  return profileId === "default" ? field : `${PROFILE_PREFIX}${profileId}.${field}`;
+}
+
+export function readProfiles(): ProfileRegistry {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(PROFILES_KEY);
+  } catch {
+    return DEFAULT_REGISTRY;
+  }
+  if (profilesRawCache !== raw) {
+    profilesRawCache = raw;
+    profilesValueCache = parseProfilesRaw(raw);
+  }
+  return profilesValueCache;
 }
 
 export function writeProfiles(registry: ProfileRegistry): string | null {
@@ -75,6 +99,8 @@ export function writeProfiles(registry: ProfileRegistry): string | null {
   if (!valid) return "Date profil invalide.";
   try {
     localStorage.setItem(PROFILES_KEY, JSON.stringify(registry));
+    profilesRawCache = undefined;
+    profilesValueCache = DEFAULT_REGISTRY;
     window.dispatchEvent(new Event("cadru-profile"));
     return null;
   } catch {
@@ -82,18 +108,34 @@ export function writeProfiles(registry: ProfileRegistry): string | null {
   }
 }
 
+const fieldCache = new Map<string, { raw: string | null; value: unknown }>();
+
 export function readField<T>(field: StorageField, profileId: string): T | null {
+  let raw: string | null;
   try {
-    const raw = localStorage.getItem(storageKeyFor(field, profileId));
-    return raw === null ? null : (JSON.parse(raw) as T);
+    raw = localStorage.getItem(storageKeyFor(field, profileId));
   } catch {
     return null;
   }
+  const cacheKey = `${profileId}|${field}`;
+  const hit = fieldCache.get(cacheKey);
+  if (hit && hit.raw === raw) return hit.value as T | null;
+  let value: T | null = null;
+  if (raw !== null) {
+    try {
+      value = JSON.parse(raw) as T;
+    } catch {
+      value = null;
+    }
+  }
+  fieldCache.set(cacheKey, { raw, value });
+  return value;
 }
 
 export function writeField<T>(field: StorageField, profileId: string, value: T): boolean {
   try {
     localStorage.setItem(storageKeyFor(field, profileId), JSON.stringify(value));
+    fieldCache.delete(`${profileId}|${field}`);
     window.dispatchEvent(new Event("cadru-storage"));
     return true;
   } catch {
@@ -186,6 +228,7 @@ export function deleteProfile(profileId: string): string | null {
       // continuă
     }
   }
+  fieldCache.clear();
   return null;
 }
 

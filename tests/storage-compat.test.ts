@@ -2,7 +2,7 @@ import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { setupDomStubs } from "./helpers.dom.ts";
 import {
-  storageKeyFor, readProfiles, writeProfiles, normalizeHistory,
+  storageKeyFor, readProfiles, writeProfiles, readField, normalizeHistory,
   normalizePlayerSettings, isValidItem, historyKey, createBackup, validateBackup, importBackup,
 } from "../src/lib/storage/profiles.ts";
 import { readOffsets, saveOffset, offsetKey } from "../src/lib/storage/sub-offsets.ts";
@@ -25,6 +25,32 @@ test("registry-ul de profiluri citim/scriem cu validare identică originalului",
   assert.ok(!writeProfiles({ active: "default", profiles: [{ id: "default", name: "Profil" }] }));
   assert.equal(readProfiles().active, "default");
 });
+
+test("snapshot-urile de stocare sunt STABILE (referință identică între citiri) — prevenție React #185", () => {
+  // browser curat: readProfiles() nu trebuie să creeze obiecte noi la fiecare apel
+  const a = readProfiles();
+  const b = readProfiles();
+  assert.ok(a === b, "readProfiles() a returnat referințe diferite fără modificări");
+  // după o scriere, snapshot-ul nou devine la rândul lui stabil
+  assert.ok(!writeProfiles({ active: "default", profiles: [{ id: "default", name: "Profil" }] }));
+  const c = readProfiles();
+  assert.ok(c !== a, "după scriere trebuie să apară un snapshot nou");
+  assert.ok(readProfiles() === c, "a doua citire după scriere nu e identică cu prima");
+  // readField la fel pentru valori de obiect/array
+  writeFieldDefault();
+  const list1 = readFieldHistory();
+  const list2 = readFieldHistory();
+  assert.ok(list1 === list2, "readField() a returnat referințe diferite pentru același raw");
+  localStorage.removeItem("cadru-next.history");
+});
+
+function writeFieldDefault(): void {
+  localStorage.setItem("cadru-next.history", JSON.stringify([{ item: { kind: "movie", id: 550 }, time: 1, duration: 2, updated: Date.now(), completed: false }]));
+}
+
+function readFieldHistory(): unknown {
+  return readField<unknown>("cadru-next.history", "default");
+}
 
 test("normalizarea istoricului acceptă formatul original și respinge date stricate", () => {
   const valid = {
