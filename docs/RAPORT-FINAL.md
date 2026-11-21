@@ -16,6 +16,7 @@ Aplicația a fost **reconstruită de la zero** (autorizat: „Construiești totu
 - **Subtitrări multisingur cu prioritate română** — agregator keyless StremIO ca sursă primară + proxy propriu SRT→VTT cu conversie diacritice (punctul 3).
 - **Sync to Audio real** cu decalaj afișat în secunde (punctul 7) și **buton cu un click** în meniul Subtitrări (9.8).
 - **Surse native multiple în playerul propriu** (9.6, 9.8): Wing (lane-uri gateway) + VidSpark (MoviesAPI), failover automat pe lanț, proxy HLS conștient de conținut.
+- **CADRU TV — interfață dedicată televizoarelor** (9.9): stil Apple TV, variantă CADRU, construită special pentru LG webOS, Samsung Tizen, Android TV/Google TV și Fire TV.
 - **Securitate:** HMAC signing pentru proxy (`signing.ts`), allowlist SSRF (`proxy-guard.ts`), rate-limiting pe bucket-uri (`api-guard.ts`), validare zod pe toate rutele, fără secrete în browser/repo.
 
 ## 2. Module create
@@ -26,7 +27,7 @@ Aplicația a fost **reconstruită de la zero** (autorizat: „Construiești totu
 
 **UI (`src/components/` + `src/app/`):** `player/{CinemaPlayer,menus,subtitle-overlay,use-hls,sync-audio}` · `nav` · `instant-search` · `cards` · `hero` · `continue-watching` · `personalized` · `detail-trailer` · `tv-boot`; pagini: home, explore, search, calendar, watch, person, watchlist, history, settings, diagnostics + `error/loading/not-found`.
 
-**Tooling:** `scripts/{server-inventory,server-diff,audit-old-app}.mjs`; `tests/` (7 suite: servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, vidora-parsing); `docs/{server-inventory,server-inventory-old,server-diff}.json`.
+**Tooling:** `tv/{tv-os}` (landing TV, imersiune, badge platformă) + ruta `/tv` · `scripts/{server-inventory,server-diff,audit-old-app,e2e-webkit,e2e-vidora,e2e-tvos}.mjs`; `tests/` (8 suite: servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, vidora-parsing); `docs/{server-inventory,server-inventory-old,server-diff}.json`.
 
 ## 3. API-uri funcționale (verificate live, azi)
 
@@ -92,7 +93,7 @@ Plus canalele native: **Wing** (fleet HLS `nebula/lisbon/athens/solara` prin `pr
 
 | Verificare | Comandă | Rezultat |
 |---|---|---|
-| Suite unitare | `npx tsx --test tests/*.test.ts` | **41 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, **vidora-parsing**) |
+| Suite unitare | `npx tsx --test tests/*.test.ts` | **48 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, vidora-parsing, **tv-keys**) |
 | Tipizare | `npx tsc --noEmit` | **curat** (TS 5.9.3 strict) |
 | Build producție | `npx next build` | **succes** — 23 rute, First Load partajat 103 kB, hls.js doar dynamic |
 | Audit integritate servere | `node scripts/server-diff.mjs` | `urlIntegrityOk: true` |
@@ -199,11 +200,28 @@ Conform cerinței „mai multe surse — filme, seriale, anime, desene animate �
 - Acoperire VidSpark constatată live: filme (Odiseea 1368337, Fight Club 550), seriale (Breaking Bad 1399 S1E1); goluri pe unele anime (31910, 94605) — sursa rămâne de rezervă nativă, failover-ul acoperă.
 - **E2E dedicat** `scripts/e2e-vidora.mjs`: wing playback → comutare Surse→VidSpark → redare nativă → meniu Subtitrări (RO badge, buton sync, track VidSpark) → un click sync → corecție aplicată; 0 erori JS.
 
+### 9.9 CADRU TV — interfața Apple TV dedicată televizoarelor (21 nov 2026, ora 09:30)
+
+Conform cerinței „copiază tot Apple TV, dar varianta CADRU, special pentru webOS și alte sisteme de operare TV” — ruta **`/tv`**:
+
+| Componentă | Implementare |
+|---|---|
+| **Design tvOS** | Bară de tab-uri cu pastile (Acasă / Filme / Seriale / Anime / Căutare / Setări), hero cinematic cu logo TMDb + butoane sticlă, rafturi cu postere mari cu colțuri rotunjite, **Top 10 cu cifre gigant** (stil tvOS), carduri landscape 16:9 |
+| **Navigare 100% D-pad** | Toate elementele `data-tv-focus` prin motorul spațial existent; focus = scalare 1,1× + contur luminos, fără dependențe de hover; `scroll-margin` pentru derulare pe rafturi |
+| **Tastele telecomenzii reale** | `src/lib/tv-keys.ts` normalizează: LG webOS (461 Back, 415 Play, 413 Stop, 412/417 seek), Samsung Tizen (10009 Back, 10252, 19), Android TV (`MediaPlay*`); Back închide meniurile playerului sau istoric înapoi; Play/Pause & FF/REW acționează direct în CinemaPlayer |
+| **Auto-redirect** | Browserele TV (detectare UA + hover:none) ajung automat în `/tv` o dată pe sesiune; link „Versiunea completă” înapoi |
+| **Experiență dedicată** | Header + footer global ascunse pe `/tv`, ecran complet, marje TV-safe, fonturi 10-foot (mai mari pe 4K), `prefetch={false}` pe carduri (CPU-urile TV sunt lente), fundal solid pe WebKit TV fără `backdrop-filter` |
+| **Badge platformă** | „LG webOS · mod TV” / „Samsung Tizen · mod TV” etc. detectat din UA real |
+
+Conținut real pe tab-uri: Acasă (Continuă vizionarea, Top 10 astăzi, tendințe, seriale populare, cine românesc, anime AniList), Filme (Top 10 apreciate, lansări, românesc), Seriale (Top 10 săptămână, populare, apreciate), Anime (grilă AniList). Redarea pornește din Mod TV direct în playerul nativ (Wing/VidSpark) cu subtitrări RO și Sync-to-Audio.
+
+**Verificare e2e dedicată** `scripts/e2e-tvos.mjs` (WebKit headless, UA LG webOS, 1920×1080) — **16/16 pe producție**: redirect automat, structura tvOS, badge „LG webOS · mod TV”, D-pad (săgeți + Enter pe tab și carduri), raft anime 18 carduri, redare video din Mod TV (readyState 4), tasta Back 461 → istoric înapoi, tasta 415 → pauză/redare, 0 erori JS. Suitele existente rămân verzi (7 pagini × 0 erori, VidSpark OK), **48/48 teste unitare**.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj) — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm — **CADRU TV**); e2e webOS 16/16, e2e standard 0 erori, e2e VidSpark OK | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
 | Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
@@ -213,7 +231,8 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (target production, creat 21 nov 2026, ~07:50 UTC, alias https://cadru-stream.vercel.app — **fullscreen pe toate platformele + a doua sursă nativă VidSpark + Sync-to-Audio cu un click**; e2e WebKit 7 pagini × 0 erori, e2e VidSpark OK).
+- **Deployment PRODUCȚIE (actual):** `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (target production, creat 21 nov 2026, ~09:40 UTC, alias https://cadru-stream.vercel.app — **CADRU TV: interfață Apple TV pentru webOS/Tizen/Android TV + taste telecomandă + auto-redirect**; e2e webOS 16/16, e2e standard 7 pagini × 0 erori, e2e VidSpark OK).
+- **Deployment anterior:** `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark nativ + Sync-to-Audio un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
