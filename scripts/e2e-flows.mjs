@@ -4,7 +4,7 @@ const browser = await webkit.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 const errs = [];
-page.on('pageerror', (e) => { const m = e.message || ''; if (m.includes('_rsc=') && m.includes('access control')) return; console.log('[@' + page.url().split('/').slice(3).join('/') + ']', m.slice(0, 400), '| STACK:', (e.stack || '').slice(0, 500)); errs.push(m.slice(0, 120)); });
+page.on('pageerror', (e) => { const m = e.message || ''; if (m.includes('_rsc=') && m.includes('access control')) return; console.log('[@' + page.url().split('/').slice(3).join('/') + ']', m.slice(0, 400), '| STACK:', (e.stack || '').slice(0, 500)); errs.push(m.slice(0, 500)); });
 const rep = (name, val) => console.log(`${val ? '✓' : '✗'} ${name}`);
 
 // 1) Căutare instant: tastează, apare dropdown cu rezultate

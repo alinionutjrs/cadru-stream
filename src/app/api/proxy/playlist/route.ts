@@ -68,11 +68,15 @@ export async function GET(request: NextRequest) {
 
   try {
     return await withUpstreamSlot("media", async () => {
-      const upstream = await fetch(target, {
-        headers: vidora ? { ...VIDORA_CDN_HEADERS } : wing ? { ...WING_CDN_HEADERS } : { "user-agent": "CADRUStream/2.0", accept: "*/*" },
-        signal: AbortSignal.timeout(30000),
-        cache: "no-store",
-      });
+      // O încercare de retry pe erori tranziente upstream (502/503/504) — CDN-urile
+      // sursă mai „blipează" o dată la re-rezolvare; hls.js recuperează, dar un
+      // singur retry elimină zguduirea vizibilă la pornire.
+      const headers = vidora ? { ...VIDORA_CDN_HEADERS } : wing ? { ...WING_CDN_HEADERS } : { "user-agent": "CADRUStream/2.0", accept: "*/*" };
+      let upstream = await fetch(target, { headers, signal: AbortSignal.timeout(30000), cache: "no-store" });
+      if ((!upstream.ok || !upstream.body) && [502, 503, 504].includes(upstream.status)) {
+        await new Promise((r) => setTimeout(r, 300));
+        upstream = await fetch(target, { headers, signal: AbortSignal.timeout(30000), cache: "no-store" });
+      }
       if (!upstream.ok || !upstream.body) {
         return new Response(`Upstream HLS indisponibil (${upstream.status}).`, { status: 502, headers: { "access-control-allow-origin": "*" } });
       }
