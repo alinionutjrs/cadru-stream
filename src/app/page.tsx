@@ -5,6 +5,7 @@ import { Hero, type HeroItem } from "@/components/hero";
 import { CardsRow, Top10Row, Row } from "@/components/cards";
 import { ContinueWatching } from "@/components/continue-watching";
 import { PersonalizedRow } from "@/components/personalized";
+import { TvLanding } from "@/components/tv/tv-os";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,7 @@ export default async function HomePage() {
 
   return (
     <div className="page-home">
+      <TvLanding />
       <Hero items={heroItems} />
 
       <div className="page-home-rows">

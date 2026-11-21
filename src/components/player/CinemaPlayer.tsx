@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { buildEmbedUrl, nextEmbedAfter, presentServer, SERVER_SOURCES, type MediaKind } from "@/lib/servers";
+import { normalizeTvKey } from "@/lib/tv-keys";
 import { parseCues, srtToVtt, type SubtitleCue } from "@/lib/subtitle-file";
 import { alignWithReference, alignWithVadEnvelope, describeCorrection } from "@/lib/sync-engine";
 import { offsetKey, readOffsets, saveOffset, clearOffset, findExactOffset } from "@/lib/storage/sub-offsets";
@@ -663,9 +664,24 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   }, []);
 
   const onKeydown = useCallback((event: React.KeyboardEvent) => {
+    // Tastele telecomenzilor TV (webOS 461, Tizen 10009, taste media)
+    const tvKey = normalizeTvKey(event);
+    if (tvKey === "back") {
+      if (menu !== "none") {
+        event.stopPropagation();
+        event.preventDefault();
+        setMenu("none");
+      }
+      return; // fără meniu → navigarea globală (history.back)
+    }
     if (menu !== "none") return; // meniurile gestionează tastele
     const video = videoRef.current;
     if (!video) return;
+    if (tvKey === "play") { event.preventDefault(); togglePlay(); showControls(); return; }
+    if (tvKey === "pause") { event.preventDefault(); if (!video.paused) togglePlay(); showControls(); return; }
+    if (tvKey === "stop") { event.preventDefault(); if (!video.paused) togglePlay(); showControls(); return; }
+    if (tvKey === "ff") { event.preventDefault(); seekBy(prefs.seekSeconds); showControls(); return; }
+    if (tvKey === "rew") { event.preventDefault(); seekBy(-prefs.seekSeconds); showControls(); return; }
     switch (event.key) {
       case " ": case "k": case "K": event.preventDefault(); togglePlay(); break;
       case "ArrowLeft": case "j": case "J": event.preventDefault(); seekBy(-prefs.seekSeconds); break;

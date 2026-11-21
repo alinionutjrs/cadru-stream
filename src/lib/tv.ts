@@ -5,6 +5,8 @@
  * suport pentru tastele telecomenzilor reale.
  */
 
+import { normalizeTvKey } from "./tv-keys";
+
 export function detectTvEnvironment(): boolean {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent;
@@ -64,6 +66,18 @@ export function enableTvNavigation(): void {
   window.addEventListener(
     "keydown",
     (event: KeyboardEvent) => {
+      // Tastele telecomenzilor TV (webOS/Tizen/Android TV) — normalizare:
+      // „back" se comportă ca Backspace; tastele media lasă playerul să le proceseze.
+      const tvKey = normalizeTvKey(event);
+      if (tvKey === "back") {
+        const historyState = (window.history.state || {}) as { tvBack?: boolean };
+        if (historyState.tvBack !== false && window.history.length > 1) {
+          window.history.back();
+          event.preventDefault();
+        }
+        return;
+      }
+      if (tvKey) return;
       if (!SPATIAL_KEYS.has(event.key)) return;
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const all = focusables();
@@ -77,14 +91,6 @@ export function enableTvNavigation(): void {
         const first = all[0];
         first?.focus();
         event.preventDefault();
-        return;
-      }
-      if (event.key === "Backspace" || event.key === "GoBack" || event.key === "BrowserBack") {
-        const historyState = (window.history.state || {}) as { tvBack?: boolean };
-        if (historyState.tvBack !== false && window.history.length > 1) {
-          window.history.back();
-          event.preventDefault();
-        }
         return;
       }
       if (event.key === "Escape") {
