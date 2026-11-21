@@ -540,18 +540,44 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     showControls();
   }, [showControls]);
 
+  /* Fullscreen: element pe desktop/Android/iPad; pe iPhone Safari elementele
+     nu suportă Fullscreen API, dar <video> are webkitEnterFullscreen (sursă
+     proprie). Pe embed cu iPhone nu putem controla playerul providerului —
+     spunem onest, nu afișăm un buton care nu face nimic. */
+  const [supportsElementFs, setSupportsElementFs] = useState(true);
+  useEffect(() => {
+    setSupportsElementFs(document.fullscreenEnabled !== false || !!HTMLElement.prototype.requestFullscreen);
+  }, []);
+
   const toggleFullscreen = useCallback(async () => {
     const container = containerRef.current;
     if (!container) return;
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await container.requestFullscreen();
-    } catch {
-      // iOS Safari: fullscreen doar pe video
-      const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-      if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    const docU = document as unknown as { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void; webkitRequestFullscreen?: () => void };
+    if (document.fullscreenElement || docU.webkitFullscreenElement) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else docU.webkitExitFullscreen?.();
+      } catch { /* noop */ }
+      return;
     }
-  }, []);
+    const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!supportsElementFs) {
+      if (isNative && video?.webkitEnterFullscreen) { video.webkitEnterFullscreen(); return; }
+      setToast("Fullscreen-ul embed-ului este controlat de playerul sursei.");
+      return;
+    }
+    try {
+      await container.requestFullscreen({ navigationUI: "hide" });
+    } catch {
+      const elU = container as unknown as { webkitRequestFullscreen?: () => void };
+      if (elU.webkitRequestFullscreen) { try { elU.webkitRequestFullscreen(); } catch { /* noop */ } return; }
+      if (isNative && video?.webkitEnterFullscreen) {
+        try { video.webkitEnterFullscreen(); } catch { setToast("Fullscreen nu este disponibil pe acest dispozitiv."); }
+        return;
+      }
+      setToast("Fullscreen nu este disponibil pe acest dispozitiv.");
+    }
+  }, [isNative, supportsElementFs]);
 
   const togglePip = useCallback(async () => {
     const video = videoRef.current;
@@ -571,10 +597,56 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   }, []);
 
   useEffect(() => {
-    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    const docU = document as unknown as { webkitFullscreenElement?: Element };
+    const onChange = () => setIsFullscreen(!!(document.fullscreenElement || docU.webkitFullscreenElement));
     document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
   }, []);
+
+  // iPhone: fullscreen pe <video> are evenimente proprii (webkitbegin/endfullscreen)
+  useEffect(() => {
+    if (!isNative) { setIsFullscreen(false); return; }
+    const video = videoRef.current as (HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }) | null;
+    if (!video) return;
+    const onVidFs = () => {
+      const showing = !!video.webkitDisplayingFullscreen;
+      setIsFullscreen(showing);
+      if (mirrorTrackRef.current) mirrorTrackRef.current.mode = showing ? "showing" : "hidden";
+    };
+    video.addEventListener("webkitbeginfullscreen", onVidFs);
+    video.addEventListener("webkitendfullscreen", onVidFs);
+    return () => {
+      video.removeEventListener("webkitbeginfullscreen", onVidFs);
+      video.removeEventListener("webkitendfullscreen", onVidFs);
+    };
+  }, [isNative, phase]);
+
+  // Subtitrările noastre sunt overlay DOM — invizibile în fullscreen-ul nativ iOS.
+  // Oglindim indiciile într-un TextTrack real al video-ului; sistemul îl randează
+  // doar când track-ul e „showing" (activat doar în fullscreen nativ), deci fără
+  // dublă afișare în modul normal.
+  const mirrorTrackRef = useRef<TextTrack | null>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof video.addTextTrack !== "function") return;
+    if (mirrorTrackRef.current) {
+      try { (video.textTracks as unknown as { removeTrack: (t: TextTrack) => void }).removeTrack(mirrorTrackRef.current); } catch { /* noop */ }
+      mirrorTrackRef.current = null;
+    }
+    if (!cues.length || !activeCaption) return;
+    try {
+      const track = video.addTextTrack("subtitles", (activeCaption.label || "Subtitrări").slice(0, 60), "ro");
+      track.mode = "hidden";
+      for (const cue of cues.slice(0, 2500)) {
+        try { track.addCue(new VTTCue(cue.start, cue.end, cue.text)); } catch { /* indice invalid */ }
+      }
+      mirrorTrackRef.current = track;
+    } catch { /* TextTrack indisponibil */ }
+  }, [cues, activeCaption, phase]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -1223,7 +1295,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
                 <Settings size={19} />
               </button>
             )}
-            {controlButtons("fullscreen") && isNative && (
+            {controlButtons("fullscreen") && (isNative || supportsElementFs) && (
               <button type="button" className="ctrl" onClick={toggleFullscreen} aria-label="Ecran complet" data-tv-focus>
                 {isFullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
               </button>
