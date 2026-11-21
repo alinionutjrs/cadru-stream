@@ -38,7 +38,7 @@ Aplicația a fost **reconstruită de la zero** (autorizat: „Construiești totu
 | `GET /api/subtitles?...movie/1368337` | **`romanianAvailable: true`**, 90 legendări, RO:1 (release „The.Odyssey.2026.1080p.TELESYNC…”) |
 | `GET /api/subtitles?...tv/1396&s=1&e=1` | 74 legendări, **RO:5** |
 | `GET /api/proxy/sub?...` | **WEBVTT valid cu diacritice** („ÎNTR-O EPOCĂ ÎN CARE MAGIA PĂREA REALĂ…”) |
-| `GET /api/resolve?...movie` / `tv` | **stream NATIV** „Wing · Nebula" + captions lane (21 nov: 1080p/720p prin proxy semnat) |
+| `GET /api/resolve?...movie` / `tv` | **stream NATIV** „Wing · Nebula" + captions lane (21 nov: 1080p/720p prin proxy semnat); `&provider=vidora` → **„VidSpark (MoviesAPI)"** HLS + track VTT propriu (Shawshank: master 720p/1080p deghizate `.js`, 1036 segmente proxy-uite, cheie AES-128 proxy-uită, VTT „English · VidSpark") |
 | `GET /api/calendar` | funcțional (0 intrări pentru titlul testat) |
 | `GET /api/recommendations?basedOn=movie:1368337` | 6 recomandări personalizate (Troia, Conan barbarul, …) |
 | `GET /api/tmdb/tv/1396?language=ro-RO` | passthrough corect |
@@ -91,7 +91,7 @@ Plus canalele native: **Wing** (fleet HLS `nebula/lisbon/athens/solara` prin `pr
 
 | Verificare | Comandă | Rezultat |
 |---|---|---|
-| Suite unitare | `npx tsx --test tests/*.test.ts` | **37 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto) |
+| Suite unitare | `npx tsx --test tests/*.test.ts` | **41 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, **vidora-parsing**) |
 | Tipizare | `npx tsc --noEmit` | **curat** (TS 5.9.3 strict) |
 | Build producție | `npx next build` | **succes** — 23 rute, First Load partajat 103 kB, hls.js doar dynamic |
 | Audit integritate servere | `node scripts/server-diff.mjs` | `urlIntegrityOk: true` |
@@ -104,7 +104,7 @@ Compatibilitate stocare: cheile `cadru-next.*`, profilurile (≤8), istoricul (p
 1. ~~Fleetul Wing nativ~~ — **rezolvat 21 nov 2026 (vezi 9.6)**: rezolvator nativ integrat, fără `WING_RESOLVER_URL`; stream-uri HLS directe în playerul propriu.
 2. **vidking.net** — DNSFAIL de la sandbox (și înainte de rebuild); păstrat nemodificat conform cerinței; failover îl ocolește automat.
 3. **subs5.strem.io blochează curl direct** (anti-bot Anubis) — dar prin proxy-ul aplicației funcționează (verificat în runtime: VTT cu diacritice generat corect).
-4. **Sync to Audio end-to-end** — acum funcțional pe canalul nativ Wing (audio accesibil prin WebAudio pe `<video>` direct); pe embed-uri rămâne imposibil prin natura iframe-urilor cross-origin (mesaj clar de limitare, conform cerinței).
+4. **Sync to Audio end-to-end** — funcțional pe ambele canale native (Wing și VidSpark — audio accesibil prin WebAudio pe `<video>` direct); pe embed-uri rămâne imposibil prin natura iframe-urilor cross-origin (mesaj clar de limitare, conform cerinței). Butonul cu un click din meniul Subtitrări rulează lanțul referință→audio automat (vezi 9.8).
 5. Sandbox rulează Node 20 vs Vercel 22 — cod compatibil ambele (`engines >=20.9.0`).
 
 ### 9.1 Hotfix iOS (20 nov 2026, seara) — crash „Application error” rezolvat
@@ -170,6 +170,33 @@ Cerere: „CinemaPlayer-ul să aibă sursele integrate direct în el, fără pla
 - test nou: plic criptografic roundtrip + binding direcțional (3 teste) → **37/37**
 
 Nota de întreținere: gatewayul poate roti cheia/protocolul (istoric: wasm re-descărcabil; key id în corp) — implementarea are fallback pe lane-uri + embed-uri, deci o rotație de gradează pe embed, nu pe negru.
+
+### 9.7 Buton Fullscreen pe toate platformele (21 nov 2026, ora 04:30)
+
+Userul a cerut buton de fullscreen funcțional peste tot. Implementat în CinemaPlayer cu detecție onestă a capabilităților:
+
+| Mediu | Comportament |
+|---|---|
+| Desktop modern (Chrome/Edge/Firefox/Safari 16.4+) | `requestFullscreen()` pe containerul playerului (bară + subtitrări incluse) |
+| Safari desktop vechi | fallback `webkitRequestFullscreen()` |
+| iPhone Safari (doar video fullscreen nativ) | ultim fallback `webkitEnterFullscreen()` pe `<video>`, cu evenimentele `webkitbeginfullscreen`/`webkitendfullscreen` pentru sincronizarea butonului |
+| Embed-uri | fullscreen pe container (containerul întregi pagini player) + toast onest când browserul refuză |
+| Subtitrări în fullscreen iOS | TextTrack real oglindit din cues (mode „showing” doar în fullscreen nativ) — vizibile și pe iPhone |
+
+Verificat cu WebKit headless în ambele faze (nativ + embed), 0 erori JS. CSS `:fullscreen` + `-webkit-full-screen` (margini 0, fundal negru). Commit `0782d23`.
+
+### 9.8 A doua sursă nativă VidSpark + Sync-to-Audio cu un click (21 nov 2026, ora 07:30)
+
+Conform cerinței „mai multe surse — filme, seriale, anime, desene animate — toate funcționale, cu subtitrări RO pe toate și interfață cât mai simplă”:
+
+- **VidSpark (MoviesAPI/vidora) integrat ca al doilea canal nativ** al playerului propriu (`src/lib/vidora.ts`): API-ul public al providerului (`x-player-key` public în bundle-ul lor) consumat server-side, cu cache 30 min (providerul limitează rata) și TTL negativ 3 min; rezolvare `movie/{tmdb}` și `tv/{tmdb}/{s}/{e}`; subtitrările proprii VTT ale providerului intră direct în meniu cu eticheta „· VidSpark”.
+- **Proxy-ul playlist e acum conștient de conținut**: CDN-urile VidSpark deghizează playlisturile (`*.js`) și segmentele (`*.webp`), deci clasificarea pe extensie e imposibilă — route-ul sniff-uiește `#EXTM3U` și servește brut (cu Range) segmentele și cheile AES-128, rescriind recursiv orice playlist real. Testat live pe „Odiseea”: master → 2 variante → 1036 segmente + cheie AES proxy-uite; segment decodabil `video/MP2T`, cheie 16 bytes, VTT valid.
+- **Semnătura proxy a fost extinsă cu flags** (`kind:target:exp:flags`, parametru `m`; bit 1 = wing, bit 2 = vidora) — semnăturile vechi rămân valide; headere de origine proprii (`VIDORA_CDN_HEADERS`) pentru CDN-urile paretocdn/workerscloud32/netrocdn.
+- **Failover pe 3 niveluri**: Wing → VidSpark → adaptoarele env → embed-uri; rândul „VidSpark · MoviesAPI” cu badge RO în meniul Surse selectează canalul cu `&provider=vidora`.
+- **Buton „Sync to Audio — un click” în meniul Subtitrări** (stil cinejoy.pk): un singur apăsat pornește lanțul automat referință sincronă → analiză audio VAD 45 s, cu progres vizibil; „Ajustare fină / manuală” rămâne pentru offset în secunde, „replica auzită” și drift. Verificat e2e WebKit: pe stream VidSpark, un click → „Subtitrarea era cu 6,2 secunde înainte. Corecție aplicată: +6,2 s.”
+- **Badge RO** pe rândul „Română” din meniul Subtitrări — recunoaștere imediată a limbii prioritare.
+- Acoperire VidSpark constatată live: filme (Odiseea 1368337, Fight Club 550), seriale (Breaking Bad 1399 S1E1); goluri pe unele anime (31910, 94605) — sursa rămâne de rezervă nativă, failover-ul acoperă.
+- **E2E dedicat** `scripts/e2e-vidora.mjs`: wing playback → comutare Surse→VidSpark → redare nativă → meniu Subtitrări (RO badge, buton sync, track VidSpark) → un click sync → corecție aplicată; 0 erori JS.
 
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
