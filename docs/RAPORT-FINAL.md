@@ -317,12 +317,31 @@ Cerere: „Să fie setările CinemaPlayer. Doar într-o iconiță împachetate, 
 
 Validare: TSC curat; build OK; smoke dedicat meniuri `scripts/e2e-menus-smoke.mjs` **18/18** (roata prezentă, fără Surse/Subtitrări separate, grid 2×2, Customize, search limbi, expand versiuni, sync orb+banner, rows, playback chips) + flows 13/13 + 54/54 teste + 0 erori JS — pe local, preview și producție.
 
+### 9.16 Preia tot designul din cinejoy.pk — fullstack reskin (21 nov 2026)
+
+Cerere: „Preia tot designul din cinejoy.pk fullstack". Sonda Playwright pe site-ul real (10 pagini × captură + HTML + computed styles + CSS compilate descărcate) a extras token-urile exacte: fundal `#04120B`, accent verde **#95FF50** (logo), sticlă `rgba(14,14,16,0.38)` blur 20 px + saturate 1.5, butoane pilulă `#F2F2F2` cu text negru, fonturi **Inter** (UI) + **Montserrat** (titluri). Commit `6e65b0f`:
+
+| Zonă | Implementare |
+|---|---|
+| **Nav** | Logo CAPRA-clapă CADRU verde (SVG propriu) în stânga; toate linkurile + search + Mod TV + profil într-o SINGURĂ pilulă glass rotundă cu separator; linkul activ = pilulă albă cu text negru; Films/TV Shows activ corect pe `?type=` |
+| **Hero** | Pills meta rotunde (rating ★, an, tip), CTA „Vizionează" alb 52 px + pilule icon rotunde (Lista mea / Detalii), dots slim |
+| **Fundal fluid** | Paginile fără hero (search/watchlist/settings/istoric/calendar/diag) au fundal verde fluid: 4 blob-uri radiale animate (26 s alternate) + turbulență SVG cu blend overlay — replica CSS a „liquid-bg"-ului lor |
+| **Rails home** | Reordonate ca la ei: Top 10 → Tendințe filme → Tendințe seriale → Filme pe Netflix → Seriale pe Netflix → Cinema → **Surse disponibile** (10 tile-uri provider) → Personalizat → Top-rated ×2 → Genuri → Anime → Colecții → RO |
+| **/search** | Hero centrat „Găsește următoarea ta poveste" + bară search pilulă glass cu buton alb + grid rezultate |
+| **/watchlist** | Empty-state „Începe prima ta listă": card întrerupt cu „+", titlu, descriere, CTA alb + CTA verde glass |
+| **Setări/istoric/calendar** | Carduri sticlă întunecate rotunde 20 px, toggle-uri verzi, chips pilulă |
+| **Footer** | Logo + wordmark verde centrat, disclaimer „nu găzduiește…", link contact subliniat |
+| **Detalii** | Checkbox-uri `accent-color` verde, badge „activ" verde, selection verde, scrollbar ascuns (ca la ei) |
+
+Validare: flows 13/13 + 0 erori JS, smoke meniuri 18/18, site/audit/tvos/webkit/vidora OK pe noul design, 54/54 teste — pe local, preview și producție. `e2e-vidora.mjs` rescris la panourile cinejoy (roata → card SERVER → VidSpark; Subtitrări → panou sync cu orb; Playback → buclă reală + chips + resetare) — sync a aplicat corecție reală +10,1 s în test.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A — **Setări player cinejoy.pk: o singură roată**); smoke meniuri 18/18 + flows 0 erori JS + 54/54 teste |
-| Preview (21 nov) | https://cadru-stream-ig958ph6x-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (smoke 18/18, flows 0 erori JS) |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_7vyQRz357zPtsNpPJtS8KCj6rhZH — **design cinejoy.pk complet**); flows 0 erori JS + smoke 18/18 + 54/54 teste |
+| Preview (21 nov) | https://cadru-stream-h08hkrqqq-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (flows 0 erori JS, smoke 18/18) |
+| Preview anterior (21 nov) | https://cadru-stream-ig958ph6x-nby6tc4f9r-3934s-projects.vercel.app | ✅ setări player cinejoy — verificat înainte de promovare |
 | Preview anterior (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
@@ -332,11 +351,12 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A` (target production, creat 21 nov 2026, alias https://cadru-stream.vercel.app — **Setări player cinejoy.pk: o singură roată + fix hidratare /watch**).
+- **Deployment PRODUCȚIE (actual):** `dpl_7vyQRz357zPtsNpPJtS8KCj6rhZH` (target production, creat 21 nov 2026, alias https://cadru-stream.vercel.app — **design cinejoy.pk complet: fundal fluid, pilulă glass, brand verde**).
+- **Deployment anterior:** `dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A` (setări player cinejoy: o singură roată + fix hidratare /watch).
 - **Deployment anterior:** `dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez` (audit total: hidratare watchlist, Shorts lazy, CORS erori proxy, Skip Intro global, Mod TV real, portal close, retry upstream).
 - **Deployment anterior:** `dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv` (fix mobil sertar/modal).
 - **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
