@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Play, X } from "lucide-react";
 
@@ -51,7 +52,7 @@ export function DetailModal({ kind, id, onClose }: { kind: string; id: string | 
     return () => { alive = false; };
   }, [kind, id]);
 
-  return (
+  return createPortal(
     <div className="drawer-layer modal-layer" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="detail-modal" role="dialog" aria-label="Detalii titlu" data-tv-escape="true">
         <button type="button" className="drawer-close modal-close" onClick={onClose} aria-label="Închide detaliile" data-tv-focus>
@@ -88,6 +89,7 @@ export function DetailModal({ kind, id, onClose }: { kind: string; id: string | 
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

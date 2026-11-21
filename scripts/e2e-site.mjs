@@ -78,6 +78,33 @@ ok(frames.length >= 4, `Shorts: iframes YouTube (${frames.length})`);
 const shortsUrl = page.url();
 ok(shortsUrl.includes('/shorts'), 'Shorts URL');
 
+// 7) MOBIL (iPhone/Brave): sertarul trebuie să acopere ecranul, nu să fie prins în header
+const mob = await ctx.browser().newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const mpage = await mob.newPage();
+merr: {
+  await mpage.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await mpage.waitForTimeout(2500);
+  await mpage.evaluate(() => { window.scrollTo(0, 400); });
+  await mpage.waitForTimeout(400);
+  await mpage.evaluate(() => { document.querySelector('.nav-portal-anchor .nav-chip')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  await mpage.waitForTimeout(500);
+  await mpage.evaluate(() => { [...document.querySelectorAll('.portal-item')].find((el) => (el.textContent || '').includes('Setări'))?.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  await mpage.waitForTimeout(900);
+  const drawerRect = await mpage.evaluate(() => {
+    const d = document.querySelector('.settings-drawer');
+    if (!d) return null;
+    const r = d.getBoundingClientRect();
+    const layer = document.querySelector('.drawer-layer')?.getBoundingClientRect();
+    return { top: r.top, height: r.height, vh: window.innerHeight, layerTop: layer?.top, layerHeight: layer?.height, parent: document.querySelector('.drawer-layer')?.parentElement?.tagName };
+  });
+  ok(!!drawerRect, 'Mobil: sertarul se deschide');
+  ok(drawerRect?.parent === 'BODY', `Mobil: sertarul e montat în <body> (${drawerRect?.parent})`);
+  ok(drawerRect && drawerRect.height >= drawerRect.vh * 0.7, `Mobil: sertarul acoperă ecranul (${Math.round(drawerRect?.height || 0)}/${drawerRect?.vh}px)`);
+  ok(drawerRect && drawerRect.top <= 1 && (drawerRect?.layerHeight || 0) >= drawerRect.vh * 0.9, 'Mobil: stratul acoperă tot viewport-ul');
+  await mpage.close();
+  await mob.close();
+}
+
 console.log('Erori JS:', errs.length);
 for (const e of errs) { console.log('  ' + e); bad++; }
 console.log(bad === 0 ? 'SITE E2E: OK' : `SITE E2E: ${bad} probleme`);

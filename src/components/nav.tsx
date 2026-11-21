@@ -48,7 +48,10 @@ export function Nav() {
   const activeProfileName = profile.profiles.find((p) => p.id === profile.active)?.name || "Profil";
   const isWatchPage = pathname?.startsWith("/watch");
 
+  // NU pune sertarul în interiorul <header>: backdrop-filter-ul header-ului creează
+  // un containing block pentru elementele position:fixed și sertarul ar fi prins în bara de navigare.
   return (
+    <>
     <header className={`site-nav ${scrolled || isWatchPage ? "scrolled" : ""}`}>
       <div className="nav-inner">
         <Link href="/" className="nav-logo" aria-label="Cadru — acasă">
@@ -120,8 +123,9 @@ export function Nav() {
           </div>
         </div>
       </div>
-      <SettingsDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </header>
+    <SettingsDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+    </>
   );
 }
 

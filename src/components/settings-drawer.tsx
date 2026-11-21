@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { THEMES, normalizePreferences } from "@/lib/storage/preferences";
 import {
@@ -68,7 +69,9 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
     { id: "rounded", label: "Montserrat (rotund)" },
   ];
 
-  return (
+  // Portal în <body>: sertarul trebuie să fie peste TOT, indiferent de ancestorii
+  // cu transform/backdrop-filter (care captează position:fixed).
+  return createPortal(
     <div className="drawer-layer" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <aside className="settings-drawer" role="dialog" aria-label="Setările site-ului" data-tv-escape="true">
         <div className="drawer-head">
@@ -257,6 +260,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           <p className="pref-note">Setările se salvează instant, per profil, pe acest dispozitiv.</p>
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }
