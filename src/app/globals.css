@@ -1430,3 +1430,231 @@ body.tv-immersion main { margin: 0; }
 
 .settings-volume { display: flex; align-items: center; gap: 12px; padding: 8px 11px; }
 .settings-volume input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+/* ================= Meniu portal + Sertar Setări (stil cinejoy.pk) ================= */
+.nav-portal-anchor { position: relative; }
+
+.portal-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 248px;
+  border-radius: 18px;
+  border: 1px solid var(--hairline);
+  background: rgba(10, 13, 18, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+@supports not (backdrop-filter: blur(4px)) { .portal-menu { background: #101318; } }
+.portal-label { color: var(--text-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 6px 10px 4px; }
+.portal-profiles { display: flex; flex-direction: column; gap: 2px; max-height: 190px; overflow-y: auto; }
+.portal-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+}
+.portal-item:hover { background: rgba(255, 255, 255, 0.08); }
+.portal-item:focus { outline: 2px solid rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.08); }
+.portal-item.active { color: var(--accent); }
+.portal-sep { height: 1px; background: var(--hairline); margin: 8px 4px; }
+
+.drawer-layer {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 9, 0.6);
+  z-index: 120;
+  display: flex;
+  justify-content: flex-end;
+}
+.settings-drawer {
+  width: min(460px, 100vw);
+  height: 100%;
+  background: #0d1016;
+  border-left: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  animation: drawer-in 220ms ease;
+  overflow: hidden;
+}
+@keyframes drawer-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--hairline); }
+.drawer-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.drawer-close { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--hairline); color: var(--text); cursor: pointer; }
+.drawer-close:focus { outline: 2px solid rgba(255, 255, 255, 0.6); }
+.drawer-body { overflow-y: auto; padding: 18px 22px 40px; display: flex; flex-direction: column; gap: 26px; }
+
+.pref-section h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+.pref-section-desc { color: var(--text-2); font-size: 12.5px; margin: 0 0 12px; }
+.pref-block { margin: 14px 0; }
+.pref-block-label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+
+.pref-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 12px 0;
+  cursor: pointer;
+  text-align: left;
+}
+.pref-toggle:focus { outline: none; }
+.pref-toggle:focus .pref-switch { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }
+.pref-toggle-label { display: block; color: var(--text); font-size: 14px; font-weight: 700; }
+.pref-toggle-desc { display: block; color: var(--text-2); font-size: 12px; margin-top: 2px; }
+.pref-switch {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  position: relative;
+  transition: background 160ms ease;
+}
+.pref-toggle.on .pref-switch { background: var(--accent); border-color: var(--accent); }
+.pref-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 160ms ease; }
+.pref-toggle.on .pref-knob { transform: translateX(20px); }
+
+.pref-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.pref-themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.pref-theme {
+  border-radius: 12px;
+  border: 2px solid var(--hairline);
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.pref-theme.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pref-theme span:first-child { width: 22px; height: 22px; border-radius: 50%; display: block; }
+.pref-theme-name { color: var(--text-2); font-size: 10.5px; font-weight: 600; }
+.pref-accent-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+.pref-accent-input { margin-top: 8px; width: 64px; height: 34px; border: none; background: transparent; cursor: pointer; }
+.pref-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.pref-control { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer; }
+.pref-control.on { background: var(--accent); border-color: var(--accent); color: #0a0c10; font-weight: 800; }
+.pref-control:focus { outline: 2px solid rgba(255, 255, 255, 0.6); }
+.pref-note { color: var(--text-2); font-size: 11.5px; }
+
+/* Fereastra modală de detaliu (Detail View Type = Fereastră) */
+.modal-layer { align-items: center; justify-content: center; }
+.detail-modal {
+  width: min(680px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  border: 1px solid var(--hairline);
+  background: #0d1016;
+  position: relative;
+  animation: drawer-in 200ms ease;
+}
+.modal-close { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.modal-backdrop { position: relative; min-height: 240px; display: flex; align-items: flex-end; }
+.modal-backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 22px 22px 0 0; }
+.modal-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(13, 16, 22, 0.95) 0%, rgba(13, 16, 22, 0.25) 55%); border-radius: 22px 22px 0 0; }
+.modal-title { position: relative; font-size: 26px; font-weight: 800; padding: 18px 24px; margin: 0; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+.modal-body { padding: 16px 24px 26px; display: flex; flex-direction: column; gap: 12px; }
+.modal-meta { color: var(--text-2); font-size: 13px; margin: 0; }
+.modal-overview { color: var(--text); font-size: 14px; line-height: 1.55; margin: 0; }
+.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-btn { font-size: 14px; padding: 10px 22px; }
+
+/* Efecte globale ale preferințelor */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.001s !important;
+  transition-duration: 0.001s !important;
+}
+html.image-logos .card-title { display: none; }
+html.spoiler-free .continue-card .continue-title { filter: blur(5px); }
+.spoiler-hidden { filter: blur(4px); }
+
+/* ================= CADRU Shorts (feed vertical de trailere) ================= */
+.page-shorts { padding: 76px 0 0; }
+.shorts-title { font-size: 26px; font-weight: 900; margin: 0 24px; }
+.shorts-sub { color: var(--text-2); font-size: 13px; margin: 4px 24px 16px; }
+.shorts-feed {
+  height: calc(100vh - 120px);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.shorts-feed::-webkit-scrollbar { display: none; }
+.short-slide {
+  position: relative;
+  height: calc(100vh - 120px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 0;
+  overflow: hidden;
+  background: #000;
+}
+.short-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: blur(14px); transform: scale(1.1); }
+.short-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.short-info {
+  position: relative;
+  z-index: 2;
+  padding: 22px 26px 30px;
+  max-width: 620px;
+  background: linear-gradient(0deg, rgba(4, 6, 9, 0.85), transparent);
+  border-radius: 18px;
+}
+.short-watch {
+  display: inline-flex;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--text);
+  color: #0a0c10;
+  font-weight: 800;
+  font-size: 15px;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.short-watch:focus { outline: 3px solid rgba(255, 255, 255, 0.6); }
+.short-name { font-size: 22px; font-weight: 800; margin: 0; }
+.short-meta { color: var(--text-2); font-size: 13px; margin: 4px 0 8px; }
+.short-overview { color: var(--text-2); font-size: 13px; line-height: 1.5; margin: 0; max-width: 560px; }
+
+/* Episoade în grilă (Episode View Style = Grilă) */
+.episode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+.episode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 0 0 10px;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  color: var(--text);
+}
+.episode-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.episode-card:focus { outline: 2px solid rgba(255, 255, 255, 0.6); }
+.episode-card.current { border-color: var(--accent); }
+.episode-card-num { font-size: 11px; font-weight: 800; color: var(--accent); padding: 0 10px; }
+.episode-card-name { font-size: 12.5px; font-weight: 600; padding: 0 10px; line-height: 1.3; }

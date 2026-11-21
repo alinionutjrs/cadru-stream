@@ -25,6 +25,12 @@ export interface Preferences {
   tvMode: boolean;
   preferredServer: string;
   autoRoSubtitles: boolean;
+  episodeViewStyle: "carrousel" | "grid";
+  detailViewType: "page" | "modal";
+  imageLogos: boolean;
+  autoTrailers: boolean;
+  spoilerFree: boolean;
+  autoSkipIntro: boolean;
 }
 
 const PREFERENCE_THEMES = [...Object.keys(THEMES), "custom"];
@@ -38,6 +44,12 @@ export function normalizePreferences(raw: unknown): Preferences {
     tvMode: false,
     preferredServer: "wing",
     autoRoSubtitles: true,
+    episodeViewStyle: "carrousel",
+    detailViewType: "page",
+    imageLogos: true,
+    autoTrailers: false,
+    spoilerFree: false,
+    autoSkipIntro: false,
   };
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
   const value = raw as Partial<Preferences>;
@@ -49,6 +61,12 @@ export function normalizePreferences(raw: unknown): Preferences {
   if (typeof value.tvMode === "boolean") merged.tvMode = value.tvMode;
   if (typeof value.preferredServer === "string" && value.preferredServer) merged.preferredServer = value.preferredServer;
   if (typeof value.autoRoSubtitles === "boolean") merged.autoRoSubtitles = value.autoRoSubtitles;
+  if (value.episodeViewStyle === "carrousel" || value.episodeViewStyle === "grid") merged.episodeViewStyle = value.episodeViewStyle;
+  if (value.detailViewType === "page" || value.detailViewType === "modal") merged.detailViewType = value.detailViewType;
+  if (typeof value.imageLogos === "boolean") merged.imageLogos = value.imageLogos;
+  if (typeof value.autoTrailers === "boolean") merged.autoTrailers = value.autoTrailers;
+  if (typeof value.spoilerFree === "boolean") merged.spoilerFree = value.spoilerFree;
+  if (typeof value.autoSkipIntro === "boolean") merged.autoSkipIntro = value.autoSkipIntro;
   return merged;
 }
 

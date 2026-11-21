@@ -5,6 +5,7 @@ import {
   storageKeyFor, readProfiles, writeProfiles, readField, normalizeHistory,
   normalizePlayerSettings, isValidItem, historyKey, createBackup, validateBackup, importBackup,
 } from "../src/lib/storage/profiles.ts";
+import { normalizePreferences } from "../src/lib/storage/preferences.ts";
 import { readOffsets, saveOffset, offsetKey } from "../src/lib/storage/sub-offsets.ts";
 
 before(() => {
@@ -102,6 +103,20 @@ test("normalizePlayerSettings păstrează câmpurile cunoscute și validează va
   assert.equal(normalizePlayerSettings(null).loop, false);
   assert.equal(normalizePlayerSettings(null).startMuted, false);
   assert.equal(normalizePlayerSettings({ autoPlay: "da" }).autoPlay, true); // invalid → default
+  // Preferințe site (meniu principal stil cinejoy.pk)
+  const site = normalizePreferences({ episodeViewStyle: "grid", detailViewType: "modal", imageLogos: false, autoTrailers: true, spoilerFree: true, autoSkipIntro: true });
+  assert.equal(site.episodeViewStyle, "grid");
+  assert.equal(site.detailViewType, "modal");
+  assert.equal(site.imageLogos, false);
+  assert.equal(site.autoTrailers, true);
+  assert.equal(site.spoilerFree, true);
+  assert.equal(site.autoSkipIntro, true);
+  const siteDefault = normalizePreferences(null);
+  assert.equal(siteDefault.episodeViewStyle, "carrousel");
+  assert.equal(siteDefault.detailViewType, "page");
+  assert.equal(siteDefault.imageLogos, true);
+  assert.equal(siteDefault.spoilerFree, false);
+  assert.equal(normalizePreferences({ episodeViewStyle: "lista" }).episodeViewStyle, "carrousel"); // invalid → default
 });
 
 test("memoria de sincronizare nu reutilizează offseturi între versiuni diferite", () => {

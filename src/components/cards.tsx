@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { DetailModal } from "./detail-modal";
 import { ChevronLeft, ChevronRight, Star, Plus, Check, Play } from "lucide-react";
 
 import type { MediaItem } from "@/lib/tmdb";
 import { inWatchlist, toggleWatchlist } from "@/lib/storage/watchlist";
-import { useActiveProfile } from "@/lib/storage/hooks";
+import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
+import { normalizePreferences } from "@/lib/storage/preferences";
 import { ratingRo } from "@/lib/format";
 
 export function CardImage({ item, priority = false, wide = false }: { item: MediaItem; priority?: boolean; wide?: boolean }) {
@@ -30,11 +32,23 @@ export function CardImage({ item, priority = false, wide = false }: { item: Medi
 export function MediaCard({ item, priority = false, wide = false, index }: { item: MediaItem; priority?: boolean; wide?: boolean; index?: number }) {
   const profile = useActiveProfile();
   const [saved, setSaved] = useState<boolean | null>(null);
+  const [sitePrefs] = useStorageField<Record<string, unknown>>("cadru-next.preferences");
+  const site = useMemo(() => normalizePreferences(sitePrefs), [sitePrefs]);
+  const [modalOpen, setModalOpen] = useState(false);
   const isSaved = saved ?? (() => { try { return inWatchlist(profile.active, { kind: item.kind, id: item.id }); } catch { return false; } })();
 
   return (
     <div className={`media-card ${wide ? "wide" : ""}`} data-tv-focus>
-      <Link href={`/watch/${item.kind}/${item.id}`} className="card-link" aria-label={`${item.title} — deschide`}>
+      <Link
+        href={`/watch/${item.kind}/${item.id}`}
+        className="card-link"
+        aria-label={`${item.title} — deschide`}
+        onClick={(event) => {
+          if (site.detailViewType !== "modal") return;
+          event.preventDefault();
+          setModalOpen(true);
+        }}
+      >
         <span className="card-frame">
           <CardImage item={item} priority={priority} wide={wide} />
           {typeof index === "number" && <span className="top10-rank" aria-hidden>{index + 1}</span>}
@@ -65,6 +79,7 @@ export function MediaCard({ item, priority = false, wide = false, index }: { ite
       >
         {isSaved ? <Check size={13} aria-hidden /> : <Plus size={13} aria-hidden />}
       </button>
+      {modalOpen && <DetailModal kind={item.kind} id={item.id} onClose={() => setModalOpen(false)} />}
     </div>
   );
 }

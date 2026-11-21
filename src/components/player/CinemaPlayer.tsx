@@ -11,6 +11,7 @@ import {
 import { buildEmbedUrl, nextEmbedAfter, presentServer, SERVER_SOURCES, type MediaKind } from "@/lib/servers";
 import { normalizeTvKey } from "@/lib/tv-keys";
 import { roSourceNames } from "@/lib/subtitle-meta";
+import { normalizePreferences } from "@/lib/storage/preferences";
 import { parseCues, srtToVtt, type SubtitleCue } from "@/lib/subtitle-file";
 import { alignWithReference, alignWithVadEnvelope, describeCorrection } from "@/lib/sync-engine";
 import { offsetKey, readOffsets, saveOffset, clearOffset, findExactOffset } from "@/lib/storage/sub-offsets";
@@ -129,6 +130,10 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   const [settingsTab, setSettingsTab] = useState<"redare" | "video" | "audio" | "subtitrari" | "avansat">("redare");
   // Redarea automată rulează o singură dată per stream (nu se redeclanșează la pauză/redare).
   const autoPlayedForRef = useRef<Set<string>>(new Set());
+  // Preferințele site-ului (stil episoade, spoiler-free, intro auto-sărit)
+  const [sitePrefsRaw] = useStorageField<Record<string, unknown>>("cadru-next.preferences");
+  const sitePrefs = useMemo(() => normalizePreferences(sitePrefsRaw), [sitePrefsRaw]);
+  const introSkippedForRef = useRef<Set<string>>(new Set());
 
   const isNative = source === "wing" || source === "direct";
   const { hls } = useHlsEngine(videoRef, isNative ? streamUrl : null, setLevels, setAudioTracks);
@@ -907,6 +912,13 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
               setStatusMessage((current) => (current.startsWith("Se verifică") ? "" : current));
               const v = videoRef.current;
               if (v && prefs.startMuted) v.muted = true;
+              if (v && isTv && sitePrefs.autoSkipIntro && streamUrl && !introSkippedForRef.current.has(streamUrl)) {
+                introSkippedForRef.current.add(streamUrl);
+                if (v.currentTime < 90) {
+                  v.currentTime = 95;
+                  setToast("Intro-ul a fost sărit automat (Setări → Redare).");
+                }
+              }
               if (v && prefs.autoPlay && streamUrl && !autoPlayedForRef.current.has(streamUrl)) {
                 autoPlayedForRef.current.add(streamUrl);
                 v.play().catch(() => {
@@ -1144,10 +1156,30 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
                   ))}
                 </div>
               )}
-              <div className="episode-list">
+              <div className={sitePrefs.episodeViewStyle === "grid" ? "episode-grid" : "episode-list"}>
                 {episodes.map((e) => {
                   const isCurrent = String(e.number) === episode && activeSeason === season;
                   const watched = watchedEpisodes.has(`${activeSeason}:${e.number}`);
+                  const hidden = sitePrefs.spoilerFree && !watched && !isCurrent;
+                  if (sitePrefs.episodeViewStyle === "grid") {
+                    return (
+                      <button
+                        key={e.number}
+                        type="button"
+                        className={`episode-card ${isCurrent ? "current" : ""} ${watched ? "seen" : ""}`}
+                        onClick={() => { if (!isCurrent) gotoEpisode(activeSeason, String(e.number)); }}
+                        data-tv-focus
+                        aria-label={`Episodul ${e.number}${hidden ? "" : `: ${e.name}`}`}
+                      >
+                        {e.still_path && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={`https://image.tmdb.org/t/p/w300${e.still_path}`} alt="" loading="lazy" />
+                        )}
+                        <span className="episode-card-num">E{e.number}{watched ? " · văzut" : ""}</span>
+                        <span className={`episode-card-name ${hidden ? "spoiler-hidden" : ""}`}>{hidden ? "Titlu ascuns (fără spoilere)" : e.name}</span>
+                      </button>
+                    );
+                  }
                   return (
                     <MenuRow
                       key={e.number}
@@ -1155,7 +1187,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
                       onClick={() => { if (!isCurrent) gotoEpisode(activeSeason, String(e.number)); }}
                       hint={watched ? "văzut" : undefined}
                     >
-                      <span className="menu-alias">{e.number}. {e.name}</span>
+                      <span className="menu-alias">{e.number}. <span className={hidden ? "spoiler-hidden" : ""}>{hidden ? "Titlu ascuns" : e.name}</span></span>
                       {isCurrent && <span className="menu-sub">episodul curent</span>}
                     </MenuRow>
                   );
