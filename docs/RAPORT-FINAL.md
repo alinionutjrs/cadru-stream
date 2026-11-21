@@ -350,6 +350,23 @@ Test nou `scripts/e2e-settings-functional.mjs` — **17/17**: comută real fieca
 
 Producție: `dpl_3YeQsfV8nSBY2pk29riWkp4qprLN` (Ready, 21 nov).
 
+### 9.18 Sursă nouă: VeziAici.NET — emisiuni și seriale românești (21 nov 2026)
+
+Cerere: „Adauga sursele https://veziaici.net/ daca poti". Investigat site-ul: portal românesc WordPress (emisiuni TV RO + seriale), **API public wp-json deschis** (fără chei), player-e publice per episod (oglinzi VK Video + Vidmoly). Comitat `2fc64c5`:
+
+| Componentă | Implementare |
+|---|---|
+| **`src/lib/veziaici.ts`** | Client pentru API-ul WordPress public: emisiuni (categorii → grupate pe secțiune), episoade paginat, detaliu post, căutare; cache Next 30 min, extragere thumb-uri din `content.rendered` (site-ul nu inlinează `_embed`/og:image) |
+| **`/api/veziaici`** | Proxy `mode=shows|episodes|post|search`, CORS + `s-maxage=900` |
+| **/ro-tv** | Grid emisiuni cu afișe reale + badge „N ep." (25 emisiuni, top după count) |
+| **/ro-tv/[id]** | Lista episoadelor, ordonate de la cel mai nou, paginat (15/pagină) |
+| **/ro-tv/play/[id]** | Player cu comutare **Server 1/2/3** între oglinzile VK Video/Vidmoly (iframe public) + fallback curat + link „deschide pe veziaici.net" |
+| **Nav + Home** | Link „Emisiuni RO" în pilulă și portal; rail orizontal cu top-12 emisiuni pe homepage |
+
+Validare: `e2e-rotv.mjs` — 7 aserțiuni OK (catalog 24 carduri, episoade, player VK încărcat, comutare Server 1↔2 schimbă iframe-ul, fallback fără player, 0 erori JS) pe local, preview și producție; regresie completă verde (flows 0 erori, smoke 18/18, settings-functional 17/17, 54/54 teste). Notă: doar metadate publice (wp-json) + player-e publice în iframe — CADRU nu găzduiește fișiere, identic cu restul surselor embed.
+
+Producție: `dpl_Dr1jMjry88CBnUrYkqojrR6Bc1CR` (Ready, 21 nov).
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
@@ -367,12 +384,13 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
 - **Deployment PRODUCȚIE (actual):** `dpl_FtsV1Ke63FuBDTJp6VqJGgt45UWX` (target production, 21 nov 2026, alias https://cadru-stream.vercel.app — **design cinejoy.pk complet**, commit `eaf1cf5`).
-- **Deployment PRODUCȚIE (actual):** `dpl_3YeQsfV8nSBY2pk29riWkp4qprLN` (21 nov — **toate setările funcționale: teme globale, autoplay, prioritate RO, sursă preferată**; commit `d1dd2f7`). NOTĂ: deployment-urile prod `dpl_7vyQRz35…`, `dpl_…ocq4dt7ro`, `dpl_…acmny1dow` au eșuat la build — `next/font/google` (fetch de fonturi în build) a picat pe worker-ele Vercel cu `BUILD_UTILS_SPAWN_1`; fix: fonturile Inter+Montserrat se încarcă la runtime prin `<link>` Google Fonts (identic cu cinejoy.pk), build-ul nu mai depinde de rețea.
+- **Deployment PRODUCȚIE (actual):** `dpl_3YeQsfV8nSBY2pk29riWkp4qprLN` (21 nov — **toate setările funcționale: teme globale, autoplay, prioritate RO, sursă preferată**; commit `d1dd2f7`).
+- **Deployment PRODUCȚIE (actual):** `dpl_Dr1jMjry88CBnUrYkqojrR6Bc1CR` (21 nov — **sursă nouă VeziAici.NET: /ro-tv emisiuni și seriale românești**; commit `2fc64c5`). NOTĂ: deployment-urile prod `dpl_7vyQRz35…`, `dpl_…ocq4dt7ro`, `dpl_…acmny1dow` au eșuat la build — `next/font/google` (fetch de fonturi în build) a picat pe worker-ele Vercel cu `BUILD_UTILS_SPAWN_1`; fix: fonturile Inter+Montserrat se încarcă la runtime prin `<link>` Google Fonts (identic cu cinejoy.pk), build-ul nu mai depinde de rețea.
 - **Deployment anterior:** `dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A` (setări player cinejoy: o singură roată + fix hidratare /watch).
 - **Deployment anterior:** `dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez` (audit total: hidratare watchlist, Shorts lazy, CORS erori proxy, Skip Intro global, Mod TV real, portal close, retry upstream).
 - **Deployment anterior:** `dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv` (fix mobil sertar/modal).
 - **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) → `eaf1cf5` (**fix build prod: fonturi la runtime**) → `d1dd2f7` (**toate setările funcționale**) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) → `eaf1cf5` (**fix build prod: fonturi la runtime**) → `d1dd2f7` (**toate setările funcționale**) → `2fc64c5` (**VeziAici.NET — emisiuni RO**) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
