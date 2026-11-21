@@ -912,7 +912,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
               setStatusMessage((current) => (current.startsWith("Se verifică") ? "" : current));
               const v = videoRef.current;
               if (v && prefs.startMuted) v.muted = true;
-              if (v && isTv && sitePrefs.autoSkipIntro && streamUrl && !introSkippedForRef.current.has(streamUrl)) {
+              if (v && sitePrefs.autoSkipIntro && streamUrl && !introSkippedForRef.current.has(streamUrl)) {
                 introSkippedForRef.current.add(streamUrl);
                 if (v.currentTime < 90) {
                   v.currentTime = 95;

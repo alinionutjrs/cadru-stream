@@ -14,20 +14,20 @@ export async function GET(request: NextRequest) {
   const params = new URL(request.url).searchParams;
   const verified = verifyProxyUrl("sub", params.get("u") || "", params.get("exp") || "", params.get("sig") || "");
   if (!verified.ok) {
-    return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403 });
+    return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403, headers: { "access-control-allow-origin": "*" } });
   }
   const wing = verified.wing;
   const vidora = verified.vidora;
   let target: URL;
   try {
     if (wing || vidora) {
-      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403 });
+      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403, headers: { "access-control-allow-origin": "*" } });
     } else {
       assertAllowedUpstream(verified.target);
     }
     target = new URL(verified.target);
   } catch {
-    return new Response("Upstream nepermis.", { status: 403 });
+    return new Response("Upstream nepermis.", { status: 403, headers: { "access-control-allow-origin": "*" } });
   }
 
   try {

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, FolderPlus, X } from "lucide-react";
 
 import { readWatchlist, readCollections, writeCollections, toggleWatchlist, type Collection } from "@/lib/storage/watchlist";
@@ -15,8 +15,14 @@ export default function WatchlistPage() {
   const profile = useActiveProfile();
   const [, forceUpdate] = useState(0);
   const refresh = () => forceUpdate((n) => n + 1);
-  const watchlist = useMemo(() => readWatchlist(profile.active), [profile.active, forceUpdate]);
-  const collections = useMemo(() => readCollections(profile.active), [profile.active, forceUpdate]);
+  // Citim localStorage DOAR după montare — citirea în timpul randării produce
+  // mismatch de hidratare (#418) când există deja elemente salvate.
+  const [watchlist, setWatchlist] = useState<ReturnType<typeof readWatchlist>>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
+  useEffect(() => {
+    setWatchlist(readWatchlist(profile.active));
+    setCollections(readCollections(profile.active));
+  }, [profile.active, forceUpdate]);
   const [newCollection, setNewCollection] = useState("");
   const [titles, setTitles] = useState<Record<string, MediaItem>>({});
 

@@ -50,20 +50,20 @@ export async function GET(request: NextRequest) {
   const params = new URL(request.url).searchParams;
   const verified = verifyProxyUrl("playlist", params.get("u") || "", params.get("exp") || "", params.get("sig") || "");
   if (!verified.ok) {
-    return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403 });
+    return new Response(`Proxy refuzat: ${verified.reason}.`, { status: 403, headers: { "access-control-allow-origin": "*" } });
   }
   const wing = verified.wing;
   const vidora = verified.vidora;
   let target: URL;
   try {
     if (wing || vidora) {
-      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403 });
+      if (!isSaneWingUpstream(verified.target)) return new Response("Upstream nepermis.", { status: 403, headers: { "access-control-allow-origin": "*" } });
     } else {
       assertAllowedUpstream(verified.target);
     }
     target = new URL(verified.target);
   } catch {
-    return new Response("Upstream nepermis.", { status: 403 });
+    return new Response("Upstream nepermis.", { status: 403, headers: { "access-control-allow-origin": "*" } });
   }
 
   try {
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
         cache: "no-store",
       });
       if (!upstream.ok || !upstream.body) {
-        return new Response(`Upstream HLS indisponibil (${upstream.status}).`, { status: 502 });
+        return new Response(`Upstream HLS indisponibil (${upstream.status}).`, { status: 502, headers: { "access-control-allow-origin": "*" } });
       }
       const buffer = await upstream.arrayBuffer();
       const head = DECODER.decode(buffer.slice(0, 8));
@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
           let start = match[1] ? parseInt(match[1], 10) : 0;
           const end = match[2] ? Math.min(parseInt(match[2], 10), size - 1) : size - 1;
           if (Number.isNaN(start) || start > end || start >= size) {
-            return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+            return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}`, "access-control-allow-origin": "*" } });
           }
           const slice = buffer.slice(start, end + 1);
           return new Response(slice, {
@@ -119,6 +119,6 @@ export async function GET(request: NextRequest) {
       });
     }, 24);
   } catch {
-    return new Response("Eroare proxy playlist.", { status: 502 });
+    return new Response("Eroare proxy playlist.", { status: 502, headers: { "access-control-allow-origin": "*" } });
   }
 }

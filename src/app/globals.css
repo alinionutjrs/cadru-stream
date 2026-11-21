@@ -1658,3 +1658,20 @@ html.spoiler-free .continue-card .continue-title { filter: blur(5px); }
 .episode-card.current { border-color: var(--accent); }
 .episode-card-num { font-size: 11px; font-weight: 800; color: var(--accent); padding: 0 10px; }
 .episode-card-name { font-size: 12.5px; font-weight: 600; padding: 0 10px; line-height: 1.3; }
+
+/* Shorts: slide neactiv (tap/săgeată îl activează) */
+.short-placeholder {
+  display: grid;
+  place-items: center;
+  background: rgba(10, 13, 18, 0.4);
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.short-play-hint {
+  font-size: 64px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+.short-placeholder:focus { outline: 4px solid rgba(255, 255, 255, 0.5); outline-offset: -8px; }

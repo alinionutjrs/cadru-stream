@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, Settings2, Tv, UserRound, X } from "lucide-react";
+import { enableTvNavigation } from "@/lib/tv";
 
 import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
 import { applyTheme, normalizePreferences } from "@/lib/storage/preferences";
@@ -19,6 +21,7 @@ const LINKS = [
 
 export function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
   const profile = useActiveProfile();
   const [prefs, setPrefs] = useStorageField<Record<string, unknown>>("cadru-next.preferences");
   const preferences = useMemo(() => normalizePreferences(prefs), [prefs]);
@@ -42,8 +45,31 @@ export function Nav() {
     applyTheme(preferences);
   }, [preferences]);
 
-  // Închide portalul la navigare
+  // Închide portalul la navigare, la click în afară și la Escape
   useEffect(() => { setPortalOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!portalOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      const anchor = document.querySelector(".nav-portal-anchor");
+      if (anchor && !anchor.contains(e.target as Node)) setPortalOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPortalOpen(false); };
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [portalOpen]);
+
+  // Comutarea Mod TV: activează motorul D-pad și du utilizatorul în /tv (sau înapoi în site)
+  const toggleTvMode = () => {
+    const next = !preferences.tvMode;
+    setPrefs({ ...preferences, tvMode: next });
+    document.documentElement.classList.toggle("tv-mode", next);
+    if (next) enableTvNavigation();
+    router.push(next ? "/tv" : "/");
+  };
 
   const activeProfileName = profile.profiles.find((p) => p.id === profile.active)?.name || "Profil";
   const isWatchPage = pathname?.startsWith("/watch");
@@ -72,7 +98,7 @@ export function Nav() {
           <button
             type="button"
             className={`nav-chip ${preferences.tvMode ? "on" : ""}`}
-            onClick={() => setPrefs({ ...preferences, tvMode: !preferences.tvMode })}
+            onClick={toggleTvMode}
             aria-pressed={preferences.tvMode}
             title="Mod TV (navigare telecomandă)"
             data-tv-focus
