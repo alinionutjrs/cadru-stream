@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errs = [];
+page.on('pageerror', (e) => { const m = e.message; if (!/access control|\/api\/proxy\//.test(m)) { errs.push(m); console.log('PAGEERROR:\n' + m.slice(0, 3000) + '\n---'); } });
+page.on('console', (msg) => { const t = msg.text(); if (/hydrat|418|did not match|Mismatched/i.test(t)) console.log('CONSOLE:\n' + t.slice(0, 3000) + '\n---'); });
+await page.goto('http://localhost:3000/watch/tv/1396?s=1&e=1', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(15000);
+await page.evaluate(() => document.querySelector('button.ctrl[aria-label="Setări"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await page.waitForTimeout(3000);
+console.log('done, errs=' + errs.length);
+await browser.close();

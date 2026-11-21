@@ -13,12 +13,14 @@ export function PlayerMenu({
   children,
   align = "right",
   wide = false,
+  action,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   align?: "left" | "right" | "center";
   wide?: boolean;
+  action?: { label: string; onClick: () => void };
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -42,6 +44,11 @@ export function PlayerMenu({
     >
       <div className="player-menu-head">
         <span className="player-menu-title">{title}</span>
+        {action && (
+          <button type="button" className="player-menu-action" onClick={action.onClick} data-tv-focus>
+            {action.label}
+          </button>
+        )}
         <button
           type="button"
           className="player-menu-close"
