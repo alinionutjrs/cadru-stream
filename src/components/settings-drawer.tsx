@@ -94,12 +94,12 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
                     key={name}
                     type="button"
                     className={`pref-theme ${site.theme === name && !site.customAccent ? "active" : ""}`}
-                    style={{ background: THEMES[name][0], borderColor: THEMES[name][2] }}
+                    style={{ ["--t-dot" as string]: THEMES[name][2] }}
                     onClick={() => setSite({ theme: name, customAccent: null })}
                     aria-label={`Temă ${themeNames[name]}`}
                     data-tv-focus
                   >
-                    <span style={{ background: THEMES[name][2] }} aria-hidden />
+                    <span className="pref-theme-dot" aria-hidden />
                     <span className="pref-theme-name">{themeNames[name]}</span>
                   </button>
                 ))}

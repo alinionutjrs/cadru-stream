@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+await p.goto('http://localhost:3000/', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(2500);
+await p.evaluate(() => document.querySelectorAll('.nav-chip')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await p.waitForTimeout(600);
+await p.evaluate(() => [...document.querySelectorAll('.portal-item')].find(i => (i.textContent || '').includes('Setări'))?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'refs/local/drawer-mobile.png' });
+await b.close();
+console.log('gata');

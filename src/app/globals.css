@@ -2321,3 +2321,85 @@ a:hover .row-title, .row-head:hover .row-title { color: #fff; }
   .hero-action-pill { width: 46px; height: 46px; }
   .search-hero-bar { height: 50px; }
 }
+
+/* ---------- 14. Sertarul de setări — stil cinejoy (rânduri curate, bottom-sheet mobil) ---------- */
+.settings-drawer {
+  width: min(460px, 100vw);
+  height: 100%;
+  background: rgba(14, 20, 15, 0.88);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border-left: 1px solid var(--cj-hairline);
+}
+.drawer-layer { background: rgba(0, 0, 0, 0.5); }
+.drawer-head h2 { font-family: var(--font-montserrat), var(--font-inter), sans-serif; letter-spacing: -0.01em; }
+.drawer-close {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--cj-hairline);
+  color: rgba(255, 255, 255, 0.85);
+  transition: background 0.2s;
+}
+.drawer-close:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+/* rânduri setări: label + descriere stânga, control dreapta, separator subtil */
+.pref-toggle { padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.pref-section .pref-toggle:last-of-type { border-bottom: none; }
+.pref-toggle-label { font-size: 14.5px; font-weight: 600; }
+.pref-toggle-desc { font-size: 12px; color: rgba(255, 255, 255, 0.42); }
+.pref-switch { width: 46px; height: 28px; background: rgba(255, 255, 255, 0.14); border: none; }
+.pref-knob { width: 22px; height: 22px; top: 3px; left: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.pref-toggle.on .pref-switch { background: #34C759; }
+.pref-toggle.on .pref-knob { transform: translateX(18px); }
+
+/* chips: pilule compacte */
+.pref-chips { gap: 8px; }
+.pref-chips .settings-chip { height: 36px; padding: 0 16px; font-size: 13px; }
+
+/* teme: tile neutru + doar punctul colorat (nu fundal colorat) */
+.pref-themes { grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.pref-theme {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--cj-hairline);
+  border-radius: 14px;
+  padding: 12px 8px 10px;
+  gap: 7px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.pref-theme:hover { background: rgba(255, 255, 255, 0.09); }
+.pref-theme .pref-theme-dot,
+.pref-theme span:first-child {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: block;
+  background: var(--t-dot, #95ff50);
+  box-shadow: 0 0 8px -1px var(--t-dot, transparent);
+}
+.pref-theme-name { font-size: 11.5px; color: rgba(255, 255, 255, 0.75); font-weight: 600; }
+.pref-theme.active { border-color: var(--cj-accent); box-shadow: 0 0 0 1px var(--cj-accent), 0 0 14px -4px var(--cj-accent); }
+.pref-theme.active .pref-theme-name { color: var(--cj-accent); }
+.pref-accent-btn { height: 38px; padding: 0 18px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--cj-hairline); color: #fff; font-weight: 600; }
+.pref-accent-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.pref-accent-input { width: 74px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); padding: 4px; border: 1px solid var(--cj-hairline); }
+.drawer-body { gap: 20px; }
+
+/* mobil: bottom-sheet rotund, ca pe cinejoy */
+@media (max-width: 640px) {
+  .drawer-layer { align-items: flex-end; }
+  .settings-drawer {
+    width: 100%;
+    height: auto;
+    max-height: 92vh;
+    border-left: none;
+    border-top: 1px solid var(--cj-hairline);
+    border-radius: 24px 24px 0 0;
+    animation: sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @keyframes sheet-up { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .drawer-head { padding: 16px 18px 12px; }
+  .drawer-body { padding: 14px 18px 30px; }
+  .pref-themes { grid-template-columns: repeat(4, 1fr); }
+}
