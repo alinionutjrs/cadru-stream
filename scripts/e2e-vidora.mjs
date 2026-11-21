@@ -63,6 +63,21 @@ try {
   console.log('E2E-FAIL:', e.message.slice(0, 220));
   bad++;
 }
+// FAZA 4: RO obligatoriu — căutarea multi-sursă a rulat la montare; judecă starea meniului
+await page.waitForTimeout(7000);
+const roState = await page.evaluate(() => {
+  const rows = [...document.querySelectorAll('.player-menus-layer .menu-row')];
+  const roRow = rows.find((r) => (r.textContent || '').includes('Română'));
+  const recRow = rows.find((r) => (r.textContent || '').includes('versiuni'));
+  return {
+    roActive: roRow ? roRow.className.includes('active') : false,
+    recomandataSub: recRow ? (recRow.textContent || '').slice(0, 90) : '(lipsă)',
+    vidSparkTrack: rows.some((r) => (r.textContent || '').includes('VidSpark')),
+  };
+});
+console.log('FAZA 4 RO obligatoriu:', JSON.stringify(roState));
+if (!roState.roActive) bad++;
+
 console.log('Erori JS:', errs.length);
 for (const e of errs) { console.log('  ' + e); bad++; }
 console.log(bad === 0 ? 'VIDORA E2E: OK' : `VIDORA E2E: ${bad} probleme`);

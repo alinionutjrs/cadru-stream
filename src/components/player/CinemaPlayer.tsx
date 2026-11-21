@@ -10,6 +10,7 @@ import {
 
 import { buildEmbedUrl, nextEmbedAfter, presentServer, SERVER_SOURCES, type MediaKind } from "@/lib/servers";
 import { normalizeTvKey } from "@/lib/tv-keys";
+import { roSourceNames } from "@/lib/subtitle-meta";
 import { parseCues, srtToVtt, type SubtitleCue } from "@/lib/subtitle-file";
 import { alignWithReference, alignWithVadEnvelope, describeCorrection } from "@/lib/sync-engine";
 import { offsetKey, readOffsets, saveOffset, clearOffset, findExactOffset } from "@/lib/storage/sub-offsets";
@@ -254,6 +255,14 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     }
   }, [loadCueText, profileId, item.kind, item.id, season, episode, source]);
 
+  // Alegerea explicită a utilizatorului (meniu / upload) — blochează upgrade-urile automate
+  const userCaptionChoiceRef = useRef(false);
+  const chooseCaption = useCallback((caption: CaptionOption | null) => {
+    userCaptionChoiceRef.current = true;
+    setMenu("none");
+    selectCaption(caption);
+  }, [selectCaption]);
+
   const searchSubtitles = useCallback(async () => {
     setSearching(true);
     setSearchNote("Se caută subtitrările disponibile…");
@@ -278,22 +287,31 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     }
   }, [item.kind, item.id, season, episode, isTv]);
 
-  // Căutare automată la schimbarea conținutului (dacă autoCaptions)
+  // Căutare automată la schimbarea conținutului — necondiționată: RO obligatoriu
+  // vine din toate sursele, deci căutarea pornește mereu; selecția o face efectele de mai jos.
   useEffect(() => {
-    if (!prefs.autoCaptions) return;
     searchSubtitles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.kind, item.id, season, episode]);
 
-  // Selecție automată ro → en
+  // RO obligatoriu: upgrade automat la română ori de câte ori o versiune apare
+  // (inclusiv din engleză/native), respectând alegerea explicită a utilizatorului.
   useEffect(() => {
-    if (!prefs.autoCaptions || !allCaptions.length || activeCaption) return;
-    const pick = allCaptions.find((c) => c.lang === "ro") || allCaptions.find((c) => c.lang === "en") || null;
-    if (pick) selectCaption(pick);
+    if (!allCaptions.length) return;
+    const ro = allCaptions.find((c) => c.lang === "ro");
+    if (ro && !userCaptionChoiceRef.current) {
+      if (activeCaption?.url !== ro.url) selectCaption(ro);
+      return;
+    }
+    if (!activeCaption && prefs.autoCaptions) {
+      const pick = allCaptions.find((c) => c.lang === "en") || null;
+      if (pick) selectCaption(pick);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allCaptions]);
 
   const uploadSubtitle = useCallback((file: File) => {
+    userCaptionChoiceRef.current = true;
     if (file.size > 2_000_000) { setToast("Fișierul depășește 2 MB."); return; }
     file.text().then((text) => {
       try {
@@ -968,27 +986,28 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
 
           {menu === "subtitles" && (
             <PlayerMenu title="Subtitrări" onClose={() => setMenu("none")} wide>
+              {phase === "embed" && <p className="menu-note">Pe playerurile embed subtitrările le oferă furnizorul. Pentru subtitrări RO garantate, comută pe o sursă nativă (Wing sau VidSpark) din meniul Surse.</p>}
               <MenuSection label="Recomandată">
-                <MenuRow active={activeCaption?.lang === "ro"} onClick={() => { const ro = allCaptions.find((c) => c.lang === "ro"); if (ro) { setMenu("none"); selectCaption(ro); } else searchSubtitles(); }}>
+                <MenuRow active={activeCaption?.lang === "ro"} onClick={() => { const ro = allCaptions.find((c) => c.lang === "ro"); if (ro) chooseCaption(ro); else searchSubtitles(); }}>
                   <span className="menu-alias">Română <span className="menu-lang-badge">RO</span></span>
-                  <span className="menu-sub">{searching ? "Se caută…" : allCaptions.filter((c) => c.lang === "ro").length + " versiuni disponibile"}</span>
+                  <span className="menu-sub">{searching ? "Se caută…" : (() => { const n = allCaptions.filter((c) => c.lang === "ro").length; const s = roSourceNames(allCaptions).length; return `${n} ${n === 1 ? "versiune" : "versiuni"} · ${s} ${s === 1 ? "sursă" : "surse"} distincte`; })()}</span>
                 </MenuRow>
               </MenuSection>
               <MenuSection label="Română — alte versiuni">
                 {allCaptions.filter((c) => c.lang === "ro").slice(0, 8).map((c) => (
-                  <MenuRow key={c.url} active={activeCaption?.url === c.url} onClick={() => { setMenu("none"); selectCaption(c); }}>{c.label}</MenuRow>
+                  <MenuRow key={c.url} active={activeCaption?.url === c.url} onClick={() => chooseCaption(c)}>{c.label}</MenuRow>
                 ))}
-                {!allCaptions.some((c) => c.lang === "ro") && <p className="menu-note">Nicio subtitrare română găsită de sursele active.</p>}
+                {!allCaptions.some((c) => c.lang === "ro") && <p className="menu-note">Nicio subtitrare română încă. Sunt consultate: OpenSubtitles v3 + subs5, track-urile native Wing/VidSpark; apasă „Caută subtitrări” pentru reîncercare.</p>}
               </MenuSection>
               <MenuSection label="English">
                 {allCaptions.filter((c) => c.lang === "en").slice(0, 8).map((c) => (
-                  <MenuRow key={c.url} active={activeCaption?.url === c.url} onClick={() => { setMenu("none"); selectCaption(c); }}>{c.label}</MenuRow>
+                  <MenuRow key={c.url} active={activeCaption?.url === c.url} onClick={() => chooseCaption(c)}>{c.label}</MenuRow>
                 ))}
               </MenuSection>
               {allCaptions.some((c) => c.lang !== "ro" && c.lang !== "en") && (
                 <MenuSection label="Alte limbi">
                   {allCaptions.filter((c) => c.lang !== "ro" && c.lang !== "en").slice(0, 10).map((c) => (
-                    <MenuRow key={c.url} active={activeCaption?.url === c.url} onClick={() => { setMenu("none"); selectCaption(c); }}>{c.label}</MenuRow>
+                    <MenuRow key={c.url} active={activeCaption?.url === c.url} onClick={() => chooseCaption(c)}>{c.label}</MenuRow>
                   ))}
                 </MenuSection>
               )}
@@ -1015,7 +1034,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
                   <span className="menu-alias">Aspect subtitrări</span>
                   <span className="menu-sub">Mărime, culoare, fundal, poziție</span>
                 </MenuRow>
-                <MenuRow active={!activeCaption} onClick={() => { setMenu("none"); selectCaption(null); }}>
+                <MenuRow active={!activeCaption} onClick={() => chooseCaption(null)}>
                   <span className="menu-alias">Dezactivate</span>
                   <span className="menu-sub">Ascunde subtitrările</span>
                 </MenuRow>

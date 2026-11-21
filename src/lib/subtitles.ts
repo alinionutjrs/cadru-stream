@@ -6,6 +6,9 @@
  */
 
 import { tmdbFetch } from "./tmdb";
+import { dedupeCaptions, pickMandatoryCaption, roSourceNames } from "./subtitle-meta";
+
+export { dedupeCaptions, pickMandatoryCaption, roSourceNames };
 import { signProxyUrl } from "./signing";
 import { assertAllowedUpstream } from "./proxy-guard";
 
@@ -79,40 +82,37 @@ async function stremioProvider(
   season?: number,
   episode?: number
 ): Promise<CaptionOption[]> {
+  // Ambele gazde ale catalogului OpenSubtitles (v3 + subs5) se consultă în
+  // paralel și se amestecă — sunt surse distincte cu seturi de versiuni care
+  // se suprapun parțial; deduplicarea păstrează toate versiunile unice (RO inclus).
   const hosts = ["https://opensubtitles-v3.strem.io", "https://subs5.strem.io"];
-  for (const host of hosts) {
-    try {
-      const feature = kind === "tv" ? `tt${imdbId.replace(/^tt/, "")}:${season}:${episode}` : `tt${imdbId.replace(/^tt/, "")}`;
+  const feature = kind === "tv" ? `tt${imdbId.replace(/^tt/, "")}:${season}:${episode}` : `tt${imdbId.replace(/^tt/, "")}`;
+  const perHost = await Promise.allSettled(
+    hosts.map(async (host, i) => {
       const res = await fetch(`${host}/subtitles/${kind}/${feature}.json`, {
         signal: AbortSignal.timeout(8000),
         cache: "no-store",
       });
-      if (!res.ok) continue;
+      if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { subtitles?: StremioSub[] };
-      const subs = data.subtitles || [];
-      const deduped = new Map<string, StremioSub>();
-      for (const s of subs) {
-        const key = `${s.lang}:${s.movieReleaseName || s.subtitleFileName || s.id}`;
-        const prev = deduped.get(key);
-        if (!prev || (s.m === "i" && prev.m !== "i")) deduped.set(key, s);
-      }
-      return [...deduped.values()].map((s) => {
+      const provider = i === 0 ? "OpenSubtitles v3" : "OpenSubtitles subs5";
+      return (data.subtitles || []).map((s) => {
         const release = s.movieReleaseName || s.subtitleFileName?.replace(/\.[a-z]{2,4}$/i, "");
         return {
           url: signProxyUrl(assertAllowedUpstream(s.url), "sub"),
           lang: normalizeLang(s.lang),
-          label: providerLabel(s.lang, release, "OpenSubtitles", s.hi),
-          provider: "OpenSubtitles",
+          label: providerLabel(s.lang, release, provider, s.hi),
+          provider,
           release,
           fps: s.fpsMilli ? Math.round((s.fpsMilli / 1000) * 1000) / 1000 : null,
           hi: !!s.hi,
-        };
+        } satisfies CaptionOption;
       });
-    } catch {
-      continue;
-    }
-  }
-  return [];
+    })
+  );
+  const merged: CaptionOption[] = [];
+  for (const r of perHost) if (r.status === "fulfilled") merged.push(...r.value);
+  return dedupeCaptions(merged);
 }
 
 /* ------------------- Furnizor 2: OpenSubtitles REST (cheie) ------------------- */
