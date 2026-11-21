@@ -4,6 +4,8 @@
    ============================================================ */
 
 :root {
+  --font-inter: "Inter";
+  --font-montserrat: "Montserrat";
   --bg: #07090d;
   --surface: #151a22;
   --surface-2: rgba(255, 255, 255, 0.055);

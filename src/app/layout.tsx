@@ -1,12 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { TvBoot } from "@/components/tv-boot";
 import { Brand } from "@/components/brand";
-
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
-const montserrat = Montserrat({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], variable: "--font-montserrat", display: "swap" });
 
 export const metadata: Metadata = {
   title: "CADRU — Cinema personal",
@@ -23,7 +19,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro" className={`${inter.variable} ${montserrat.variable}`}>
+    <html lang="ro">
+      <head>
+        {/* Fonturile se încarcă la runtime (ca pe cinejoy.pk) — next/font/google rupe build-urile pe Vercel
+            (fetch-ul de fonturi din build a eșuat cu BUILD_UTILS_SPAWN_1 pe toate deployment-urile de producție). */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>
         <TvBoot />
         <Nav />
