@@ -1393,3 +1393,40 @@ body.tv-immersion main { margin: 0; }
 @supports not (backdrop-filter: blur(4px)) {
   .tvos-btn.glass { background: rgba(40, 44, 52, 0.92); }
 }
+
+/* Setări player — panou pe tab-uri (stil cinejoy.pk, variantă CADRU) */
+.settings-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 11px 2px; }
+.settings-tab {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.settings-tab.active { background: var(--accent); border-color: var(--accent); color: #0a0c10; }
+.settings-tab:focus { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 1px; }
+
+.settings-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 11px; }
+.settings-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.settings-chip.active { background: var(--accent); border-color: var(--accent); color: #0a0c10; font-weight: 800; }
+.settings-chip:focus { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 1px; }
+
+.settings-volume { display: flex; align-items: center; gap: 12px; padding: 8px 11px; }
+.settings-volume input[type="range"] { flex: 1; accent-color: var(--accent); }

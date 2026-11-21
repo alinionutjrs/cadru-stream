@@ -294,6 +294,9 @@ export interface PlayerSettings {
   captionFont: "clean" | "classic" | "rounded";
   captionColor: "white" | "yellow" | "cyan" | "magenta";
   captionPosition: "bottom" | "middle" | "top";
+  autoPlay: boolean;
+  loop: boolean;
+  startMuted: boolean;
 }
 
 export const CONTROL_KEYS = [
@@ -344,6 +347,9 @@ export function normalizePlayerSettings(raw: unknown): PlayerSettings {
     captionFont: "clean",
     captionColor: "white",
     captionPosition: "bottom",
+    autoPlay: true,
+    loop: false,
+    startMuted: false,
   };
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
   const value = raw as Partial<PlayerSettings>;
@@ -364,5 +370,8 @@ export function normalizePlayerSettings(raw: unknown): PlayerSettings {
   if (typeof value.captionFont === "string" && Object.hasOwn(CAPTION_FONTS, value.captionFont)) merged.captionFont = value.captionFont as PlayerSettings["captionFont"];
   if (typeof value.captionColor === "string" && ["white", "yellow", "cyan", "magenta"].includes(value.captionColor)) merged.captionColor = value.captionColor as PlayerSettings["captionColor"];
   if (typeof value.captionPosition === "string" && ["bottom", "middle", "top"].includes(value.captionPosition)) merged.captionPosition = value.captionPosition as PlayerSettings["captionPosition"];
+  if (typeof value.autoPlay === "boolean") merged.autoPlay = value.autoPlay;
+  if (typeof value.loop === "boolean") merged.loop = value.loop;
+  if (typeof value.startMuted === "boolean") merged.startMuted = value.startMuted;
   return merged;
 }

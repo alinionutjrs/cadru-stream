@@ -95,6 +95,13 @@ test("normalizePlayerSettings păstrează câmpurile cunoscute și validează va
   assert.equal(normalizePlayerSettings({ captionSize: 137 }).captionSize, 100); // valoare invalidă → default
   assert.equal(normalizePlayerSettings({ rate: 3 }).rate, 1);
   assert.equal(normalizePlayerSettings(null).embedOrder.length, 8);
+  assert.equal(normalizePlayerSettings({ autoPlay: false }).autoPlay, false);
+  assert.equal(normalizePlayerSettings({ loop: true }).loop, true);
+  assert.equal(normalizePlayerSettings({ startMuted: true }).startMuted, true);
+  assert.equal(normalizePlayerSettings(null).autoPlay, true);
+  assert.equal(normalizePlayerSettings(null).loop, false);
+  assert.equal(normalizePlayerSettings(null).startMuted, false);
+  assert.equal(normalizePlayerSettings({ autoPlay: "da" }).autoPlay, true); // invalid → default
 });
 
 test("memoria de sincronizare nu reutilizează offseturi între versiuni diferite", () => {

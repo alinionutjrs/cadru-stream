@@ -107,12 +107,28 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   const [cueQuery, setCueQuery] = useState("");
   const [episodes, setEpisodes] = useState<EpisodeSummary[]>(props.episodes);
   const [activeSeason, setActiveSeason] = useState(season);
+  // Buclă + viteză persistente — aplicate la fiecare schimbare de stream.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v) v.loop = prefs.loop;
+  }, [prefs.loop, streamUrl]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && v.playbackRate !== prefs.rate) v.playbackRate = prefs.rate;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefs.rate, streamUrl]);
+
   const [quality, setQuality] = useState<string>("auto");
   const [audioTrack, setAudioTrack] = useState<number>(-1);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [online, setOnline] = useState(true);
   // Canalul nativ ales de utilizator: „auto" (Wing → VidSpark) sau doar VidSpark.
   const [nativeProvider, setNativeProvider] = useState<"auto" | "vidora">("auto");
+  // Meniul Setări (stil cinejoy.pk): tab-uri interne.
+  const [settingsTab, setSettingsTab] = useState<"redare" | "video" | "audio" | "subtitrari" | "avansat">("redare");
+  // Redarea automată rulează o singură dată per stream (nu se redeclanșează la pauză/redare).
+  const autoPlayedForRef = useRef<Set<string>>(new Set());
 
   const isNative = source === "wing" || source === "direct";
   const { hls } = useHlsEngine(videoRef, isNative ? streamUrl : null, setLevels, setAudioTracks);
@@ -887,7 +903,19 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
             onEnded={onEnded}
             onWaiting={() => setPhase((p) => (p === "playing" ? "loading" : p))}
             onPlaying={() => { setPhase("playing"); setStatusMessage(""); }}
-            onCanPlay={() => { setStatusMessage((current) => (current.startsWith("Se verifică") ? "" : current)); }}
+            onCanPlay={() => {
+              setStatusMessage((current) => (current.startsWith("Se verifică") ? "" : current));
+              const v = videoRef.current;
+              if (v && prefs.startMuted) v.muted = true;
+              if (v && prefs.autoPlay && streamUrl && !autoPlayedForRef.current.has(streamUrl)) {
+                autoPlayedForRef.current.add(streamUrl);
+                v.play().catch(() => {
+                  v.muted = true;
+                  v.play().catch(() => undefined);
+                  setToast("Redarea automată a pornit fără sunet (politica browserului).");
+                });
+              }
+            }}
             onClick={togglePlay}
             onDoubleClick={toggleFullscreen}
           />
@@ -1138,40 +1166,194 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
           )}
 
           {menu === "settings" && (
-            <PlayerMenu title="Setări" onClose={() => setMenu("none")}>
-              <MenuRow onClick={() => setMenu("quality")} hint={qualityLabel(quality, levels)} hintLabel="Calitate video">
-                <span className="menu-alias">Calitate video</span>
-              </MenuRow>
-              <MenuRow onClick={() => setMenu("audio")} hint={audioTrackLabel(audioTrack, audioTracks, hls.current)} hintLabel="Selector audio">
-                <span className="menu-alias">Pistă audio</span>
-              </MenuRow>
-              <MenuRow onClick={() => setMenu("rate")} hint={`${mediaState.rate === 1 ? "normală" : mediaState.rate.toLocaleString("ro-RO")}×`} hintLabel="Viteză de redare">
-                <span className="menu-alias">Viteză de redare</span>
-              </MenuRow>
-              <MenuRow onClick={() => setMenu("captions")} hint={prefs.captionSize + "%"} hintLabel="Aspect subtitrări">
-                <span className="menu-alias">Aspect subtitrări</span>
-              </MenuRow>
-              <MenuRow onClick={() => setMenu("sync")} hint="Sync to Audio">
-                <span className="menu-alias">Sincronizare subtitrări</span>
-              </MenuRow>
-              <MenuSection label="Comportament">
-                <MenuRow active={prefs.autoNext} onClick={() => updateSettings({ autoNext: !prefs.autoNext })}>
-                  <span className="menu-alias">Trecere automată la episodul următor</span>
-                </MenuRow>
-                <MenuRow active={prefs.embedFailover} onClick={() => updateSettings({ embedFailover: !prefs.embedFailover })}>
-                  <span className="menu-alias">Failover automat între surse</span>
-                </MenuRow>
-                <MenuRow active={prefs.autoCaptions} onClick={() => updateSettings({ autoCaptions: !prefs.autoCaptions })}>
-                  <span className="menu-alias">Subtitrări automate (ro → en)</span>
-                </MenuRow>
-              </MenuSection>
-              <MenuSection label="Pas de salt">
-                {[5, 10, 15, 20, 30, 60].map((sec) => (
-                  <MenuRow key={sec} active={prefs.seekSeconds === sec} onClick={() => updateSettings({ seekSeconds: sec as PlayerSettings["seekSeconds"] })}>
-                    <span className="menu-alias">± {sec} s</span>
-                  </MenuRow>
+            <PlayerMenu title="Setări" onClose={() => setMenu("none")} wide>
+              <div className="settings-tabs" role="tablist" aria-label="Categorii setări">
+                {([["redare", "Redare"], ["video", "Video"], ["audio", "Audio"], ["subtitrari", "Subtitrări"], ["avansat", "Avansat"]] as const).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={settingsTab === id}
+                    className={`settings-tab ${settingsTab === id ? "active" : ""}`}
+                    onClick={() => setSettingsTab(id)}
+                    data-tv-focus
+                  >
+                    {label}
+                  </button>
                 ))}
-              </MenuSection>
+              </div>
+
+              {settingsTab === "redare" && (
+                <>
+                  <MenuSection label="Comportament la redare">
+                    <MenuRow active={prefs.autoPlay} onClick={() => updateSettings({ autoPlay: !prefs.autoPlay })} hint={prefs.autoPlay ? "pornit" : "oprit"}>
+                      <span className="menu-alias">Redare automată la încărcare</span>
+                      <span className="menu-sub">Streamul pornește singur (cu sunetul oprit dacă browserul nu permite)</span>
+                    </MenuRow>
+                    <MenuRow active={prefs.autoNext} onClick={() => updateSettings({ autoNext: !prefs.autoNext })} hint={prefs.autoNext ? "pornit" : "oprit"}>
+                      <span className="menu-alias">Trecere automată la episodul următor</span>
+                      <span className="menu-sub">La final deschide episodul următor cu numărătoare</span>
+                    </MenuRow>
+                    <MenuRow active={prefs.loop} onClick={() => updateSettings({ loop: !prefs.loop })} hint={prefs.loop ? "pornit" : "oprit"}>
+                      <span className="menu-alias">Buclă (repetă la infinit)</span>
+                    </MenuRow>
+                    <MenuRow active={prefs.startMuted} onClick={() => updateSettings({ startMuted: !prefs.startMuted })} hint={prefs.startMuted ? "pornit" : "oprit"}>
+                      <span className="menu-alias">Pornire fără sunet</span>
+                    </MenuRow>
+                  </MenuSection>
+                  <MenuSection label="Pas de salt (săgeți și butoane)">
+                    <div className="settings-chips">
+                      {[5, 10, 15, 20, 30, 60].map((sec) => (
+                        <button key={sec} type="button" className={`settings-chip ${prefs.seekSeconds === sec ? "active" : ""}`} onClick={() => updateSettings({ seekSeconds: sec as PlayerSettings["seekSeconds"] })} data-tv-focus>
+                          ± {sec} s
+                        </button>
+                      ))}
+                    </div>
+                  </MenuSection>
+                </>
+              )}
+
+              {settingsTab === "video" && (
+                <>
+                  <MenuSection label="Calitate video">
+                    {!hasLevels && <p className="menu-note">Acest stream nu oferă selecție de calitate (redare automată).</p>}
+                    {hasLevels && (
+                      <div className="settings-chips">
+                        <button type="button" className={`settings-chip ${quality === "auto" ? "active" : ""}`} onClick={() => { applyQuality(hls.current, "auto", setQuality); setMenu("none"); }} data-tv-focus>
+                          Automat
+                        </button>
+                        {levels.filter((l) => l.height > 0).sort((a, b) => b.height - a.height).map((l) => (
+                          <button key={l.bitrate} type="button" className={`settings-chip ${quality === String(l.height) ? "active" : ""}`} onClick={() => { applyQuality(hls.current, String(l.height), setQuality); setMenu("none"); }} data-tv-focus>
+                            {l.height}p
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </MenuSection>
+                  <MenuSection label="Viteză de redare">
+                    <div className="settings-chips">
+                      {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => (
+                        <button key={rate} type="button" className={`settings-chip ${mediaState.rate === rate ? "active" : ""}`} onClick={() => { const v = videoRef.current; if (v) { v.playbackRate = rate; updateSettings({ rate: rate as PlayerSettings["rate"] }); } }} data-tv-focus>
+                          {rate === 1 ? "Normală" : rate.toLocaleString("ro-RO") + "×"}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="menu-note">Viteza se memorează și se aplică automat la următoarele episoade.</p>
+                  </MenuSection>
+                </>
+              )}
+
+              {settingsTab === "audio" && (
+                <>
+                  <MenuSection label="Volum">
+                    <div className="settings-volume">
+                      <button type="button" className={`settings-chip ${mediaState.muted ? "" : "active"}`} onClick={() => { const v = videoRef.current; if (v) v.muted = !v.muted; }} data-tv-focus aria-label="Comută sunetul">
+                        {mediaState.muted ? "Fără sunet" : "Cu sunet"}
+                      </button>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={mediaState.muted ? 0 : mediaState.volume}
+                        aria-label="Nivel volum"
+                        onChange={(e) => { const v = videoRef.current; if (v) { v.volume = Number(e.target.value); v.muted = Number(e.target.value) === 0; } }}
+                        data-tv-focus
+                      />
+                      <span className="menu-sub">{Math.round((mediaState.muted ? 0 : mediaState.volume) * 100)}%</span>
+                    </div>
+                  </MenuSection>
+                  <MenuSection label="Pistă audio">
+                    {!audioTracks.length && <p className="menu-note">Acest stream nu are piste audio alternative.</p>}
+                    {audioTracks.map((t) => (
+                      <MenuRow key={t.id} active={audioTrack === t.id} onClick={() => { if (hls.current) { hls.current.audioTrack = t.id; setAudioTrack(t.id); } }}>
+                        <span className="menu-alias">{t.name}</span>
+                        {t.lang && <span className="menu-sub">{t.lang}</span>}
+                      </MenuRow>
+                    ))}
+                  </MenuSection>
+                </>
+              )}
+
+              {settingsTab === "subtitrari" && (
+                <>
+                  <MenuSection label="Sync to Audio">
+                    <button type="button" className="btn primary sync-button" onClick={runSync} disabled={syncState?.running || !cues.length} data-tv-focus>
+                      <AudioWaveform size={15} aria-hidden />
+                      {syncState?.running ? "Se sincronizează…" : "Sincronizare automată (un click)"}
+                    </button>
+                    {!cues.length && <p className="menu-note">Activează întâi o subtitrare din meniul Subtitrări.</p>}
+                    <MenuRow onClick={() => setMenu("sync")} hint="panou complet" hintLabel="Deschide">
+                      <span className="menu-alias">Ajustare fină / manuală</span>
+                      <span className="menu-sub">Offset în secunde, „replica auzită”, drift</span>
+                    </MenuRow>
+                  </MenuSection>
+                  <MenuSection label="Aspect">
+                    <div className="settings-chips">
+                      {[75, 100, 125, 150, 200].map((size) => (
+                        <button key={size} type="button" className={`settings-chip ${prefs.captionSize === size ? "active" : ""}`} onClick={() => updateSettings({ captionSize: size as PlayerSettings["captionSize"] })} data-tv-focus>
+                          {size}%
+                        </button>
+                      ))}
+                    </div>
+                    <div className="settings-chips">
+                      {Object.keys(CAPTION_COLORS).map((color) => (
+                        <button key={color} type="button" className={`settings-chip ${prefs.captionColor === color ? "active" : ""}`} onClick={() => updateSettings({ captionColor: color as PlayerSettings["captionColor"] })} data-tv-focus>
+                          <span className="caption-swatch" style={{ background: CAPTION_COLORS[color] }} aria-hidden /> {colorLabel(color)}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="settings-chips">
+                      {(["dark", "clear", "solid"] as const).map((bg) => (
+                        <button key={bg} type="button" className={`settings-chip ${prefs.captionBackground === bg ? "active" : ""}`} onClick={() => updateSettings({ captionBackground: bg })} data-tv-focus>
+                          {bg === "dark" ? "Fundal întunecat" : bg === "clear" ? "Transparent" : "Fundal plin"}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="settings-chips">
+                      {(["bottom", "middle", "top"] as const).map((pos) => (
+                        <button key={pos} type="button" className={`settings-chip ${prefs.captionPosition === pos ? "active" : ""}`} onClick={() => updateSettings({ captionPosition: pos })} data-tv-focus>
+                          {pos === "bottom" ? "Jos" : pos === "middle" ? "Mijloc" : "Sus"}
+                        </button>
+                      ))}
+                    </div>
+                  </MenuSection>
+                  <MenuSection label="Offset general (peste sync)">
+                    <div className="sync-nudge">
+                      <button type="button" onClick={() => updateSettings({ captionOffset: Math.round((prefs.captionOffset - 0.5) * 10) / 10 })} data-tv-focus>−0,5 s</button>
+                      <span className="menu-sub">{prefs.captionOffset.toLocaleString("ro-RO", { maximumFractionDigits: 1 })} s</span>
+                      <button type="button" onClick={() => updateSettings({ captionOffset: Math.round((prefs.captionOffset + 0.5) * 10) / 10 })} data-tv-focus>+0,5 s</button>
+                    </div>
+                  </MenuSection>
+                </>
+              )}
+
+              {settingsTab === "avansat" && (
+                <>
+                  <MenuSection label="Surse">
+                    <MenuRow active={prefs.embedFailover} onClick={() => updateSettings({ embedFailover: !prefs.embedFailover })} hint={prefs.embedFailover ? "pornit" : "oprit"}>
+                      <span className="menu-alias">Failover automat între surse</span>
+                      <span className="menu-sub">Wing → VidSpark → embed-uri, la 25 s fără răspuns</span>
+                    </MenuRow>
+                  </MenuSection>
+                  <MenuSection label="Subtitrări">
+                    <MenuRow active={prefs.autoCaptions} onClick={() => updateSettings({ autoCaptions: !prefs.autoCaptions })} hint={prefs.autoCaptions ? "pornit" : "oprit"}>
+                      <span className="menu-alias">Căutare automată a subtitrărilor</span>
+                      <span className="menu-sub">Româna rămâne prioritară indiferent de această setare</span>
+                    </MenuRow>
+                    <MenuRow onClick={() => setMenu("captions")} hint="panou complet" hintLabel="Deschide">
+                      <span className="menu-alias">Aspect complet subtitrări</span>
+                      <span className="menu-sub">Font, contur (glow), offset separat</span>
+                    </MenuRow>
+                  </MenuSection>
+                  <MenuSection label="Resetare">
+                    <MenuRow onClick={() => { updateSettings(normalizePlayerSettings(null)); setToast("Setările playerului au fost resetate la valorile implicite."); }}>
+                      <span className="menu-alias">Resetează setările la valorile implicite</span>
+                      <span className="menu-sub">Calitate, viteză, subtitrări, comportament — totul revine la fabrică</span>
+                    </MenuRow>
+                  </MenuSection>
+                </>
+              )}
             </PlayerMenu>
           )}
 
