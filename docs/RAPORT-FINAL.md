@@ -281,11 +281,28 @@ Verificare: **e2e dedicat `scripts/e2e-site.mjs` — 24/24 pe producție** (link
 - Nav nu mai randează sertarul în interiorul `<header>`.
 - **e2e nou pe viewport de iPhone** (390×844, mobil, scroll activat): sertarul se deschide, e montat în `<body>`, acoperă **844/844 px** și stratul acoperă tot viewport-ul — 0 erori JS. Verificat pe preview și producție (dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv): SITE E2E OK integral.
 
+### 9.14 Audit total — 6 defecte găsite și reparate (21 nov 2026, ora 15:40)
+
+Audit complet cerut de utilizator („audit total sa fixezi tot ce nu merge”). Metodă: inventar static (toți handlerii, toate butoanele), suite e2e pe fiecare flux (13 fluxuri noi: căutare instant, /search, watchlist add/remove, istoric, calendar, person, diagnostics, settings profiluri, navigare episoade+sezoane, pauză, explore cu filtre), probe de hidratare în dev-mode și reproducerea fiecărui semn de eroare. Rezultate:
+
+| # | Defect găsit | Reparatie |
+|---|---|---|
+| 1 | **Hidratare React #418 pe /watchlist** — pagina citea `localStorage` în timpul randării; cu elemente deja salvate, primul randare client ≠ SSR | Citirea mutată în `useEffect` (post-montare) — verificat curat și în dev-mode |
+| 2 | **Shorts: 10 video-uri YouTube pornite simultan** (toate iframe-urile cu autoplay) | Doar slide-ul vizibil montează iframe-ul (IntersectionObserver); celelalte au placeholder cu ▶ — CPU/ram rezonabil |
+| 3 | **Proxy: răspunsurile de eroare (403/416/502) fără CORS** — WebKit le masca drept „access control checks”, ascunzând statusul real hls.js | ACAO `*` pe toate ramurile de eroare ale playlist/seg/sub |
+| 4 | **Auto Skip Intro activ doar în Mod TV** — la cinejoy funcționează peste tot | Poarta `isTv` eliminată; verificat e2e: `currentTime=96 s` la pornire |
+| 5 | **Chip-ul Mod TV** comuta doar preferința, fără efect | Comută real: activează motorul D-pad + navighează în /tv (off → înapoi în site), verificat e2e ambele sensuri |
+| 6 | **Portalul de profil** nu se închidea la click în afară / Escape | Adăugate ambele (pointerdown + keydown) |
+
+Suplimentar: **retry automat** (300 ms) pe erori upstream tranziente 502/503/504 în proxy playlist — CDN-urile sursă mai „blipează” la re-rezolvare, iar hls.js primea o singură greșeală la pornire. Zgomot rezidual documentat: XHR-urile hls.js abandonate la navigare sunt raportate de WebKit drept „access control checks” chiar cu răspuns 200+CORS (verificat cu curl: 200, ACAO, m3u8 valid) — inofensiv, fără impact funcțional; filtrat în e2e ca zgomot cunoscut.
+
+Butonul „Descarcă MP4”, „Redare pe alt dispozitiv” și Picture-in-Picture au fost verificate — toate au implementări reale. **Starea finală: toate cele 6 suite e2e 0 erori JS pe producție, 54/54 teste unitare, 13/13 fluxuri funcționale verificate.**
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv — **fix sertar Setări pe mobil**); e2e site 24/24 (inclusiv mobil iPhone 844/844), e2e VidSpark, e2e webOS 16/16, e2e standard 0 erori | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez — **audit total: 6 fix-uri + retry tranziente**); 6 suite e2e 0 erori JS, 13/13 fluxuri, 54/54 teste | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
 | Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
@@ -295,9 +312,10 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv` (target production, creat 21 nov 2026, ~13:40 UTC, alias https://cadru-stream.vercel.app — **fix mobil: sertar Setări + modal pe createPortal în body**; e2e site complet OK, inclusiv testul de iPhone).
+- **Deployment PRODUCȚIE (actual):** `dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez` (target production, creat 21 nov 2026, ~15:50 UTC, alias https://cadru-stream.vercel.app — **audit total: hidratare watchlist, Shorts lazy, CORS erori proxy, Skip Intro global, Mod TV real, portal close, retry upstream**).
+- **Deployment anterior:** `dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv` (fix mobil sertar/modal).
 - **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
