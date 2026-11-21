@@ -1,0 +1,575 @@
+{
+ "header": {
+  "cls": "hidden lg:flex relative glass-header desktop-nav items-center rounded-full pointer-events-auto gap-1 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(14, 14, 16, 0.38)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "6px",
+  "gap": "4px",
+  "border": "1px solid rgba(255, 255, 255, 0.07)",
+  "boxShadow": "rgba(255, 255, 255, 0.07) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 8px 30px 0px",
+  "backdrop": "blur(20px) saturate(1.6)",
+  "w": 531,
+  "h": 54,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "navLink": {
+  "cls": "relative z-10 flex items-center justify-center gap-2 px-6 rounded-full text-sm font-medium nav-item whitespace-nowrap text-black theme-icon-active svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "14px",
+  "weight": "500",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "8px",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 113,
+  "h": 40,
+  "text": "Home"
+ },
+ "logo": {
+  "cls": "logo-legible select-none brand-mark w-auto text-white h-9 lg:h-11",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid rgb(255, 255, 255)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 41,
+  "h": 44,
+  "text": ""
+ },
+ "btnPrimary": {
+  "cls": "relative rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 font-semibold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed select-none h-[52px] them",
+  "font": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+  "size": "18px",
+  "weight": "600",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgb(242, 242, 242)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.1) 0px 2",
+  "backdrop": "none",
+  "w": 130,
+  "h": 52,
+  "text": "Play"
+ },
+ "hero": {
+  "cls": "hero-action-pill inline-flex items-center h-[52px] shrink-0 rounded-full bg-white/10 backdrop-blur-[20px] backdrop-saturate-150 border border-white/10 shadow-lg shadow-black/5",
+  "font": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+  "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.05) 0px ",
+  "backdrop": "blur(20px) saturate(1.5)",
+  "w": 131,
+  "h": 52,
+  "text": ""
+ },
+ "heroTitle": null,
+ "rail": {
+  "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "24px 48px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 102,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "card": {
+  "cls": "group/tile flex-none flex flex-col items-center gap-2 w-[76px] lg:w-[92px]",
+  "font": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "8px",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 92,
+  "h": 103,
+  "text": "Netflix"
+ },
+ "footer": {
+  "cls": "w-full relative z-20 py-8 px-6 lg:px-16 mt-auto pb-28 lg:pb-8",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "32px 64px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 203,
+  "text": "Cinejoy does not host, store, or distribute any media files. All content is sourced from t"
+ },
+ "searchBtn": {
+  "cls": "relative z-10 flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "settingsBtn": {
+  "cls": "relative flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "links": [
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "Home",
+   "h": "/"
+  },
+  {
+   "t": "Movies",
+   "h": "/movies"
+  },
+  {
+   "t": "Shows",
+   "h": "/series"
+  },
+  {
+   "t": "My List",
+   "h": "/lists"
+  },
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "",
+   "h": "/movies"
+  },
+  {
+   "t": "",
+   "h": "/series"
+  },
+  {
+   "t": "",
+   "h": "/lists"
+  },
+  {
+   "t": "Netflix",
+   "h": "/provider/8"
+  },
+  {
+   "t": "Amazon Prime Video",
+   "h": "/provider/9"
+  },
+  {
+   "t": "Disney Plus",
+   "h": "/provider/337"
+  },
+  {
+   "t": "Apple TV+",
+   "h": "/provider/350"
+  },
+  {
+   "t": "Apple TV",
+   "h": "/provider/2"
+  },
+  {
+   "t": "Hulu",
+   "h": "/provider/15"
+  },
+  {
+   "t": "HBO Max",
+   "h": "/provider/1899"
+  },
+  {
+   "t": "Paramount Plus",
+   "h": "/provider/2303"
+  },
+  {
+   "t": "Peacock Premium",
+   "h": "/provider/386"
+  },
+  {
+   "t": "Crunchyroll",
+   "h": "/provider/283"
+  },
+  {
+   "t": "Starz",
+   "h": "/provider/43"
+  },
+  {
+   "t": "AMC+",
+   "h": "/provider/526"
+  },
+  {
+   "t": "MGM Plus",
+   "h": "/provider/34"
+  },
+  {
+   "t": "YouTube Premium",
+   "h": "/provider/188"
+  },
+  {
+   "t": "YouTube",
+   "h": "/provider/192"
+  },
+  {
+   "t": "Tubi TV",
+   "h": "/provider/73"
+  },
+  {
+   "t": "Pluto TV",
+   "h": "/provider/300"
+  },
+  {
+   "t": "Trending Movies",
+   "h": "/category/movie/trending"
+  },
+  {
+   "t": "The Hunger Games: Sunrise on the Reaping",
+   "h": "/movie/1300968-the-hunger-games-sunrise-on-the-reaping-2026"
+  },
+  {
+   "t": "The Odyssey 2026  8.0   The Odyssey  8.0",
+   "h": "/movie/1368337-the-odyssey-2026"
+  },
+  {
+   "t": "Steps 2026  6.3   Steps  6.3 2026",
+   "h": "/movie/1595124-steps-2026"
+  },
+  {
+   "t": "Avengers: Doomsday 2026    Avengers: Doo",
+   "h": "/movie/1003596-avengers-doomsday-2026"
+  },
+  {
+   "t": "Perfect Liars 2026  7.3   Perfect Liars ",
+   "h": "/movie/1568060-perfect-liars-2026"
+  },
+  {
+   "t": "Guarding Stars 2026  7.1   Guarding Star",
+   "h": "/movie/1551025-guarding-stars-2026"
+  },
+  {
+   "t": "Madden 2026  7.2   Madden  7.2 2026",
+   "h": "/movie/1131943-madden-2026"
+  },
+  {
+   "t": "The Beast 2026  4.9   The Beast  4.9 202",
+   "h": "/movie/1185344-the-beast-2026"
+  },
+  {
+   "t": "On Behalf of My Son 2026  8.4   On Behal",
+   "h": "/movie/1307474-on-behalf-of-my-son-2026"
+  },
+  {
+   "t": "Godzilla Minus Zero 2026  7.7   Godzilla",
+   "h": "/movie/1381071-godzilla-minus-zero-2026"
+  },
+  {
+   "t": "The Last Temptation of Becky 2026  6.0  ",
+   "h": "/movie/1642568-the-last-temptation-of-becky-2026"
+  },
+  {
+   "t": "Last Meal 2026  7.5   Last Meal  7.5 202",
+   "h": "/movie/1561834-last-meal-2026"
+  },
+  {
+   "t": "Mutiny 2026  7.6   Mutiny  7.6 2026",
+   "h": "/movie/1288445-mutiny-2026"
+  }
+ ],
+ "headings": [
+  {
+   "tag": "H2",
+   "t": "Browse by Provider",
+   "cls": "text-xl font-semibold text-white/90 shadow-black drop-shadow-md"
+  },
+  {
+   "tag": "H2",
+   "t": "Trending Movies",
+   "cls": "text-xl font-semibold text-white/90 group-hover/label:text-white shadow-black drop-shadow-md transition-colors duration-"
+  },
+  {
+   "tag": "H3",
+   "t": "The Hunger Games: Sunrise on the Reaping",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Hunger Games: Sunrise on the Reaping",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Odyssey",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Odyssey",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Steps",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Steps",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Avengers: Doomsday",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Avengers: Doomsday",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Perfect Liars",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Perfect Liars",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Guarding Stars",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Guarding Stars",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Madden",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Madden",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Beast",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Beast",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "On Behalf of My Son",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "On Behalf of My Son",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Godzilla Minus Zero",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Godzilla Minus Zero",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Last Temptation of Becky",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "The Last Temptation of Becky",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1 svelte-123pyum"
+  },
+  {
+   "tag": "H3",
+   "t": "Last Meal",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md svelte-123pyum"
+  }
+ ],
+ "sections": [
+  {
+   "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+   "kids": 2
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 1
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 1
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-ce",
+   "kids": 1
+  },
+  {
+   "cls": "space-y-4 relative z-10 group/row",
+   "kids": 2
+  }
+ ],
+ "sheets": [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap",
+  "https://cinejoy.pk/_app/immutable/assets/DisplayNameModal.BMKIW_f2.css",
+  "https://cinejoy.pk/_app/immutable/assets/HoldButton.DZVSjwIw.css",
+  "https://cinejoy.pk/_app/immutable/assets/PillButton.BWzYF7nO.css",
+  "https://cinejoy.pk/_app/immutable/assets/AddToListPopover.RboFsvrO.css",
+  "https://cinejoy.pk/_app/immutable/assets/Skeleton.Cyoc74Fb.css",
+  "https://cinejoy.pk/_app/immutable/assets/RatingBadge.vuq_4wuk.css",
+  "https://cinejoy.pk/_app/immutable/assets/MediaCard.CL0coTi5.css",
+  "https://cinejoy.pk/_app/immutable/assets/MovieRow.CBBtugnH.css",
+  "https://cinejoy.pk/_app/immutable/assets/DownloadModal.EamFJg-p.css",
+  "https://cinejoy.pk/_app/immutable/assets/CommentAvatar.CZIpgRXp.css",
+  "https://cinejoy.pk/_app/immutable/assets/SortDropdown.CA8v7Ad_.css",
+  "https://cinejoy.pk/_app/immutable/assets/TitleVote.hGdTKTIz.css",
+  "https://cinejoy.pk/_app/immutable/assets/EpisodeSearch.f7ZQzJuP.css",
+  "https://cinejoy.pk/_app/immutable/assets/0.CgoT5wPP.css",
+  "https://cinejoy.pk/_app/immutable/assets/ViewerInsight.FC4egAIx.css",
+  "https://cinejoy.pk/_app/immutable/assets/2.CyRbQmZZ.css"
+ ],
+ "bodyBg": "rgb(4, 18, 11)",
+ "bodyFont": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+}

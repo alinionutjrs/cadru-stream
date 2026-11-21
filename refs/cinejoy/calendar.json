@@ -1,0 +1,242 @@
+{
+ "header": {
+  "cls": "hidden lg:flex relative glass-header desktop-nav items-center rounded-full pointer-events-auto gap-1 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(14, 14, 16, 0.38)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "6px",
+  "gap": "4px",
+  "border": "1px solid rgba(255, 255, 255, 0.07)",
+  "boxShadow": "rgba(255, 255, 255, 0.07) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 8px 30px 0px",
+  "backdrop": "blur(20px) saturate(1.6)",
+  "w": 507,
+  "h": 54,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "navLink": {
+  "cls": "relative z-10 flex items-center justify-center gap-2 px-6 rounded-full text-sm font-medium nav-item whitespace-nowrap text-white/60 hover:text-white svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "14px",
+  "weight": "500",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "8px",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 89,
+  "h": 40,
+  "text": "Home"
+ },
+ "logo": {
+  "cls": "logo-legible select-none brand-mark w-auto text-white h-9 lg:h-11",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid rgb(255, 255, 255)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 41,
+  "h": 44,
+  "text": ""
+ },
+ "btnPrimary": null,
+ "hero": null,
+ "heroTitle": null,
+ "rail": {
+  "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "24px 48px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 102,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "card": null,
+ "footer": {
+  "cls": "w-full relative z-20 py-8 px-6 lg:px-16 mt-auto pb-28 lg:pb-8",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "32px 64px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 203,
+  "text": "Cinejoy does not host, store, or distribute any media files. All content is sourced from t"
+ },
+ "searchBtn": {
+  "cls": "relative z-10 flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "settingsBtn": {
+  "cls": "relative flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "links": [
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "Home",
+   "h": "/"
+  },
+  {
+   "t": "Movies",
+   "h": "/movies"
+  },
+  {
+   "t": "Shows",
+   "h": "/series"
+  },
+  {
+   "t": "My List",
+   "h": "/lists"
+  },
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "",
+   "h": "/movies"
+  },
+  {
+   "t": "",
+   "h": "/series"
+  },
+  {
+   "t": "",
+   "h": "/lists"
+  },
+  {
+   "t": "Detective Conan  S1 · E1221  \"Girls Day ",
+   "h": "/series/30983-detective-conan-1996"
+  },
+  {
+   "t": "Sword & Silence  S1 · E3",
+   "h": "/series/301354-sword-silence-2026"
+  },
+  {
+   "t": "Blossom in Darkness  S1 · E16–E17  2 epi",
+   "h": "/series/261315-blossom-in-darkness-2026"
+  },
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "contact@cinejoy.pk",
+   "h": "mailto:contact@cinejoy.pk"
+  }
+ ],
+ "headings": [
+  {
+   "tag": "H1",
+   "t": "November 2026",
+   "cls": "text-4xl font-bold tracking-tight md:text-5xl"
+  },
+  {
+   "tag": "H3",
+   "t": "Saturday 21 November",
+   "cls": "text-lg font-semibold"
+  }
+ ],
+ "sections": [
+  {
+   "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+   "kids": 2
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "kids": 2
+  },
+  {
+   "cls": "mb-6 flex flex-col gap-5 md:mb-8 md:flex-row md:items-end md:justify-between",
+   "kids": 2
+  },
+  {
+   "cls": "",
+   "kids": 1
+  }
+ ],
+ "sheets": [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap",
+  "https://cinejoy.pk/_app/immutable/assets/DisplayNameModal.BMKIW_f2.css",
+  "https://cinejoy.pk/_app/immutable/assets/HoldButton.DZVSjwIw.css",
+  "https://cinejoy.pk/_app/immutable/assets/PillButton.BWzYF7nO.css",
+  "https://cinejoy.pk/_app/immutable/assets/AddToListPopover.RboFsvrO.css",
+  "https://cinejoy.pk/_app/immutable/assets/Skeleton.Cyoc74Fb.css",
+  "https://cinejoy.pk/_app/immutable/assets/RatingBadge.vuq_4wuk.css",
+  "https://cinejoy.pk/_app/immutable/assets/MediaCard.CL0coTi5.css",
+  "https://cinejoy.pk/_app/immutable/assets/MovieRow.CBBtugnH.css",
+  "https://cinejoy.pk/_app/immutable/assets/DownloadModal.EamFJg-p.css",
+  "https://cinejoy.pk/_app/immutable/assets/CommentAvatar.CZIpgRXp.css",
+  "https://cinejoy.pk/_app/immutable/assets/SortDropdown.CA8v7Ad_.css",
+  "https://cinejoy.pk/_app/immutable/assets/TitleVote.hGdTKTIz.css",
+  "https://cinejoy.pk/_app/immutable/assets/EpisodeSearch.f7ZQzJuP.css",
+  "https://cinejoy.pk/_app/immutable/assets/0.CgoT5wPP.css",
+  "https://cinejoy.pk/_app/immutable/assets/AuroraBackground.4jvOEIYU.css",
+  "https://cinejoy.pk/_app/immutable/assets/ScrollRow.CMhrTL8K.css",
+  "https://cinejoy.pk/_app/immutable/assets/3.ZN1Ln_MT.css"
+ ],
+ "bodyBg": "rgb(4, 18, 11)",
+ "bodyFont": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+}

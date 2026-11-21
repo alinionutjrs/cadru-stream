@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Play, Plus, Check, Info } from "lucide-react";
+import { Play, Plus, Check, Info, Star } from "lucide-react";
 
 import type { MediaItem } from "@/lib/tmdb";
 import { inWatchlist, toggleWatchlist } from "@/lib/storage/watchlist";
@@ -61,26 +61,30 @@ export function Hero({ items }: { items: HeroItem[] }) {
         ) : (
           <h1 className="hero-title">{item.title}</h1>
         )}
-        <p className="hero-meta">
-          {item.release_date?.slice(0, 4)} · {item.kind === "tv" ? "Serial" : "Film"}
-          {item.vote_average > 0 ? ` · ${item.vote_average.toLocaleString("ro-RO", { maximumFractionDigits: 1 })} TMDB` : ""}
-        </p>
+        <div className="hero-meta-pills" aria-label="Detalii scurte">
+          {item.vote_average > 0 && (
+            <span className="hero-pill"><Star size={13} aria-hidden /> {item.vote_average.toLocaleString("ro-RO", { maximumFractionDigits: 1 })}</span>
+          )}
+          <span className="hero-pill">{item.release_date?.slice(0, 4)}</span>
+          <span className="hero-pill">{item.kind === "tv" ? "Serial" : "Film"}</span>
+        </div>
         {item.overview && <p className="hero-overview">{item.overview}</p>}
         <div className="hero-actions">
           <Link href={`/watch/${item.kind}/${item.id}`} className="btn primary hero-cta" data-tv-focus>
-            <Play size={16} aria-hidden /> Vizionează
+            <Play size={17} aria-hidden /> Vizionează
           </Link>
           <button
             type="button"
-            className="btn glass hero-cta"
+            className="hero-action-pill"
             onClick={() => setSaved(toggleWatchlist(profile.active, { kind: item.kind, id: item.id }))}
             aria-pressed={saved}
+            aria-label="Adaugă în lista mea"
             data-tv-focus
           >
-            {saved ? <Check size={16} aria-hidden /> : <Plus size={16} aria-hidden />} Lista mea
+            {saved ? <Check size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
           </button>
-          <Link href={`/watch/${item.kind}/${item.id}`} className="btn ghost hero-cta" data-tv-focus>
-            <Info size={16} aria-hidden /> Detalii
+          <Link href={`/watch/${item.kind}/${item.id}`} className="hero-action-pill" aria-label="Detalii" data-tv-focus>
+            <Info size={18} aria-hidden />
           </Link>
         </div>
         <div className="hero-dots" role="tablist" aria-label="Titluri recomandate">

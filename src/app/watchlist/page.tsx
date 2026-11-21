@@ -87,7 +87,19 @@ export default function WatchlistPage() {
   return (
     <div className="page-watchlist">
       <h1 className="page-title">Lista mea</h1>
-      {!watchlist.length && <p className="empty-note">Lista este goală. Adaugă titluri cu butonul „+” de pe carduri.</p>}
+      {!watchlist.length && (
+        <div className="lists-empty">
+          <div className="lists-empty-card" aria-hidden>
+            <span className="lists-empty-plus">+</span>
+          </div>
+          <h2 className="lists-empty-title">Începe prima ta listă</h2>
+          <p className="lists-empty-desc">Salvează filme și seriale pentru mai târziu, ține-le pe toate la un loc sau adaugă-le în colecții.</p>
+          <div className="lists-empty-actions">
+            <Link href="/explore?type=movie" className="btn primary lists-cta" data-tv-focus>Explorează titluri</Link>
+            <Link href="/explore?type=tv" className="btn glass lists-cta" data-tv-focus>Vezi seriale</Link>
+          </div>
+        </div>
+      )}
       <div className="card-grid">
         {watchlist.map((item) => {
           const key = `${item.kind}:${item.id}`;

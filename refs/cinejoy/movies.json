@@ -1,0 +1,519 @@
+{
+ "header": {
+  "cls": "hidden lg:flex relative glass-header desktop-nav items-center rounded-full pointer-events-auto gap-1 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(14, 14, 16, 0.38)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "6px",
+  "gap": "4px",
+  "border": "1px solid rgba(255, 255, 255, 0.07)",
+  "boxShadow": "rgba(255, 255, 255, 0.07) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 8px 30px 0px",
+  "backdrop": "blur(20px) saturate(1.6)",
+  "w": 531,
+  "h": 54,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "navLink": {
+  "cls": "relative z-10 flex items-center justify-center gap-2 px-6 rounded-full text-sm font-medium nav-item whitespace-nowrap text-white/60 hover:text-white svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "14px",
+  "weight": "500",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "8px",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 89,
+  "h": 40,
+  "text": "Home"
+ },
+ "logo": {
+  "cls": "logo-legible select-none brand-mark w-auto text-white h-9 lg:h-11",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid rgb(255, 255, 255)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 41,
+  "h": 44,
+  "text": ""
+ },
+ "btnPrimary": {
+  "cls": "relative rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 font-semibold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed select-none h-[52px] them",
+  "font": "Inter",
+  "size": "18px",
+  "weight": "600",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgb(242, 242, 242)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.1) 0px 2",
+  "backdrop": "none",
+  "w": 130,
+  "h": 52,
+  "text": "Play"
+ },
+ "hero": {
+  "cls": "hero-action-pill inline-flex items-center h-[52px] shrink-0 rounded-full bg-white/10 backdrop-blur-[20px] backdrop-saturate-150 border border-white/10 shadow-lg shadow-black/5",
+  "font": "Inter",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+  "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.05) 0px ",
+  "backdrop": "blur(20px) saturate(1.5)",
+  "w": 131,
+  "h": 52,
+  "text": ""
+ },
+ "heroTitle": null,
+ "rail": {
+  "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "24px 48px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 102,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "card": {
+  "cls": "flex-none snap-start w-[70vw] max-w-[280px] sm:w-[264px] sm:max-w-none lg:w-[316px] group/card cursor-pointer origin-center transition-transform duration-500 ease-out hover:scale-105 hover:z-50",
+  "font": "Inter",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid rgb(255, 255, 255)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 316,
+  "h": 178,
+  "text": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH  Nov 24 Coming Soon THE FURTHER MIS-ADVENTURES O"
+ },
+ "footer": {
+  "cls": "w-full relative z-20 py-8 px-6 lg:px-16 mt-auto pb-28 lg:pb-8",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "32px 64px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 203,
+  "text": "Cinejoy does not host, store, or distribute any media files. All content is sourced from t"
+ },
+ "searchBtn": {
+  "cls": "relative z-10 flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "settingsBtn": {
+  "cls": "relative flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "links": [
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "Home",
+   "h": "/"
+  },
+  {
+   "t": "Movies",
+   "h": "/movies"
+  },
+  {
+   "t": "Shows",
+   "h": "/series"
+  },
+  {
+   "t": "My List",
+   "h": "/lists"
+  },
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "",
+   "h": "/movies"
+  },
+  {
+   "t": "",
+   "h": "/series"
+  },
+  {
+   "t": "",
+   "h": "/lists"
+  },
+  {
+   "t": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOT",
+   "h": "/movie/1457866-the-further-mis-adventures-of-cliff-booth-2026"
+  },
+  {
+   "t": "Hexed  Nov 25 Coming Soon Hexed  Nov 25",
+   "h": "/movie/1538497-hexed-2026"
+  },
+  {
+   "t": "Hershey  Nov 25 Coming Soon Hershey  Nov",
+   "h": "/movie/1461490-hershey-2026"
+  },
+  {
+   "t": "Lilo & Scratch  Nov 25 Coming Soon Lilo ",
+   "h": "/movie/1720486-lilo-scratch-2026"
+  },
+  {
+   "t": "Yeh Prem Mol Liya  Nov 27 Coming Soon Ye",
+   "h": "/movie/1209723-yeh-prem-mol-liya-2026"
+  },
+  {
+   "t": "Violent Night 2  Dec 2 Coming Soon Viole",
+   "h": "/movie/1078446-violent-night-2-2026"
+  },
+  {
+   "t": "Behemoth!  Dec 2 Coming Soon Behemoth!  ",
+   "h": "/movie/1452168-behemoth-2026"
+  },
+  {
+   "t": "2 Aile Arasında  Dec 3 Coming Soon 2 Ail",
+   "h": "/movie/1301248-2-aile-aras-nda-2026"
+  },
+  {
+   "t": "The Debut  Dec 10 Coming Soon The Debut ",
+   "h": "/movie/1391239-the-debut-2026"
+  },
+  {
+   "t": "Dune: Part Three  Dec 15 Coming Soon Dun",
+   "h": "/movie/1170608-dune-part-three-2026"
+  },
+  {
+   "t": "Avengers: Doomsday  Dec 16 Coming Soon A",
+   "h": "/movie/1003596-avengers-doomsday-2026"
+  },
+  {
+   "t": "Jumanji: Open World  Dec 23 Coming Soon ",
+   "h": "/movie/1260649-jumanji-open-world-2026"
+  },
+  {
+   "t": "The Angry Birds Movie 3  Dec 23 Coming S",
+   "h": "/movie/1300926-the-angry-birds-movie-3-2026"
+  },
+  {
+   "t": "Artificial  Dec 25 Coming Soon Artificia",
+   "h": "/movie/1492198-artificial-2026"
+  },
+  {
+   "t": "Werwulf  Dec 25 Coming Soon Werwulf  Dec",
+   "h": "/movie/1421903-werwulf-2026"
+  },
+  {
+   "t": "The Beekeeper 2  Jan 13, 2027 Coming Soo",
+   "h": "/movie/1440769-the-beekeeper-2-2027"
+  },
+  {
+   "t": "Ice Age: Boiling Point  Jan 28, 2027 Com",
+   "h": "/movie/1384758-ice-age-boiling-point-2027"
+  },
+  {
+   "t": "Gatto  Mar 3, 2027 Coming Soon Gatto  Ma",
+   "h": "/movie/1497464-gatto-2027"
+  },
+  {
+   "t": "Sonic the Hedgehog 4  Mar 11, 2027 Comin",
+   "h": "/movie/1401586-sonic-the-hedgehog-4-2027"
+  },
+  {
+   "t": "Avengers: Secret Wars  Dec 15, 2027 Comi",
+   "h": "/movie/1003598-avengers-secret-wars-2027"
+  },
+  {
+   "t": "Iron Man 2008  7.7   Iron Man  7.7 2008",
+   "h": "/movie/1726-iron-man-2008"
+  },
+  {
+   "t": "The Odyssey 2026  8.0   The Odyssey  8.0",
+   "h": "/movie/1368337-the-odyssey-2026"
+  },
+  {
+   "t": "Heart of the Beast 2026  7.8   Heart of ",
+   "h": "/movie/1263337-heart-of-the-beast-2026"
+  },
+  {
+   "t": "Other Mommy 2026  6.4   Other Mommy  6.4",
+   "h": "/movie/1400837-other-mommy-2026"
+  },
+  {
+   "t": "Spider-Man: Brand New Day 2026  8.5   Sp",
+   "h": "/movie/969681-spider-man-brand-new-day-2026"
+  },
+  {
+   "t": "Resident Evil 2026  7.5   Resident Evil ",
+   "h": "/movie/1423191-resident-evil-2026"
+  },
+  {
+   "t": "The Hunger Games: Sunrise on the Reaping",
+   "h": "/movie/1300968-the-hunger-games-sunrise-on-the-reaping-2026"
+  },
+  {
+   "t": "Never Surrender 2026  6.8   Never Surren",
+   "h": "/movie/1616687-never-surrender-2026"
+  },
+  {
+   "t": "Hope 2026  6.8   Hope  6.8 2026",
+   "h": "/movie/1058424-hope-2026"
+  },
+  {
+   "t": "A Story of Derry 2026  6.5   A Story of ",
+   "h": "/movie/1813355-a-story-of-derry-2026"
+  },
+  {
+   "t": "Avengers: Doomsday 2026    Avengers: Doo",
+   "h": "/movie/1003596-avengers-doomsday-2026"
+  }
+ ],
+ "headings": [
+  {
+   "tag": "H1",
+   "t": "Movies",
+   "cls": "text-4xl md:text-5xl font-bold tracking-tight text-white drop-shadow-lg"
+  },
+  {
+   "tag": "H2",
+   "t": "Upcoming",
+   "cls": "text-lg sm:text-xl font-semibold text-white/90 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Hexed",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Hexed",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Hershey",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Hershey",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Lilo & Scratch",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Lilo & Scratch",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Yeh Prem Mol Liya",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Yeh Prem Mol Liya",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Violent Night 2",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Violent Night 2",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Behemoth!",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Behemoth!",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "2 Aile Arasında",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "2 Aile Arasında",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "The Debut",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Debut",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Dune: Part Three",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Dune: Part Three",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Avengers: Doomsday",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Avengers: Doomsday",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Jumanji: Open World",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  }
+ ],
+ "sections": [
+  {
+   "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+   "kids": 2
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "kids": 2
+  },
+  {
+   "cls": "space-y-4 relative z-0 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute -right-2 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-c",
+   "kids": 1
+  },
+  {
+   "cls": "grid grid-cols-1 grid-rows-1",
+   "kids": 1
+  },
+  {
+   "cls": "col-start-1 row-start-1 grid gap-x-4 gap-y-12 grid-cols-[repeat(auto-fill,minmax(140px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(200px,1f",
+   "kids": 20
+  }
+ ],
+ "sheets": [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap",
+  "https://cinejoy.pk/_app/immutable/assets/DisplayNameModal.BMKIW_f2.css",
+  "https://cinejoy.pk/_app/immutable/assets/HoldButton.DZVSjwIw.css",
+  "https://cinejoy.pk/_app/immutable/assets/PillButton.BWzYF7nO.css",
+  "https://cinejoy.pk/_app/immutable/assets/AddToListPopover.RboFsvrO.css",
+  "https://cinejoy.pk/_app/immutable/assets/Skeleton.Cyoc74Fb.css",
+  "https://cinejoy.pk/_app/immutable/assets/RatingBadge.vuq_4wuk.css",
+  "https://cinejoy.pk/_app/immutable/assets/MediaCard.CL0coTi5.css",
+  "https://cinejoy.pk/_app/immutable/assets/MovieRow.CBBtugnH.css",
+  "https://cinejoy.pk/_app/immutable/assets/DownloadModal.EamFJg-p.css",
+  "https://cinejoy.pk/_app/immutable/assets/CommentAvatar.CZIpgRXp.css",
+  "https://cinejoy.pk/_app/immutable/assets/SortDropdown.CA8v7Ad_.css",
+  "https://cinejoy.pk/_app/immutable/assets/TitleVote.hGdTKTIz.css",
+  "https://cinejoy.pk/_app/immutable/assets/EpisodeSearch.f7ZQzJuP.css",
+  "https://cinejoy.pk/_app/immutable/assets/0.CgoT5wPP.css",
+  "https://cinejoy.pk/_app/immutable/assets/ViewerInsight.FC4egAIx.css",
+  "https://cinejoy.pk/_app/immutable/assets/DiscoveryPage.DF8l2RmC.css"
+ ],
+ "bodyBg": "rgb(4, 18, 11)",
+ "bodyFont": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+}

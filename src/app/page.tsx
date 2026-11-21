@@ -16,13 +16,17 @@ interface HomeData {
   popularTv: Awaited<ReturnType<typeof tmdbList>>;
   nowPlaying: Awaited<ReturnType<typeof tmdbList>>;
   topRated: Awaited<ReturnType<typeof tmdbList>>;
+  topRatedTv: Awaited<ReturnType<typeof tmdbList>>;
+  netflixMovies: Awaited<ReturnType<typeof tmdbList>>;
+  netflixTv: Awaited<ReturnType<typeof tmdbList>>;
   romanian: Awaited<ReturnType<typeof tmdbList>>;
   anime: AniListMedia[];
 }
 
 async function loadHome(): Promise<HomeData> {
   const [
-    trending, top10, trendingTv, popularTv, nowPlaying, topRated, romanian, anime,
+    trending, top10, trendingTv, popularTv, nowPlaying, topRated, topRatedTv,
+    netflixMovies, netflixTv, romanian, anime,
   ] = await Promise.allSettled([
     tmdbList("/trending/movie/week", {}, 600),
     tmdbList("/trending/all/week", {}, 600),
@@ -30,6 +34,9 @@ async function loadHome(): Promise<HomeData> {
     tmdbList("/tv/popular", {}, 600),
     tmdbList("/movie/now_playing", { region: "RO" }, 600),
     tmdbList("/movie/top_rated", {}, 3600),
+    tmdbList("/tv/top_rated", {}, 3600),
+    tmdbList("/discover/movie", { with_watch_providers: "8", watch_region: "US", sort_by: "popularity.desc" }, 900),
+    tmdbList("/discover/tv", { with_watch_providers: "8", watch_region: "US", sort_by: "popularity.desc" }, 900),
     tmdbList("/discover/movie", { with_origin_language: "ro", sort_by: "popularity.desc" }, 900),
     aniTrending(16),
   ]);
@@ -41,6 +48,9 @@ async function loadHome(): Promise<HomeData> {
     popularTv: val(popularTv, []),
     nowPlaying: val(nowPlaying, []),
     topRated: val(topRated, []),
+    topRatedTv: val(topRatedTv, []),
+    netflixMovies: val(netflixMovies, []),
+    netflixTv: val(netflixTv, []),
     romanian: val(romanian, []),
     anime: val(anime, []),
   };
@@ -53,6 +63,19 @@ const COLLECTIONS: { name: string; params: Record<string, string>; kind: "movie"
   { name: "Cine românesc", params: { with_origin_language: "ro", sort_by: "vote_average.desc", "vote_count.gte": "40" }, kind: "movie" },
   { name: "Sci-Fi premium", params: { with_genres: "878", sort_by: "vote_average.desc", "vote_count.gte": "1500" }, kind: "movie" },
   { name: "Horror pentru tinea de respirație", params: { with_genres: "27", sort_by: "popularity.desc" }, kind: "movie" },
+];
+
+const PROVIDER_TILES: { n: string; s: string }[] = [
+  { n: "Wing", s: "nativ · subtitrări" },
+  { n: "VidSpark", s: "nativ · sync audio" },
+  { n: "VidSrc", s: "embed" },
+  { n: "AutoEmbed", s: "embed" },
+  { n: "VidY", s: "embed" },
+  { n: "MoviesAPI", s: "embed" },
+  { n: "EmbedWave", s: "embed" },
+  { n: "VidCore", s: "embed" },
+  { n: "VidRift", s: "embed" },
+  { n: "Viduki", s: "embed" },
 ];
 
 export default async function HomePage() {
@@ -88,10 +111,29 @@ export default async function HomePage() {
       <div className="page-home-rows">
         <ContinueWatching />
         <Top10Row items={data.top10} title="Top 10 astăzi" />
-        <CardsRow items={data.trending.slice(5)} title="În tendințe acum" href="/explore?type=movie&sort=trending" wide />
+        <CardsRow items={data.trending.slice(5)} title="Filme în tendințe" href="/explore?type=movie&sort=trending" wide />
+        <CardsRow items={data.trendingTv} title="Seriale în tendințe" href="/explore?type=tv" wide />
+        {data.netflixMovies.length > 0 && <CardsRow items={data.netflixMovies} title="Filme pe Netflix" href="/explore?type=movie" wide />}
+        {data.netflixTv.length > 0 && <CardsRow items={data.netflixTv} title="Seriale pe Netflix" href="/explore?type=tv" wide />}
+        {data.nowPlaying.length > 0 && <CardsRow items={data.nowPlaying} title="Lansări recente în cinematografe" href="/explore?type=movie" wide />}
+
+        <section className="row provider-strip" aria-label="Surse de redare disponibile">
+          <div className="row-head">
+            <h2 className="row-title">Surse disponibile</h2>
+          </div>
+          <div className="provider-tiles">
+            {PROVIDER_TILES.map((p) => (
+              <span key={p.n} className="provider-tile" data-tv-focus>
+                <span className="provider-tile-logo">{p.n}</span>
+                <span className="provider-tile-sub">{p.s}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+
         <PersonalizedRow />
-        <CardsRow items={data.popularTv} title="Seriale populare" href="/explore?type=tv" wide />
-        <CardsRow items={data.nowPlaying} title="Lansări recente în cinematografe" href="/explore?type=movie" wide />
+        <CardsRow items={data.topRated} title="Cele mai apreciate filme" href="/explore?type=movie&sort=rating" wide />
+        <CardsRow items={data.topRatedTv} title="Cele mai apreciate seriale" href="/explore?type=tv&sort=rating" wide />
 
         <section className="row" aria-label="Filme după gen">
           <div className="row-head">
@@ -155,8 +197,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <CardsRow items={data.trendingTv} title="Seriale în tendințe" href="/explore?type=tv" wide />
-        <CardsRow items={data.topRated} title="Cele mai apreciate filme" href="/explore?type=movie&sort=rating" wide />
         {data.romanian.length > 0 && <CardsRow items={data.romanian} title="Cine românesc în evidență" href="/explore?type=movie&origin=ro" wide />}
       </div>
     </div>

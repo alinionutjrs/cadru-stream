@@ -1,0 +1,519 @@
+{
+ "header": {
+  "cls": "hidden lg:flex relative glass-header desktop-nav items-center rounded-full pointer-events-auto gap-1 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(14, 14, 16, 0.38)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "6px",
+  "gap": "4px",
+  "border": "1px solid rgba(255, 255, 255, 0.07)",
+  "boxShadow": "rgba(255, 255, 255, 0.07) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 8px 30px 0px",
+  "backdrop": "blur(20px) saturate(1.6)",
+  "w": 531,
+  "h": 54,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "navLink": {
+  "cls": "relative z-10 flex items-center justify-center gap-2 px-6 rounded-full text-sm font-medium nav-item whitespace-nowrap text-white/60 hover:text-white svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "14px",
+  "weight": "500",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "8px",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 89,
+  "h": 40,
+  "text": "Home"
+ },
+ "logo": {
+  "cls": "logo-legible select-none brand-mark w-auto text-white h-9 lg:h-11",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid rgb(255, 255, 255)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 41,
+  "h": 44,
+  "text": ""
+ },
+ "btnPrimary": {
+  "cls": "relative rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 font-semibold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed select-none h-[52px] them",
+  "font": "Inter",
+  "size": "18px",
+  "weight": "600",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgb(242, 242, 242)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px 24px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.1) 0px 2",
+  "backdrop": "none",
+  "w": 130,
+  "h": 52,
+  "text": "Play"
+ },
+ "hero": {
+  "cls": "hero-action-pill inline-flex items-center h-[52px] shrink-0 rounded-full bg-white/10 backdrop-blur-[20px] backdrop-saturate-150 border border-white/10 shadow-lg shadow-black/5",
+  "font": "Inter",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+  "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.05) 0px ",
+  "backdrop": "blur(20px) saturate(1.5)",
+  "w": 131,
+  "h": 52,
+  "text": ""
+ },
+ "heroTitle": null,
+ "rail": {
+  "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "24px 48px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 102,
+  "text": "Home  Movies  Shows  My List"
+ },
+ "card": {
+  "cls": "flex-none snap-start w-[70vw] max-w-[280px] sm:w-[264px] sm:max-w-none lg:w-[316px] group/card cursor-pointer origin-center transition-transform duration-500 ease-out hover:scale-105 hover:z-50",
+  "font": "Inter",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid rgb(255, 255, 255)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 316,
+  "h": 178,
+  "text": "The Lord of the Rings: The Rings of Power  Ep 7 · Nov 25 Season 3 The Lord of the Rings: T"
+ },
+ "footer": {
+  "cls": "w-full relative z-20 py-8 px-6 lg:px-16 mt-auto pb-28 lg:pb-8",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "rgb(0, 0, 0)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "32px 64px",
+  "gap": "normal",
+  "border": "0px solid rgb(0, 0, 0)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 1440,
+  "h": 203,
+  "text": "Cinejoy does not host, store, or distribute any media files. All content is sourced from t"
+ },
+ "searchBtn": {
+  "cls": "relative z-10 flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "settingsBtn": {
+  "cls": "relative flex items-center justify-center rounded-full nav-item is-icon text-white/60 hover:text-white hover:bg-white/[0.08] svelte-1elxaub",
+  "font": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "3.35544e+07px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.6)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 40,
+  "h": 40,
+  "text": ""
+ },
+ "links": [
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "Home",
+   "h": "/"
+  },
+  {
+   "t": "Movies",
+   "h": "/movies"
+  },
+  {
+   "t": "Shows",
+   "h": "/series"
+  },
+  {
+   "t": "My List",
+   "h": "/lists"
+  },
+  {
+   "t": "",
+   "h": "/"
+  },
+  {
+   "t": "",
+   "h": "/movies"
+  },
+  {
+   "t": "",
+   "h": "/series"
+  },
+  {
+   "t": "",
+   "h": "/lists"
+  },
+  {
+   "t": "The Lord of the Rings: The Rings of Powe",
+   "h": "/series/84773-the-lord-of-the-rings-the-rings-of-power-2022"
+  },
+  {
+   "t": "Shetland  Ep 3 · Nov 26 Season 11 Shetla",
+   "h": "/series/46923-shetland-2013"
+  },
+  {
+   "t": "The Simpsons  Ep 8 · Nov 22 Season 38 Th",
+   "h": "/series/456-the-simpsons-1989"
+  },
+  {
+   "t": "SpongeBob SquarePants  Ep 1 · Nov 27 Sea",
+   "h": "/series/387-spongebob-squarepants-1999"
+  },
+  {
+   "t": "Tulsa King  Ep 7 · Nov 27 Season 4 Tulsa",
+   "h": "/series/153312-tulsa-king-2022"
+  },
+  {
+   "t": "The Remarried Empress  Ep 9 · Nov 25 Sea",
+   "h": "/series/279246-the-remarried-empress-2026"
+  },
+  {
+   "t": "The Rules  Ep 6 · Nov 25 Season 1 The Ru",
+   "h": "/series/330613-the-rules-2026"
+  },
+  {
+   "t": "Miraculous: Tales of Ladybug & Cat Noir ",
+   "h": "/series/65334-miraculous-tales-of-ladybug-cat-noir-2015"
+  },
+  {
+   "t": "South Park  Ep 6 · Nov 25 Season 29 Sout",
+   "h": "/series/2190-south-park-1997"
+  },
+  {
+   "t": "The Chosen  Ep 4 · Nov 22 Season 6 The C",
+   "h": "/series/85077-the-chosen-2019"
+  },
+  {
+   "t": "Love in Disguise  Ep 11 · Nov 23 Season ",
+   "h": "/series/303745-love-in-disguise-2026"
+  },
+  {
+   "t": "12 12 12  Ep 4 · Nov 26 Season 1 12 12 1",
+   "h": "/series/254630-12-12-12-2026"
+  },
+  {
+   "t": "JoJo's Bizarre Adventure  Ep 11 · Nov 27",
+   "h": "/series/45790-jojo-s-bizarre-adventure-2012"
+  },
+  {
+   "t": "Dexter: Resurrection  Ep 4 · Nov 22 Seas",
+   "h": "/series/259909-dexter-resurrection-2025"
+  },
+  {
+   "t": "Sin senos sí hay paraíso  Ep 6 · Nov 23 ",
+   "h": "/series/67335-sin-senos-si-hay-paraiso-2016"
+  },
+  {
+   "t": "Percy Jackson and the Olympians  Ep 3 · ",
+   "h": "/series/103540-percy-jackson-and-the-olympians-2023"
+  },
+  {
+   "t": "AIBOU: Tokyo Detective Duo  Ep 6 · Nov 2",
+   "h": "/series/40663-aibou-tokyo-detective-duo-2002"
+  },
+  {
+   "t": "Die Rosenheim-Cops  Ep 7 · Nov 24 Season",
+   "h": "/series/41149-die-rosenheim-cops-2002"
+  },
+  {
+   "t": "Marshals  Ep 7 · Nov 22 Season 2 Marshal",
+   "h": "/series/290856-marshals-2026"
+  },
+  {
+   "t": "Dragon Ball Super: Beerus  Ep 7 · Nov 22",
+   "h": "/series/312359-dragon-ball-super-beerus-2026"
+  },
+  {
+   "t": "American Horror Story 2011  8.1   Americ",
+   "h": "/series/1413-american-horror-story-2011"
+  },
+  {
+   "t": "Family Guy 1999  7.4   Family Guy  7.4 1",
+   "h": "/series/1434-family-guy-1999"
+  },
+  {
+   "t": "Supernatural 2005  8.3   Supernatural  8",
+   "h": "/series/1622-supernatural-2005"
+  },
+  {
+   "t": "The Mentalist 2008  8.4   The Mentalist ",
+   "h": "/series/5920-the-mentalist-2008"
+  },
+  {
+   "t": "Strike Back 2010  7.4   Strike Back  7.4",
+   "h": "/series/32573-strike-back-2010"
+  },
+  {
+   "t": "The Lord of the Rings: The Rings of Powe",
+   "h": "/series/84773-the-lord-of-the-rings-the-rings-of-power-2022"
+  },
+  {
+   "t": "Eureka 2006  7.7   Eureka  7.7 2006",
+   "h": "/series/4620-eureka-2006"
+  },
+  {
+   "t": "The Flash 2014  7.7   The Flash  7.7 201",
+   "h": "/series/60735-the-flash-2014"
+  },
+  {
+   "t": "Succession 2018  8.3   Succession  8.3 2",
+   "h": "/series/76331-succession-2018"
+  },
+  {
+   "t": "The Voice 2011  5.9   The Voice  5.9 201",
+   "h": "/series/37678-the-voice-2011"
+  },
+  {
+   "t": "How I Met Your Mother 2005  8.1   How I ",
+   "h": "/series/1100-how-i-met-your-mother-2005"
+  }
+ ],
+ "headings": [
+  {
+   "tag": "H1",
+   "t": "TV Series",
+   "cls": "text-4xl md:text-5xl font-bold tracking-tight text-white drop-shadow-lg"
+  },
+  {
+   "tag": "H2",
+   "t": "New Seasons Airing",
+   "cls": "text-lg sm:text-xl font-semibold text-white/90 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Lord of the Rings: The Rings of Power",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Lord of the Rings: The Rings of Power",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Shetland",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Shetland",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "The Simpsons",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Simpsons",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "SpongeBob SquarePants",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "SpongeBob SquarePants",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Tulsa King",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Tulsa King",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "The Remarried Empress",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Remarried Empress",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "The Rules",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Rules",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Miraculous: Tales of Ladybug & Cat Noir",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Miraculous: Tales of Ladybug & Cat Noir",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "South Park",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "South Park",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "The Chosen",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "The Chosen",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "Love in Disguise",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  },
+  {
+   "tag": "H3",
+   "t": "Love in Disguise",
+   "cls": "font-medium text-white text-xs leading-tight line-clamp-1"
+  },
+  {
+   "tag": "H3",
+   "t": "12 12 12",
+   "cls": "font-bold text-white text-sm leading-tight line-clamp-2 drop-shadow-md"
+  }
+ ],
+ "sections": [
+  {
+   "cls": "flex fixed top-0 left-0 right-0 z-50 pointer-events-none px-6 lg:px-12 py-4 justify-between items-center header-row lg:py-6 svelte-1elxaub",
+   "kids": 2
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "kids": 2
+  },
+  {
+   "cls": "space-y-4 relative z-0 group/row",
+   "kids": 2
+  },
+  {
+   "cls": "hidden lg:flex absolute -right-2 top-1/2 -translate-y-1/2 z-[60] w-12 h-12 bg-transparent drop-shadow-lg transition-all duration-300 items-c",
+   "kids": 1
+  },
+  {
+   "cls": "grid grid-cols-1 grid-rows-1",
+   "kids": 1
+  },
+  {
+   "cls": "col-start-1 row-start-1 grid gap-x-4 gap-y-12 grid-cols-[repeat(auto-fill,minmax(140px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(200px,1f",
+   "kids": 20
+  }
+ ],
+ "sheets": [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap",
+  "https://cinejoy.pk/_app/immutable/assets/DisplayNameModal.BMKIW_f2.css",
+  "https://cinejoy.pk/_app/immutable/assets/HoldButton.DZVSjwIw.css",
+  "https://cinejoy.pk/_app/immutable/assets/PillButton.BWzYF7nO.css",
+  "https://cinejoy.pk/_app/immutable/assets/AddToListPopover.RboFsvrO.css",
+  "https://cinejoy.pk/_app/immutable/assets/Skeleton.Cyoc74Fb.css",
+  "https://cinejoy.pk/_app/immutable/assets/RatingBadge.vuq_4wuk.css",
+  "https://cinejoy.pk/_app/immutable/assets/MediaCard.CL0coTi5.css",
+  "https://cinejoy.pk/_app/immutable/assets/MovieRow.CBBtugnH.css",
+  "https://cinejoy.pk/_app/immutable/assets/DownloadModal.EamFJg-p.css",
+  "https://cinejoy.pk/_app/immutable/assets/CommentAvatar.CZIpgRXp.css",
+  "https://cinejoy.pk/_app/immutable/assets/SortDropdown.CA8v7Ad_.css",
+  "https://cinejoy.pk/_app/immutable/assets/TitleVote.hGdTKTIz.css",
+  "https://cinejoy.pk/_app/immutable/assets/EpisodeSearch.f7ZQzJuP.css",
+  "https://cinejoy.pk/_app/immutable/assets/0.CgoT5wPP.css",
+  "https://cinejoy.pk/_app/immutable/assets/ViewerInsight.FC4egAIx.css",
+  "https://cinejoy.pk/_app/immutable/assets/DiscoveryPage.DF8l2RmC.css"
+ ],
+ "bodyBg": "rgb(4, 18, 11)",
+ "bodyFont": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+}

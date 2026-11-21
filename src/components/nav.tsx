@@ -11,6 +11,7 @@ import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
 import { applyTheme, normalizePreferences } from "@/lib/storage/preferences";
 import { InstantSearch } from "./instant-search";
 import { SettingsDrawer } from "./settings-drawer";
+import { Brand } from "./brand";
 
 const LINKS = [
   { href: "/", label: "Acasă" },
@@ -74,26 +75,37 @@ export function Nav() {
   const activeProfileName = profile.profiles.find((p) => p.id === profile.active)?.name || "Profil";
   const isWatchPage = pathname?.startsWith("/watch");
 
+  // Tipul din query (?type=movie/tv) — ca Films/TV Shows să nu fie ambele active pe /explore
+  const [navType, setNavType] = useState<string | null>(null);
+  useEffect(() => {
+    setNavType(new URLSearchParams(window.location.search).get("type"));
+  }, [pathname]);
+  const linkActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    const [base, qs] = href.split("?");
+    if (!pathname?.startsWith(base)) return false;
+    const linkType = new URLSearchParams(qs || "").get("type");
+    return linkType ? linkType === (navType || "") : true;
+  };
+
   // NU pune sertarul în interiorul <header>: backdrop-filter-ul header-ului creează
   // un containing block pentru elementele position:fixed și sertarul ar fi prins în bara de navigare.
   return (
     <>
     <header className={`site-nav ${scrolled || isWatchPage ? "scrolled" : ""}`}>
       <div className="nav-inner">
-        <Link href="/" className="nav-logo" aria-label="Cadru — acasă">
-          CADRU
+        <Link href="/" className="nav-logo" aria-label="CADRU — acasă">
+          <Brand />
         </Link>
-        <nav className="nav-links" aria-label="Navigare principală">
-          {LINKS.map((link) => {
-            const active = link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href.split("?")[0]);
-            return (
-              <Link key={link.href} href={link.href} className={`nav-link ${active ? "active" : ""}`} data-tv-focus>
+        <div className="nav-pill">
+          <nav className="nav-links" aria-label="Navigare principală">
+            {LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className={`nav-link ${linkActive(link.href) ? "active" : ""}`} data-tv-focus>
                 {link.label}
               </Link>
-            );
-          })}
-        </nav>
-        <div className="nav-actions">
+            ))}
+          </nav>
+          <span className="nav-pill-sep" aria-hidden />
           <InstantSearch />
           <button
             type="button"
@@ -116,7 +128,7 @@ export function Nav() {
               title={`Meniu: profilul ${activeProfileName}, setări, istoric, calendar, shorts`}
               data-tv-focus
             >
-              <UserRound size={16} aria-hidden />
+              <Settings2 size={16} aria-hidden />
               <span className="nav-chip-label">{activeProfileName}</span>
             </button>
             {portalOpen && (
@@ -159,4 +171,4 @@ export function CloseIcon() {
   return <X size={16} />;
 }
 
-export { Search };
+export { Search, UserRound };

@@ -1,5 +1,6 @@
 import { searchMulti } from "@/lib/catalog";
 import { MediaCard } from "@/components/cards";
+import { Search } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -10,15 +11,29 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="page-search">
-      <h1 className="page-title">{query ? `Rezultate pentru „${query}”` : "Caută"}</h1>
-      {results.length ? (
-        <div className="card-grid">
+      <header className="search-hero">
+        <h1 className="search-hero-title">Găsește următoarea ta poveste</h1>
+        <form className="search-hero-bar" action="/search" role="search">
+          <Search size={17} aria-hidden />
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="Titluri, seriale, filme…"
+            aria-label="Caută în catalog"
+            maxLength={120}
+            data-tv-focus
+          />
+          <button type="submit" className="search-hero-go" data-tv-focus>Caută</button>
+        </form>
+        {query && <p className="search-hero-count">{results.length ? `${results.length} rezultate pentru „${query}”` : `Niciun rezultat pentru „${query}”. Încearcă alt termen.`}</p>}
+      </header>
+      {results.length > 0 && (
+        <div className="card-grid search-grid">
           {results.map((item, i) => (
             <MediaCard key={`${item.kind}:${item.id}`} item={item} priority={i < 8} />
           ))}
         </div>
-      ) : (
-        <p className="empty-note">{query ? "Niciun rezultat. Încearcă alt termen." : "Folosește câmpul de căutare din header."}</p>
       )}
     </div>
   );

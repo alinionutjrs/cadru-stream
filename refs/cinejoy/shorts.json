@@ -1,0 +1,149 @@
+{
+ "header": null,
+ "navLink": null,
+ "logo": null,
+ "btnPrimary": null,
+ "hero": null,
+ "heroTitle": null,
+ "rail": {
+  "cls": "[object SVGAnimatedString]",
+  "font": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+  "size": "16px",
+  "weight": "400",
+  "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "bgImage": "none",
+  "radius": "0px",
+  "pad": "0px",
+  "gap": "normal",
+  "border": "0px solid oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+  "boxShadow": "none",
+  "backdrop": "none",
+  "w": 20,
+  "h": 20,
+  "text": ""
+ },
+ "card": null,
+ "footer": null,
+ "searchBtn": null,
+ "settingsBtn": null,
+ "links": [],
+ "headings": [
+  {
+   "tag": "H2",
+   "t": "The Hunger Games: Sunrise on the Reaping",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "The Odyssey",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Steps",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Avengers: Doomsday",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Perfect Liars",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Guarding Stars",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Madden",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "The Beast",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Godzilla Minus Zero",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "The Last Temptation of Becky",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Mutiny",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Spider-Man: Brand New Day",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Resident Evil",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Hexed",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Other Mommy",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Dune: Part Three",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Best Pancakes in the County",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  },
+  {
+   "tag": "H2",
+   "t": "Unbearable Christmas",
+   "cls": "text-white font-bold text-lg leading-snug drop-shadow-lg line-clamp-2 group-hover:underline decoration-white/40 underlin"
+  }
+ ],
+ "sections": [
+  {
+   "cls": "[object SVGAnimatedString]",
+   "kids": 2
+  }
+ ],
+ "sheets": [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Montserrat:wght@400;500;600;700&display=swap",
+  "https://cinejoy.pk/_app/immutable/assets/DisplayNameModal.BMKIW_f2.css",
+  "https://cinejoy.pk/_app/immutable/assets/HoldButton.DZVSjwIw.css",
+  "https://cinejoy.pk/_app/immutable/assets/PillButton.BWzYF7nO.css",
+  "https://cinejoy.pk/_app/immutable/assets/AddToListPopover.RboFsvrO.css",
+  "https://cinejoy.pk/_app/immutable/assets/Skeleton.Cyoc74Fb.css",
+  "https://cinejoy.pk/_app/immutable/assets/RatingBadge.vuq_4wuk.css",
+  "https://cinejoy.pk/_app/immutable/assets/MediaCard.CL0coTi5.css",
+  "https://cinejoy.pk/_app/immutable/assets/MovieRow.CBBtugnH.css",
+  "https://cinejoy.pk/_app/immutable/assets/DownloadModal.EamFJg-p.css",
+  "https://cinejoy.pk/_app/immutable/assets/CommentAvatar.CZIpgRXp.css",
+  "https://cinejoy.pk/_app/immutable/assets/SortDropdown.CA8v7Ad_.css",
+  "https://cinejoy.pk/_app/immutable/assets/TitleVote.hGdTKTIz.css",
+  "https://cinejoy.pk/_app/immutable/assets/EpisodeSearch.f7ZQzJuP.css",
+  "https://cinejoy.pk/_app/immutable/assets/0.CgoT5wPP.css",
+  "https://cinejoy.pk/_app/immutable/assets/26.CwT8s0WQ.css"
+ ],
+ "bodyBg": "rgb(4, 18, 11)",
+ "bodyFont": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+}
