@@ -8,6 +8,12 @@
 import { signProxyUrl } from "./signing";
 import { assertAllowedUpstream, withUpstreamSlot } from "./proxy-guard";
 import { wingResolve } from "./wing";
+import { vidoraResolve } from "./vidora";
+
+export interface ResolveOptions {
+  /** Restrictionează pe un canal: „wing" sau „vidora" (rând din meniul Surse). */
+  only?: "wing" | "vidora";
+}
 
 export interface ResolvedStream {
   url: string;
@@ -106,14 +112,16 @@ export async function resolveNative(
   kind: "movie" | "tv",
   tmdbId: string,
   season = "1",
-  episode = "1"
+  episode = "1",
+  options?: ResolveOptions
 ): Promise<ResolveResult> {
   const attempts: string[] = [];
+  const only = options?.only;
   return withUpstreamSlot(
     "resolve",
     async () => {
-      // 1) Canalul nativ Wing (built-in, lane-uri publice ale gatewayului).
-      if (process.env.WING_DISABLE !== "1") {
+      // 1) Canalul nativ Wing (lane-uri ale gatewayului; sărite pe only=vidora).
+      if (only !== "vidora" && process.env.WING_DISABLE !== "1") {
         const wingKind = kind === "tv" ? "series" : "movie";
         const wing = await wingResolve(wingKind, tmdbId, season, episode).catch(() => null);
         if (wing && wing.stream.playlist) {
@@ -136,21 +144,42 @@ export async function resolveNative(
         for (const lane of wing?.attempts ?? []) attempts.push(lane);
       }
 
-      // 2) Fallback: adaptorii env-configurați (contract păstrat din v1).
-      for (const adapter of wingAdapters) {
-        attempts.push(adapter.name);
-        try {
-          const result = await adapter.resolve(kind, tmdbId, season, episode);
-          if (result && result.streams.length) {
-            return {
-              streams: result.streams,
-              captions: result.captions,
-              server: adapter.name,
-              attempts,
-            };
+      // 2) Canalul nativ VidSpark (MoviesAPI / vidora; sărite pe only=wing).
+      if (only !== "wing" && process.env.VIDORA_DISABLE !== "1") {
+        attempts.push("vidora");
+        const v = await vidoraResolve(kind === "tv" ? "tv" : "movie", tmdbId, season, episode).catch(() => null);
+        if (v) {
+          const streams: ResolvedStream[] = [{
+            url: signProxyUrl(v.playlist, "playlist", undefined, { vidora: true }),
+            format: "hls",
+            label: "VidSpark (MoviesAPI)",
+          }];
+          const captions: ResolvedCaption[] = v.captions.map((c) => ({
+            url: signProxyUrl(c.url, "sub", undefined, { vidora: true }),
+            lang: c.language,
+            label: c.label,
+          }));
+          return { streams, captions, server: "vidora", attempts };
+        }
+      }
+
+      // 3) Fallback: adaptorii env-configurați (contract păstrat din v1).
+      if (!only) {
+        for (const adapter of wingAdapters) {
+          attempts.push(adapter.name);
+          try {
+            const result = await adapter.resolve(kind, tmdbId, season, episode);
+            if (result && result.streams.length) {
+              return {
+                streams: result.streams,
+                captions: result.captions,
+                server: adapter.name,
+                attempts,
+              };
+            }
+          } catch {
+            // următorul server din lanț
           }
-        } catch {
-          // următorul server din lanț
         }
       }
       return { streams: [], captions: [], server: attempts[0] || "nebula", attempts };

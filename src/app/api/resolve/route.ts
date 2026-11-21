@@ -11,6 +11,7 @@ const schema = z.object({
   id: z.string().regex(/^[1-9]\d{0,9}$/),
   s: z.string().regex(/^\d{1,3}$/).optional().default("1"),
   e: z.string().regex(/^[1-9]\d{0,2}$/).optional().default("1"),
+  provider: z.enum(["wing", "vidora"]).optional(),
 });
 
 export async function GET(request: NextRequest) {
@@ -19,10 +20,10 @@ export async function GET(request: NextRequest) {
   }
   const parsed = await parseQuery(request, schema);
   if (!parsed.data) return parsed.error;
-  const { type, id, s, e } = parsed.data;
+  const { type, id, s, e, provider } = parsed.data;
 
   try {
-    const result: ResolveResult = await resolveNative(type, id, s, e);
+    const result: ResolveResult = await resolveNative(type, id, s, e, provider ? { only: provider } : undefined);
     recordSourceResult(result.server, result.streams.length > 0);
     return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (error) {

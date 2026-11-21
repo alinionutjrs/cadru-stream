@@ -109,6 +109,8 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   const [audioTrack, setAudioTrack] = useState<number>(-1);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [online, setOnline] = useState(true);
+  // Canalul nativ ales de utilizator: „auto" (Wing → VidSpark) sau doar VidSpark.
+  const [nativeProvider, setNativeProvider] = useState<"auto" | "vidora">("auto");
 
   const isNative = source === "wing" || source === "direct";
   const { hls } = useHlsEngine(videoRef, isNative ? streamUrl : null, setLevels, setAudioTracks);
@@ -132,18 +134,20 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     }).catch(() => undefined);
   }, []);
 
-  const resolveWing = useCallback(async (): Promise<boolean> => {
+  const resolveWing = useCallback(async (provider?: "wing" | "vidora"): Promise<boolean> => {
     setPhase("resolving");
     setStatusMessage("Se verifică sursele video…");
     try {
       const params = new URLSearchParams({ type: item.kind, id: String(item.id) });
       if (isTv) { params.set("s", season); params.set("e", episode); }
+      if (provider) params.set("provider", provider);
       const res = await fetch(`/api/resolve?${params}`, { cache: "no-store", signal: AbortSignal.timeout(40000) });
       const data = (await res.json()) as ResolvePayload & { error?: string };
       if (data.streams?.length) {
         setResolveInfo(data);
         setStreamUrl(data.streams[0].url);
         setSource("wing");
+        setNativeProvider(data.server === "vidora" ? "vidora" : "auto");
         setPhase("loading");
         return true;
       }
@@ -709,10 +713,25 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
 
   const switchSource = useCallback(async (target: string) => {
     setMenu("none");
-    if (target === source) return;
+    if (target === "vidora") {
+      if (source === "wing" && nativeProvider === "vidora") return;
+      setFailedSources((prev) => { const next = new Set(prev); next.delete("wing"); return next; });
+      setSource("wing");
+      setNativeProvider("vidora");
+      const ok = await resolveWing("vidora");
+      if (!ok) {
+        const failed = new Set(failedSources).add("vidora");
+        setFailedSources(failed);
+        setPhase("error");
+        setStatusMessage("VidSpark nu are acest titlu. Alege o altă sursă din meniul Surse.");
+      }
+      return;
+    }
+    if (target === source && !(target === "wing" && nativeProvider === "vidora")) return;
     setFailedSources((prev) => { const next = new Set(prev); next.delete(target); return next; });
     if (target === "wing" || target === "direct") {
       setSource(target);
+      setNativeProvider("auto");
       const ok = await resolveWing();
       if (!ok) {
         const failed = new Set(failedSources).add("wing");
@@ -723,7 +742,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     } else {
       switchToEmbed(target, false);
     }
-  }, [source, resolveWing, failedSources, switchToEmbed]);
+  }, [source, nativeProvider, resolveWing, failedSources, switchToEmbed]);
 
   /* --------------------- Randare --------------------- */
 
@@ -905,9 +924,13 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
           {menu === "servers" && (
             <PlayerMenu title="Surse" onClose={() => setMenu("none")}>
               <MenuSection label="Nativ">
-                <MenuRow active={source === "wing"} onClick={() => switchSource("wing")} hint={resolveInfo?.server ? `Server ${resolveInfo.server}` : undefined}>
+                <MenuRow active={source === "wing" && resolveInfo?.server !== "vidora"} onClick={() => switchSource("wing")} hint={resolveInfo?.server && resolveInfo.server !== "vidora" ? `Server ${resolveInfo.server}` : undefined}>
                   <span className="menu-alias">Wing</span>
-                  <span className="menu-sub">Stream nativ · subtitrări integrate {resolveInfo?.streams?.length ? "" : "· indisponibil momentan"}</span>
+                  <span className="menu-sub">Stream nativ · subtitrări integrate {resolveInfo?.streams?.length && resolveInfo.server !== "vidora" ? "" : "· indisponibil momentan"}</span>
+                </MenuRow>
+                <MenuRow active={source === "wing" && resolveInfo?.server === "vidora"} onClick={() => switchSource("vidora")} hint={resolveInfo?.server === "vidora" ? "Activ" : undefined}>
+                  <span className="menu-alias">VidSpark <span className="menu-lang-badge">RO</span></span>
+                  <span className="menu-sub">MoviesAPI · stream nativ cu subtitrări {source === "wing" && resolveInfo?.server === "vidora" ? "" : "· încearcă dacă Wing nu are titlul"}</span>
                 </MenuRow>
               </MenuSection>
               <MenuSection label="Playeruri embed">
@@ -931,7 +954,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
             <PlayerMenu title="Subtitrări" onClose={() => setMenu("none")} wide>
               <MenuSection label="Recomandată">
                 <MenuRow active={activeCaption?.lang === "ro"} onClick={() => { const ro = allCaptions.find((c) => c.lang === "ro"); if (ro) { setMenu("none"); selectCaption(ro); } else searchSubtitles(); }}>
-                  <span className="menu-alias">Română</span>
+                  <span className="menu-alias">Română <span className="menu-lang-badge">RO</span></span>
                   <span className="menu-sub">{searching ? "Se caută…" : allCaptions.filter((c) => c.lang === "ro").length + " versiuni disponibile"}</span>
                 </MenuRow>
               </MenuSection>
@@ -963,9 +986,14 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
                   <span className="menu-row-label">Încarcă subtitrare (SRT / VTT)</span>
                   <input type="file" accept=".srt,.vtt,text/vtt" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setMenu("none"); uploadSubtitle(f); } }} />
                 </label>
-                <MenuRow onClick={() => setMenu("sync")} hint="Sync to Audio" hintLabel="Deschide sincronizarea">
-                  <span className="menu-alias">Sync to Audio</span>
-                  <span className="menu-sub">Sincronizare automată + ajustare fină</span>
+                <button type="button" className="btn primary sync-button" onClick={runSync} disabled={syncState?.running || !cues.length} data-tv-focus>
+                  <AudioWaveform size={15} aria-hidden />
+                  {syncState?.running ? "Se sincronizează…" : "Sync to Audio — un click"}
+                </button>
+                {!cues.length && <p className="menu-note">Activează întâi o subtitrare, apoi apasă butonul.</p>}
+                <MenuRow onClick={() => setMenu("sync")} hint="Ajustare fină" hintLabel="Deschide panoul de sincronizare">
+                  <span className="menu-alias">Ajustare fină / manuală</span>
+                  <span className="menu-sub">Offset în secunde, „replica auzită”, drift</span>
                 </MenuRow>
                 <MenuRow onClick={() => setMenu("captions")} hint="Aspect" hintLabel="Setări aspect subtitrări">
                   <span className="menu-alias">Aspect subtitrări</span>

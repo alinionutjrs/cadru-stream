@@ -83,6 +83,14 @@ export const WING_CDN_HEADERS: Record<string, string> = {
   accept: "*/*",
 };
 
+/** Headerele de origine pentru CDNs-urile VidSpark (hls2 + track-uri VTT). */
+export const VIDORA_CDN_HEADERS: Record<string, string> = {
+  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  referer: "https://moviesapi.to/",
+  origin: "https://moviesapi.to",
+  accept: "*/*",
+};
+
 export function assertAllowedUpstream(rawUrl: string): string {
   if (!isAllowedUpstream(rawUrl)) {
     throw new Error(`Upstream nepermis: ${new URL(rawUrl, "https://x.invalid").host || "invalid"}`);
