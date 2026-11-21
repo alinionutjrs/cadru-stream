@@ -228,11 +228,25 @@ Conform cerinței „obligatoriu subtitrări în română din diferite surse”:
 - Probe externe adiționale (documentate onest): SubSource addon (404), api.subsource.net (Cloudflare), Wyzie (cere cheie acum), YTS (răspuns gol din sandbox), Podnapisi (DNS indisponibil) — rămân adaptoare pentru chei prin mecanismul existent din §4.
 - Verificare: **54/54 teste** (6 noi: dedupe multi-sursă, preferință HI, pick RO obligatoriu, surse distincte); e2e VidSpark cu **FAZA 4 nouă** — RO auto-activ pe producție (`roActive:true`), 0 erori JS; suitele standard și webOS rămân verzi.
 
+### 9.11 Meniul Setări în stil cinejoy.pk — toate funcțiile operative (21 nov 2026, ora 11:30)
+
+Conform cerinței „meniul de setări cu setările de la cinejoy.pk — să fie toate funcțiile”: meniul Setări al playerului a fost reconstruit ca **panou pe 5 tab-uri** (segmente stil cinejoy), fiecare control fiind legat la stare reală (nu decorativ):
+
+| Tab | Setări (toate funcționale) |
+|---|---|
+| **Redare** | Redare automată la încărcare (cu fallback mut + toast onest dacă browserul blochează sunetul), Trecere automată la episodul următor (numărătoare 10 s), **Buclă** (aplicată real pe `<video>`), Pornire fără sunet, Pas de salt ±5/10/15/20/30/60 s |
+| **Video** | Calitate (Automat + toate rezoluțiile nivelurilor HLS), Viteză 0,5–2× — **memorată și reaplicată automat la episoadele următoare** |
+| **Audio** | Slider volum real + comutare sunet, pistă audio (pistele HLS disponibile, cu notă onestă când nu există) |
+| **Subtitrări** | Buton **Sync to Audio — un click**, panou de ajustare fină, mărime 75–200%, culoare text (4), fundal (3), poziție (3), offset general ±0,5 s |
+| **Avansat** | Failover automat între surse (Wing → VidSpark → embeds), căutare automată subtitrări (RO rămâne prioritar indiferent), **Resetare la valorile implicite** |
+
+Preferințe noi persistente (`cadru-next.player-settings`, compatibil schema veche): `autoPlay` (implicit activ), `loop`, `startMuted`. Verificare: e2e cu **FAZA 5** pe producție — 5 tab-uri, toggle Buclă schimbă real `video.loop=true`, chips Calitate/Viteză, slider volum, buton sync, rând resetare; **54/54 teste** (normalize validatează noile câmpuri); suitele standard, VidSpark și webOS TV rămân verzi, 0 erori JS.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS — **RO obligatoriu multi-sursă**); e2e VidSpark + FAZA 4 RO auto-activ, e2e webOS 16/16, e2e standard 0 erori | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA — **Setări cinejoy.pk pe 5 tab-uri**); e2e VidSpark FAZA 4+5, e2e webOS 16/16, e2e standard 0 erori | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
 | Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
@@ -242,8 +256,8 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (target production, creat 21 nov 2026, ~10:45 UTC, alias https://cadru-stream.vercel.app — **subtitrări RO obligatorii din surse diferite: agregator multi-host + upgrade automat RO**; e2e VidSpark FAZA 4 roActive:true, 0 erori).
-- **Deployment anterior:** `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark nativ + Sync-to-Audio un click).
+- **Deployment PRODUCȚIE (actual):** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (target production, creat 21 nov 2026, ~11:40 UTC, alias https://cadru-stream.vercel.app — **meniu Setări stil cinejoy.pk pe 5 tab-uri, toate funcțiile operative**; e2e FAZA 4+5 verzi, 0 erori).
+- **Deploymenturi anterioare:** `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
