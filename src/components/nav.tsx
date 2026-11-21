@@ -134,7 +134,17 @@ export function Nav() {
             {portalOpen && (
               <div className="portal-menu" role="menu" aria-label="Meniul principal" data-tv-escape="true">
                 <div className="portal-profiles">
+                  <span className="portal-label">Navigare</span>
+                  {LINKS.map((link) => (
+                    <Link key={`portal-${link.href}`} href={link.href} role="menuitem" className="portal-item" data-tv-focus>
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+                <div className="portal-sep" aria-hidden />
+                <div className="portal-profiles">
                   <span className="portal-label">Profiluri</span>
+
                   {profile.profiles.map((p) => (
                     <button
                       key={p.id}
