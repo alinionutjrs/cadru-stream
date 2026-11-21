@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/", label: "Acasă" },
   { href: "/explore?type=movie", label: "Filme" },
   { href: "/explore?type=tv", label: "Seriale" },
+  { href: "/ro-tv", label: "Emisiuni RO" },
   { href: "/watchlist", label: "Lista mea" },
 ];
 

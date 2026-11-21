@@ -6,6 +6,7 @@ import { CardsRow, Top10Row, Row } from "@/components/cards";
 import { ContinueWatching } from "@/components/continue-watching";
 import { PersonalizedRow } from "@/components/personalized";
 import { TvLanding } from "@/components/tv/tv-os";
+import { vzShows, vzShowPoster } from "@/lib/veziaici";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,12 @@ const PROVIDER_TILES: { n: string; s: string }[] = [
 
 export default async function HomePage() {
   const data = await loadHome();
+
+  // Emisiuni românești (VeziAici.NET) — rail cu afișe
+  const vzAll = await vzShows().catch(() => []);
+  const vzTop = vzAll.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+  const vzPosters = await Promise.allSettled(vzTop.map((s) => vzShowPoster(s.id)));
+  const vzTiles = vzTop.map((s, i) => ({ ...s, poster: vzPosters[i].status === "fulfilled" ? vzPosters[i].value : null }));
 
   const heroItems: HeroItem[] = data.trending.slice(0, 5).map((item, i) => ({
     ...item,
@@ -198,6 +205,31 @@ export default async function HomePage() {
         </section>
 
         {data.romanian.length > 0 && <CardsRow items={data.romanian} title="Cine românesc în evidență" href="/explore?type=movie&origin=ro" wide />}
+
+        {vzTiles.length > 0 && (
+          <section className="row" aria-label="Emisiuni românești VeziAici">
+            <div className="row-head">
+              <h2 className="row-title">Emisiuni românești</h2>
+              <Link href="/ro-tv" className="row-more" data-tv-focus>Toate</Link>
+            </div>
+            <div className="ro-tv-strip">
+              {vzTiles.map((s) => (
+                <Link key={s.id} href={`/ro-tv/${s.id}`} className="ro-tv-card" data-tv-focus>
+                  <span className="ro-tv-poster">
+                    {s.poster ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.poster} alt="" loading="lazy" />
+                    ) : (
+                      <span className="ro-tv-letter">{s.name.slice(0, 1).toUpperCase()}</span>
+                    )}
+                    <span className="ro-tv-count">{s.count} ep.</span>
+                  </span>
+                  <span className="ro-tv-name">{s.name}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
