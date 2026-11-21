@@ -270,11 +270,22 @@ Conform cerinței „meniul principal al website-ului, la fel ca cinejoy.pk, cu 
 
 Verificare: **e2e dedicat `scripts/e2e-site.mjs` — 24/24 pe producție** (linkuri, portal complet, toate secțiunile sertarului, toggle Spoiler-Free real pe `<html>`, schimbare temă schimbă accentul calculat, modal real la click pe card, /shorts cu 10 trailere), 0 erori JS; suitele existente (VidSpark, standard, webOS TV) rămân verzi; **54/54 teste** (normalize-ul preferințelor validează noile câmpuri).
 
+### 9.13 Fix mobil: sertarul Setări era prins în bara de navigare (21 nov 2026, ora 13:30)
+
+**Raportat de utilizator** (iPhone, Brave iOS, screenshot): „Apas pe setări si nu merge” — din sertar se vedea doar bara „Setări ✕” de ~70 px, conținutul rămânând ascuns.
+
+**Cauza rădăcină:** `.site-nav` (header fix) folosește `backdrop-filter` în starea scrolled — un ancestor cu `backdrop-filter`/`transform` devine *containing block* pentru elementele `position: fixed`, deci stratul sertarului (`fixed, inset 0`) era raportat la header, nu la ecran, și era tăiat la înălțimea barei. Pe desktop nu se observa în e2e pentru că testele verificau prezența textului, nu geometria.
+
+**Remediu (dublu):**
+- Sertarul Setări și fereastra modală de detaliu sunt montate acum prin `createPortal(..., document.body)` — imune la orice ancestor cu transform/backdrop-filter;
+- Nav nu mai randează sertarul în interiorul `<header>`.
+- **e2e nou pe viewport de iPhone** (390×844, mobil, scroll activat): sertarul se deschide, e montat în `<body>`, acoperă **844/844 px** și stratul acoperă tot viewport-ul — 0 erori JS. Verificat pe preview și producție (dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv): SITE E2E OK integral.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q — **meniu principal + Setări site ca la cinejoy.pk**); e2e site 24/24, e2e VidSpark, e2e webOS 16/16, e2e standard 0 erori | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv — **fix sertar Setări pe mobil**); e2e site 24/24 (inclusiv mobil iPhone 844/844), e2e VidSpark, e2e webOS 16/16, e2e standard 0 erori | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
 | Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
@@ -284,8 +295,9 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (target production, creat 21 nov 2026, ~12:50 UTC, alias https://cadru-stream.vercel.app — **meniu principal ca cinejoy.pk + sertar Setări cu toate funcțiile + /shorts**; e2e site 24/24, 0 erori).
+- **Deployment PRODUCȚIE (actual):** `dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv` (target production, creat 21 nov 2026, ~13:40 UTC, alias https://cadru-stream.vercel.app — **fix mobil: sertar Setări + modal pe createPortal în body**; e2e site complet OK, inclusiv testul de iPhone).
+- **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
