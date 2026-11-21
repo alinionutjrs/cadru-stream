@@ -4,7 +4,7 @@
  */
 
 export const THEMES: Record<string, [string, string, string]> = {
-  default: ["#07090D", "#151A22", "#7CB1FF"],
+  default: ["#04120B", "#0E1A12", "#95FF50"],
   surface: ["#17191e", "#252830", "#b7c6df"],
   aero: ["#0d1827", "#182c41", "#8ad8f5"],
   blue: ["#0a1226", "#142347", "#91aaff"],
@@ -77,4 +77,7 @@ export function applyTheme(prefs: Preferences): void {
   root.setProperty("--bg", bg);
   root.setProperty("--surface", surface);
   root.setProperty("--accent", prefs.customAccent || accent);
+  // Layer-ul cinejoy consumă propriile variabile — temele trebuie să le și atingă:
+  root.setProperty("--cj-bg", bg);
+  root.setProperty("--cj-accent", prefs.customAccent || accent);
 }

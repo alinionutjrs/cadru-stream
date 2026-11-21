@@ -1790,8 +1790,8 @@ html.spoiler-free .continue-card .continue-title { filter: blur(5px); }
   --cj-hairline-2: rgba(255, 255, 255, 0.12);
   --cj-pill: #F2F2F2;
   --cj-ink: #000000;
-  --cj-card: #0E1A12;
-  --cj-card-raised: #131F16;
+  --cj-card: color-mix(in srgb, var(--cj-accent, #95ff50) 3%, #0E1A12);
+  --cj-card-raised: color-mix(in srgb, var(--cj-accent, #95ff50) 5%, #131F16);
 }
 
 body {
@@ -1818,11 +1818,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cj-accent); }
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(42% 38% at 18% 22%, rgba(88, 190, 45, 0.42) 0%, rgba(88, 190, 45, 0) 62%),
-    radial-gradient(38% 42% at 82% 16%, rgba(52, 150, 30, 0.36) 0%, rgba(52, 150, 30, 0) 60%),
-    radial-gradient(46% 40% at 68% 62%, rgba(120, 230, 60, 0.30) 0%, rgba(120, 230, 60, 0) 64%),
-    radial-gradient(40% 44% at 30% 78%, rgba(38, 120, 24, 0.40) 0%, rgba(38, 120, 24, 0) 62%),
-    radial-gradient(60% 55% at 50% 45%, #123A20 0%, #0A2415 52%, var(--cj-bg) 100%);
+    radial-gradient(42% 38% at 18% 22%, color-mix(in srgb, var(--cj-accent, #95ff50) 34%, transparent) 0%, transparent 62%),
+    radial-gradient(38% 42% at 82% 16%, color-mix(in srgb, var(--cj-accent, #95ff50) 26%, transparent) 0%, transparent 60%),
+    radial-gradient(46% 40% at 68% 62%, color-mix(in srgb, var(--cj-accent, #95ff50) 30%, transparent) 0%, transparent 64%),
+    radial-gradient(40% 44% at 30% 78%, color-mix(in srgb, var(--cj-accent, #95ff50) 24%, transparent) 0%, transparent 62%),
+    radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--cj-accent, #95ff50) 9%, var(--cj-bg, #04120b)) 0%, color-mix(in srgb, var(--cj-accent, #95ff50) 5%, var(--cj-bg, #04120b)) 52%, var(--cj-bg, #04120b) 100%);
   animation: cj-liquid 26s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -2225,7 +2225,7 @@ a:hover .row-title, .row-head:hover .row-title { color: #fff; }
 .pref-toggle:hover { background: rgba(255, 255, 255, 0.05); }
 .pref-switch { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 .pref-switch .pref-knob { background: #fff; border-radius: 999px; }
-.pref-toggle.on .pref-switch { background: #34C759; }
+.pref-toggle.on .pref-switch { background: var(--cj-accent, #34C759); }
 .settings-chip {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);

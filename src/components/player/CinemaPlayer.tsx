@@ -18,6 +18,7 @@ import { alignWithReference, alignWithVadEnvelope, describeCorrection } from "@/
 import { offsetKey, readOffsets, saveOffset, clearOffset, findExactOffset } from "@/lib/storage/sub-offsets";
 import { normalizePlayerSettings, historyKey, type PlayerSettings } from "@/lib/storage/profiles";
 import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
+import { readField, readProfiles } from "@/lib/storage/profiles";
 import { formatTimecode } from "@/lib/format";
 import { useHlsEngine, type HlsLevel, type HlsAudioTrack } from "./use-hls";
 import { SubtitleOverlay } from "./subtitle-overlay";
@@ -83,6 +84,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   const [phase, setPhase] = useState<Phase>("resolving");
   const [statusMessage, setStatusMessage] = useState("Se verifică sursele video…");
   const [source, setSource] = useState<string>(initialProvider === "vidking" ? "wing" : initialProvider);
+  const preferredAppliedRef = useRef(false);
   const [streamUrl, setStreamUrl] = useState<string | null>(null);
   const [resolveInfo, setResolveInfo] = useState<ResolvePayload | null>(null);
   const [failedSources, setFailedSources] = useState<Set<string>>(new Set());
@@ -216,6 +218,23 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   useEffect(() => {
     let alive = true;
     (async () => {
+      // „Sursa preferată" din Setări se aplică o singură dată, la prima încărcare,
+      // doar dacă e un embed valid (wing/vidking rămân pe rezolvarea nativă).
+      if (!preferredAppliedRef.current) {
+        preferredAppliedRef.current = true;
+        // Citire SINCRON din localStorage: starea hidratată (sitePrefs) nu e disponibilă la primul efect.
+        try {
+          const registry = readProfiles();
+          const rawPrefs = readField<Record<string, unknown>>("cadru-next.preferences", registry.active);
+          const pref = normalizePreferences(rawPrefs).preferredServer;
+          if (pref && pref !== "wing" && pref !== "vidking" && SERVER_SOURCES.some((srv) => srv.id === pref)) {
+            switchToEmbed(pref, false);
+            return;
+          }
+        } catch {
+          // preferințe indisponibile — se continuă cu sursa nativă
+        }
+      }
       const wantWing = source === "wing";
       if (wantWing) {
         const ok = await resolveWing();
@@ -336,16 +355,16 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   useEffect(() => {
     if (!allCaptions.length) return;
     const ro = allCaptions.find((c) => c.lang === "ro");
-    if (ro && !userCaptionChoiceRef.current) {
+    if (ro && sitePrefs.autoRoSubtitles && !userCaptionChoiceRef.current) {
       if (activeCaption?.url !== ro.url) selectCaption(ro);
       return;
     }
     if (!activeCaption && prefs.autoCaptions) {
-      const pick = allCaptions.find((c) => c.lang === "en") || null;
+      const pick = allCaptions.find((c) => c.lang === "en") || allCaptions[0] || null;
       if (pick) selectCaption(pick);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allCaptions]);
+  }, [allCaptions, sitePrefs.autoRoSubtitles]);
 
   const uploadSubtitle = useCallback((file: File) => {
     userCaptionChoiceRef.current = true;
@@ -1033,7 +1052,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
                   setToast("Intro-ul a fost sărit automat (Setări → Redare).");
                 }
               }
-              if (v && prefs.autoPlay && streamUrl && !autoPlayedForRef.current.has(streamUrl)) {
+              if (v && (prefs.autoPlay || sitePrefs.previewAutoplay) && streamUrl && !autoPlayedForRef.current.has(streamUrl)) {
                 autoPlayedForRef.current.add(streamUrl);
                 v.play().catch(() => {
                   v.muted = true;

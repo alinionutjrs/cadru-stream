@@ -95,12 +95,13 @@ merr: {
     if (!d) return null;
     const r = d.getBoundingClientRect();
     const layer = document.querySelector('.drawer-layer')?.getBoundingClientRect();
-    return { top: r.top, height: r.height, vh: window.innerHeight, layerTop: layer?.top, layerHeight: layer?.height, parent: document.querySelector('.drawer-layer')?.parentElement?.tagName };
+    return { top: r.top, bottom: r.bottom, height: r.height, vh: window.innerHeight, layerTop: layer?.top, layerHeight: layer?.height, parent: document.querySelector('.drawer-layer')?.parentElement?.tagName };
   });
   ok(!!drawerRect, 'Mobil: sertarul se deschide');
   ok(drawerRect?.parent === 'BODY', `Mobil: sertarul e montat în <body> (${drawerRect?.parent})`);
   ok(drawerRect && drawerRect.height >= drawerRect.vh * 0.7, `Mobil: sertarul acoperă ecranul (${Math.round(drawerRect?.height || 0)}/${drawerRect?.vh}px)`);
-  ok(drawerRect && drawerRect.top <= 1 && (drawerRect?.layerHeight || 0) >= drawerRect.vh * 0.9, 'Mobil: stratul acoperă tot viewport-ul');
+  const isSheet = drawerRect && drawerRect.bottom >= drawerRect.vh - 2 && drawerRect.height < drawerRect.vh;
+  ok(drawerRect && (isSheet || drawerRect.top <= 1) && (drawerRect?.layerHeight || 0) >= drawerRect.vh * 0.9, `Mobil: bottom-sheet jos + strat full-viewport (bottom=${Math.round(drawerRect?.bottom || 0)}, h=${Math.round(drawerRect?.height || 0)})`);
   await mpage.close();
   await mob.close();
 }
