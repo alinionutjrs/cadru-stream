@@ -37,7 +37,7 @@ Aplicația a fost **reconstruită de la zero** (autorizat: „Construiești totu
 | `GET /api/title?type=movie&id=1368337` | „Odiseea”, runtime 173, imdb `tt33764258`, cast 18, 3 genuri, logo RO, trailer `null` tratat grațios |
 | `GET /api/title?type=tv&id=1396` | „Breaking Bad”, 5 sezoane |
 | `GET /api/search?q=stăpânul inelelor` | 6 rezultate cu titluri RO |
-| `GET /api/subtitles?...movie/1368337` | **`romanianAvailable: true`**, 90 legendări, RO:1 (release „The.Odyssey.2026.1080p.TELESYNC…”) |
+| `GET /api/subtitles?...movie/1368337` | **`romanianAvailable: true`**, 90 legendări, RO:1 (release „The.Odyssey.2026.1080p.TELESYNC…”); **21 nov — agregator multi-host**: catalog OpenSubtitles v3 + subs5 consultate în paralel, amestecate și deduplicate, cu sursa marcată în etichetă |
 | `GET /api/subtitles?...tv/1396&s=1&e=1` | 74 legendări, **RO:5** |
 | `GET /api/proxy/sub?...` | **WEBVTT valid cu diacritice** („ÎNTR-O EPOCĂ ÎN CARE MAGIA PĂREA REALĂ…”) |
 | `GET /api/resolve?...movie` / `tv` | **stream NATIV** „Wing · Nebula" + captions lane (21 nov: 1080p/720p prin proxy semnat); `&provider=vidora` → **„VidSpark (MoviesAPI)"** HLS + track VTT propriu (Shawshank: master 720p/1080p deghizate `.js`, 1036 segmente proxy-uite, cheie AES-128 proxy-uită, VTT „English · VidSpark") |
@@ -93,7 +93,7 @@ Plus canalele native: **Wing** (fleet HLS `nebula/lisbon/athens/solara` prin `pr
 
 | Verificare | Comandă | Rezultat |
 |---|---|---|
-| Suite unitare | `npx tsx --test tests/*.test.ts` | **48 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, vidora-parsing, **tv-keys**) |
+| Suite unitare | `npx tsx --test tests/*.test.ts` | **54 pass / 0 fail** (servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, vidora-parsing, tv-keys, **subtitles-ro**) |
 | Tipizare | `npx tsc --noEmit` | **curat** (TS 5.9.3 strict) |
 | Build producție | `npx next build` | **succes** — 23 rute, First Load partajat 103 kB, hls.js doar dynamic |
 | Audit integritate servere | `node scripts/server-diff.mjs` | `urlIntegrityOk: true` |
@@ -217,11 +217,22 @@ Conținut real pe tab-uri: Acasă (Continuă vizionarea, Top 10 astăzi, tendin�
 
 **Verificare e2e dedicată** `scripts/e2e-tvos.mjs` (WebKit headless, UA LG webOS, 1920×1080) — **16/16 pe producție**: redirect automat, structura tvOS, badge „LG webOS · mod TV”, D-pad (săgeți + Enter pe tab și carduri), raft anime 18 carduri, redare video din Mod TV (readyState 4), tasta Back 461 → istoric înapoi, tasta 415 → pauză/redare, 0 erori JS. Suitele existente rămân verzi (7 pagini × 0 erori, VidSpark OK), **48/48 teste unitare**.
 
+### 9.10 Subtitrări RO obligatorii din surse diferite (21 nov 2026, ora 10:30)
+
+Conform cerinței „obligatoriu subtitrări în română din diferite surse”:
+
+- **Agregator multi-host**: catalogul OpenSubtitles se consultă acum pe **ambele gazde** (opensubtitles-v3.strem.io + subs5.strem.io) în paralel, rezultatele se **amestecă și deduplică** (o versiune = limbă + release; se preferă variantele HI/FPS) — fiecare variantă păstrează sursa în etichetă („OpenSubtitles v3” / „OpenSubtitles subs5”). Alături de ele intră în meniu **track-urile native Wing** și **track-urile native VidSpark** plus **upload local** — RO vine din surse diferite, nu doar una.
+- **RO obligatoriu în CinemaPlayer**: căutarea subtitrărilor pornește necondiționat la fiecare titlu; când o versiune română apare (agregator sau track nativ), playerul face **upgrade automat la RO** — chiar dacă între timp s-a auto-selectat engleza; alegerea explicită a utilizatorului (meniu/upload/dezactivate) este respectată și nu mai este suprascrisă.
+- **Meniu informativ**: rândul „Română [RO]” arată `${versiuni} · ${surse distincte}`; nota de lipsă RO listează sursele consultate; pe embed-uri există notă onestă (RO garantat doar pe sursele native Wing/VidSpark).
+- **Modul TV**: aceleași garantii rulează în playerul din CADRU TV (investigate e2e webOS + VidSpark).
+- Probe externe adiționale (documentate onest): SubSource addon (404), api.subsource.net (Cloudflare), Wyzie (cere cheie acum), YTS (răspuns gol din sandbox), Podnapisi (DNS indisponibil) — rămân adaptoare pentru chei prin mecanismul existent din §4.
+- Verificare: **54/54 teste** (6 noi: dedupe multi-sursă, preferință HI, pick RO obligatoriu, surse distincte); e2e VidSpark cu **FAZA 4 nouă** — RO auto-activ pe producție (`roActive:true`), 0 erori JS; suitele standard și webOS rămân verzi.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm — **CADRU TV**); e2e webOS 16/16, e2e standard 0 erori, e2e VidSpark OK | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS — **RO obligatoriu multi-sursă**); e2e VidSpark + FAZA 4 RO auto-activ, e2e webOS 16/16, e2e standard 0 erori | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
 | Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
@@ -231,8 +242,8 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (target production, creat 21 nov 2026, ~09:40 UTC, alias https://cadru-stream.vercel.app — **CADRU TV: interfață Apple TV pentru webOS/Tizen/Android TV + taste telecomandă + auto-redirect**; e2e webOS 16/16, e2e standard 7 pagini × 0 erori, e2e VidSpark OK).
-- **Deployment anterior:** `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark nativ + Sync-to-Audio un click).
+- **Deployment PRODUCȚIE (actual):** `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (target production, creat 21 nov 2026, ~10:45 UTC, alias https://cadru-stream.vercel.app — **subtitrări RO obligatorii din surse diferite: agregator multi-host + upgrade automat RO**; e2e VidSpark FAZA 4 roActive:true, 0 erori).
+- **Deployment anterior:** `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark nativ + Sync-to-Audio un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
