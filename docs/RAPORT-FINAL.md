@@ -298,12 +298,32 @@ Suplimentar: **retry automat** (300 ms) pe erori upstream tranziente 502/503/504
 
 Butonul „Descarcă MP4”, „Redare pe alt dispozitiv” și Picture-in-Picture au fost verificate — toate au implementări reale. **Starea finală: toate cele 6 suite e2e 0 erori JS pe producție, 54/54 teste unitare, 13/13 fluxuri funcționale verificate.**
 
+### 9.15 Setări player replica cinejoy.pk — o singură iconiță (21 nov 2026)
+
+Cerere: „Să fie setările CinemaPlayer. Doar într-o iconiță împachetate, setările la subtitrări doar în iconița de setări… fă la fel ca la cinejoy.pk” (6 capturi de ecran drept spec). Implementat commit `b2f9edd`:
+
+| Element | Implementare |
+|---|---|
+| **Bara player** | S-a eliminat butonul separat Surse și Subtitrări; rămâne o singură roată Settings (Surse/Subtitrări sunt acum carduri în sheet-ul Settings) |
+| **Sheet Settings** | Grid 2×2 carduri — CALITATE (1080p), SERVER (Wing/VidSpark/embed), SUBTITRĂRI (limba activă/Off), AUDIO (pista activă/Original) — fiecare deschide sub-panoul lui; sub grid: Sleep Timer ›, Watch Party ›, toggle Enable Subtitles, Playback Settings ›, Subtitle Settings ›, Redare pe alt dispozitiv; buton mare CLOSE jos |
+| **Panou Subtitrări** | Acțiune „Customize” în header (→ aspect subtitrări); Off (check pe activ), „Încarcă subtitrare (SRT/VTT)”, „Sync subtitle to audio” (→ panou sync), search de limbi, rânduri grupate pe limbă cu steag + nume + count + chevron, expand → versiuni cu check; **româna primă**, apoi EN, restul alfabetic |
+| **Panou Sync to audio** | Orb cu icon waveform, „Subtitrările nu sunt sincrone? Le aliniem noi.”, banner „Activează întâi subtitrările, apoi revino aici.” + Start sync dezactivat când nu există cues; nudge ±0,1/±1 s, drift, „replica auzită” |
+| **Playback Settings** | Toggle-uri autoplay/auto-next/buclă/pornire fără sunet + chips viteză (0,5×–2×) + chips pas salt (5–60 s) + „Resetează la valorile implicite” |
+| **Sleep Timer** | Off/15/30/45/60/90 min cu pauză REALĂ la 0 (interval, continuare la resume, toast) |
+| **Watch Party** | Copiază link `?t=<secunde>` în clipboard; deschiderea cu `?t=` sare la poziție (o dată per stream) + countdown 10 s sincronizat |
+| **Servere** | Rânduri cu steag + nume + subtitlu sursă + check pe activ + CLOSE |
+
+**Bonus — defect descoperit și reparat în timpul validării:** React #418 (mismatch hidratare) pe **toate paginile /watch**, prezent și pe producția anterioară — cauza: `document.pictureInPictureEnabled` citit în render (server=false, client=true). Mutat în efect (`canPip`), verificat cu repro dedicat: 0 erori. Totodată reparate `onClose`-urile auto-redeschise pe panourile Calitate/Audio/Aspect (setau meniul pe sine) și s-au adăugat butoane CLOSE în Calitate/Audio/Aspect/„replica auzită”.
+
+Validare: TSC curat; build OK; smoke dedicat meniuri `scripts/e2e-menus-smoke.mjs` **18/18** (roata prezentă, fără Surse/Subtitrări separate, grid 2×2, Customize, search limbi, expand versiuni, sync orb+banner, rows, playback chips) + flows 13/13 + 54/54 teste + 0 erori JS — pe local, preview și producție.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez — **audit total: 6 fix-uri + retry tranziente**); 6 suite e2e 0 erori JS, 13/13 fluxuri, 54/54 teste | — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
-| Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A — **Setări player cinejoy.pk: o singură roată**); smoke meniuri 18/18 + flows 0 erori JS + 54/54 teste |
+| Preview (21 nov) | https://cadru-stream-ig958ph6x-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (smoke 18/18, flows 0 erori JS) |
+| Preview anterior (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
 
@@ -312,10 +332,11 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez` (target production, creat 21 nov 2026, ~15:50 UTC, alias https://cadru-stream.vercel.app — **audit total: hidratare watchlist, Shorts lazy, CORS erori proxy, Skip Intro global, Mod TV real, portal close, retry upstream**).
+- **Deployment PRODUCȚIE (actual):** `dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A` (target production, creat 21 nov 2026, alias https://cadru-stream.vercel.app — **Setări player cinejoy.pk: o singură roată + fix hidratare /watch**).
+- **Deployment anterior:** `dpl_Cn2xchaNZdBYs6nxeAWZGZpHmLez` (audit total: hidratare watchlist, Shorts lazy, CORS erori proxy, Skip Intro global, Mod TV real, portal close, retry upstream).
 - **Deployment anterior:** `dpl_6BdfCwgNG2J94xTgEEBzJtyB5Ejv` (fix mobil sertar/modal).
 - **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) + docs `fc370ed`.
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
