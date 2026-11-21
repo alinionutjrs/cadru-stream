@@ -14,18 +14,19 @@ Aplicația a fost **reconstruită de la zero** (autorizat: „Construiești totu
 - **Player nou** (Apple TV style, inspirat CineJoy): `CinemaPlayer.tsx` (~950 linii) cu faze `resolving → loading → playing / timeout / error / embed`, meniuri în-container (Surse, Episoade, Subtitrări, Viteză, Calitate, Setări), navigare tastatură / touch / D-pad Smart TV (`tv-boot.tsx`), iframe cu sandbox strict `allow-scripts allow-same-origin allow-presentation allow-popups allow-forms`; în faza embed se expun **doar** comenzile recontrolabile (Surse / Episoade / Următorul) — niciodată comenzi false asupra datelor inaccesibile.
 - **Homepage Netflix × Apple TV:** hero cinematic, „Continuă vizionarea”, Top 10 cu cifre, Trending, Popular în serie, Premiere recente, Recomandări personalizate, rânduri pe gen, catalog anime (AniList), colecții, lista mea, căutare instantă.
 - **Subtitrări multisingur cu prioritate română** — agregator keyless StremIO ca sursă primară + proxy propriu SRT→VTT cu conversie diacritice (punctul 3).
-- **Sync to Audio real** cu decalaj afișat în secunde (punctul 7).
+- **Sync to Audio real** cu decalaj afișat în secunde (punctul 7) și **buton cu un click** în meniul Subtitrări (9.8).
+- **Surse native multiple în playerul propriu** (9.6, 9.8): Wing (lane-uri gateway) + VidSpark (MoviesAPI), failover automat pe lanț, proxy HLS conștient de conținut.
 - **Securitate:** HMAC signing pentru proxy (`signing.ts`), allowlist SSRF (`proxy-guard.ts`), rate-limiting pe bucket-uri (`api-guard.ts`), validare zod pe toate rutele, fără secrete în browser/repo.
 
 ## 2. Module create
 
-**Bibliotecă (`src/lib/`):** `servers.ts` (registru 8 embed-uri + wing/direct/vidking, `buildEmbedUrl`, failover, aliasuri) · `signing.ts` (HMAC) · `proxy-guard.ts` (SSRF allowlist) · `tmdb.ts` (cache + limbă RO) · `catalog.ts` · `resolve.ts` (fleet nebula/lisbon/athens/solara) · `sync-engine.ts` · `subtitles.ts` (agregator + mapare ISO 639-2→639-1) · `subtitle-file.ts` (SRT→VTT) · `api-guard.ts` · `source-stats.ts` · `tv.ts` · `format.ts` · `storage/{profiles,watchlist,preferences,sub-offsets,hooks}.ts` (compatibil schema veche `cadru-next.*`).
+**Bibliotecă (`src/lib/`):** `servers.ts` (registru 8 embed-uri + wing/direct/vidking, `buildEmbedUrl`, failover, aliasuri) · `signing.ts` (HMAC) · `proxy-guard.ts` (SSRF allowlist) · `tmdb.ts` (cache + limbă RO) · `catalog.ts` · `resolve.ts` (Wing → VidSpark → adaptoare, failover pe lanț) · `wing.ts` (protocol ECDH+HKDF gateway) · `vidora.ts` (rezolvator MoviesAPI cu cache anti-rate-limit) · `sync-engine.ts` · `subtitles.ts` (agregator + mapare ISO 639-2→639-1) · `subtitle-file.ts` (SRT→VTT) · `api-guard.ts` · `source-stats.ts` · `tv.ts` · `format.ts` · `storage/{profiles,watchlist,preferences,sub-offsets,hooks}.ts` (compatibil schema veche `cadru-next.*`).
 
 **API (`src/app/api/`):** `resolve` · `subtitles` · `title` · `search` · `recommendations` · `calendar` · `tmdb/[...path]` · `health` · `telemetry` · `proxy/playlist` (HLS semnat) · `proxy/seg` (Range passthrough) · `proxy/sub` (SRT→VTT).
 
 **UI (`src/components/` + `src/app/`):** `player/{CinemaPlayer,menus,subtitle-overlay,use-hls,sync-audio}` · `nav` · `instant-search` · `cards` · `hero` · `continue-watching` · `personalized` · `detail-trailer` · `tv-boot`; pagini: home, explore, search, calendar, watch, person, watchlist, history, settings, diagnostics + `error/loading/not-found`.
 
-**Tooling:** `scripts/{server-inventory,server-diff,audit-old-app}.mjs`; `tests/` (5 suite); `docs/{server-inventory,server-inventory-old,server-diff}.json`.
+**Tooling:** `scripts/{server-inventory,server-diff,audit-old-app}.mjs`; `tests/` (7 suite: servers, signing, storage-compat, subtitle-file, sync-engine, wing-crypto, vidora-parsing); `docs/{server-inventory,server-inventory-old,server-diff}.json`.
 
 ## 3. API-uri funcționale (verificate live, azi)
 
@@ -202,7 +203,8 @@ Conform cerinței „mai multe surse — filme, seriale, anime, desene animate �
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE — home 200 (1,03 s), health OK (fleet nebula/lisbon/athens/solara), „Odiseea” 173 min/tt33764258, „Breaking Bad” 5 sezoane, subtitrări RO (1/90 film, 5/74 serial), VTT cu diacritice prin proxy semnat, player pe paginile watch, cele 8 servere embed prezente în bundle-ul de producție |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj) — e2e WebKit 7 pagini × 0 erori; resolve VidSpark OK (`&provider=vidora` → stream nativ + caption); e2e VidSpark complet (comutare sursă, redare nativă, buton Sync to Audio cu un click → corecție +6,2 s aplicată); home 200, health OK, subtitrări RO, cele 8 embeds prezente |
+| Preview (21 nov) | https://cadru-stream-pn9ru3wwb-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (7 pagini appErr:false; singura notă 400 = toolbar Vercel Live; resolve vidora OK) |
 | Preview | https://cadru-stream-joss8q5c1-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (home, health, title, subtitrări RO, VTT, watch, search) |
 | Local | portul 3000 din workspace (panoul de preview) | ✅ rulează |
 
@@ -211,7 +213,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 ## 11. Commit / deployment ID
 
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
-- **Deployment PRODUCȚIE (actual):** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (target production, creat 21 nov 2026, 01:20 UTC, alias https://cadru-stream.vercel.app — **surse native integrate direct în CinemaPlayer**; e2e WebKit 0 erori).
-- **Deploymenturi anterioare:** `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) + docs.
+- **Deployment PRODUCȚIE (actual):** `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (target production, creat 21 nov 2026, ~07:50 UTC, alias https://cadru-stream.vercel.app — **fullscreen pe toate platformele + a doua sursă nativă VidSpark + Sync-to-Audio cu un click**; e2e WebKit 7 pagini × 0 erori, e2e VidSpark OK).
+- **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) + docs `fc370ed`.
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
