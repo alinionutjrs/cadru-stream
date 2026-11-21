@@ -15,7 +15,7 @@ await page.waitForTimeout(3000);
 
 // 1) Linkuri principale ca la cinejoy
 const links = await page.$$eval('.nav-links a', (as) => as.map((a) => a.textContent.trim()));
-ok(JSON.stringify(links) === JSON.stringify(['Acasă', 'Filme', 'Seriale', 'Lista mea']), `Linkuri meniu principal (${links.join(', ')})`);
+ok(JSON.stringify(links) === JSON.stringify(['Acasă', 'Filme', 'Seriale', 'Emisiuni RO', 'Lista mea']), `Linkuri meniu principal (${links.join(', ')})`);
 
 // 2) Meniul portal: profiluri, Setări, Istoric, Calendar, Shorts
 await page.click('.nav-portal-anchor .nav-chip');

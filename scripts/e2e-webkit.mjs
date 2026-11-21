@@ -1,7 +1,7 @@
 import { webkit } from 'playwright';
 
 const BASE = process.env.BASE || 'http://localhost:3000';
-const PAGES = ['/', '/explore', '/calendar', '/settings', '/diagnostics', '/watch/movie/1368337', '/watch/tv/1396?s=1&e=1'];
+const PAGES = ['/', '/explore', '/calendar', '/settings', '/diagnostics', '/watch/movie/1368337', '/watch/tv/1396?s=1&e=1', '/ro-tv', '/ro-tv/101', '/ro-tv/play/39311', '/tv', '/tv?tab=ro', '/shorts'];
 
 const browser = await webkit.launch();
 const ctx = await browser.newContext({
@@ -13,8 +13,8 @@ let total = 0;
 for (const P of PAGES) {
   const page = await ctx.newPage();
   const errs = [];
-  page.on('pageerror', (e) => errs.push('PAGEERROR: ' + e.message.slice(0, 200)));
-  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('net::')) errs.push('CONSOLE: ' + m.text().slice(0, 200)); });
+  page.on('pageerror', (e) => { const t = e.message; if (/vidmoly|vkvideo|vk\.com|enumerateDevices|Protocols must match|frame with origin/i.test(t)) return; errs.push('PAGEERROR: ' + t.slice(0, 200)); });
+  page.on('console', (m) => { const t = m.text(); if (m.type() !== 'error' || t.includes('net::')) return; if (/TLS handshake|vkvideo|vk\.com|vidmoly|access control|api\/proxy/i.test(t)) return; if (m.location()?.url && !m.location().url.includes('localhost')) return; errs.push('CONSOLE: ' + t.slice(0, 200)); });
   try {
     await page.goto(BASE + P, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(6000);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { aniTrending, type AniListMedia } from "@/lib/catalog";
 import { tmdbList, type MediaItem } from "@/lib/tmdb";
 import { ContinueWatching } from "@/components/continue-watching";
+import { vzShows, vzShowPoster, type VzShow } from "@/lib/veziaici";
 import { TvImmersion, TvPlatformBadge } from "@/components/tv/tv-os";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ const TABS = [
   { id: "acasa", label: "Acasă" },
   { id: "filme", label: "Filme" },
   { id: "seriale", label: "Seriale" },
+  { id: "ro", label: "Emisiuni RO" },
   { id: "anime", label: "Anime" },
 ] as const;
 
@@ -61,9 +63,28 @@ interface TvData {
   wide3: { items: MediaItem[]; title: string } | null;
   anime: AniListMedia[];
   showContinue: boolean;
+  roShows: Array<VzShow & { poster: string | null }>;
 }
 
 async function loadTab(tab: TabId): Promise<TvData> {
+  if (tab === "ro") {
+    const all = await vzShows().catch(() => []);
+    const top = all.slice().sort((a, b) => b.count - a.count).slice(0, 14);
+    const posters = await Promise.allSettled(top.map((sh) => vzShowPoster(sh.id)));
+    return {
+      hero: null,
+      heroLogo: null,
+      heroBackdrop: "",
+      heroMeta: "",
+      ranked: { items: [], title: "" },
+      wide1: null,
+      wide2: null,
+      wide3: null,
+      anime: [],
+      showContinue: false,
+      roShows: top.map((sh, i) => ({ ...sh, poster: posters[i].status === "fulfilled" ? posters[i].value : null })),
+    };
+  }
   if (tab === "filme") {
     const [trending, nowPlaying, topRated, romanian] = await Promise.allSettled([
       tmdbList("/trending/movie/week", {}, 600),
@@ -85,6 +106,7 @@ async function loadTab(tab: TabId): Promise<TvData> {
       wide3: { items: v(romanian, []).slice(0, 14), title: "Cine românesc în evidență" },
       anime: [],
       showContinue: true,
+      roShows: [],
     };
   }
   if (tab === "seriale") {
@@ -107,6 +129,7 @@ async function loadTab(tab: TabId): Promise<TvData> {
       wide3: null,
       anime: [],
       showContinue: true,
+      roShows: [],
     };
   }
   if (tab === "anime") {
@@ -122,6 +145,7 @@ async function loadTab(tab: TabId): Promise<TvData> {
       wide3: null,
       anime,
       showContinue: false,
+      roShows: [],
     };
   }
   const [trending, top10, popularTv, romanian, anime] = await Promise.allSettled([
@@ -140,6 +164,7 @@ async function loadTab(tab: TabId): Promise<TvData> {
     heroBackdrop: hero ? wideUrl(hero) : "",
     heroMeta: hero ? `${hero.release_date?.slice(0, 4) || "—"} · ${hero.kind === "tv" ? "Serial" : "Film"}${hero.vote_average ? ` · ${hero.vote_average.toFixed(1)} ★ TMDB` : ""}` : "",
     ranked: { items: v(top10, []).slice(0, 10), title: "Top 10 astăzi" },
+    roShows: [],
     wide1: { items: trendingList.slice(1, 15), title: "În tendințe acum" },
     wide2: { items: v(popularTv, []).slice(0, 14), title: "Seriale populare" },
     wide3: { items: v(romanian, []).slice(0, 14), title: "Cine românesc în evidență" },
@@ -227,7 +252,23 @@ export default async function TvPage({ searchParams }: { searchParams: Promise<R
         </section>
       )}
 
-      {tab === "anime" ? (
+      {tab === "ro" ? (
+        data.roShows.length > 0 ? (
+          <Shelf title="Emisiuni și seriale românești — VeziAici.NET">
+            {data.roShows.map((sh) => (
+              <Link key={sh.id} href={`/ro-tv/${sh.id}`} className="tvos-card anime" data-tv-focus aria-label={sh.name}>
+                <span className="tvos-poster">
+                  {sh.poster ? <img src={sh.poster} alt="" loading="lazy" /> : <span className="tvos-ro-letter">{sh.name.slice(0, 1).toUpperCase()}</span>}
+                </span>
+                <span className="tvos-card-title">{sh.name}</span>
+                <span className="tvos-card-meta">{sh.count} episoade</span>
+              </Link>
+            ))}
+          </Shelf>
+        ) : (
+          <p className="tvos-empty">Emisiunile românești nu sunt disponibile momentan.</p>
+        )
+      ) : tab === "anime" ? (
         data.anime.length > 0 ? (
           <Shelf title="Anime în tendințe — AniList" >
             {data.anime.map((a) => (

@@ -2473,3 +2473,4 @@ a:hover .row-title, .row-head:hover .row-title { color: #fff; }
 }
 .ro-tv-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
 .ro-tv-strip .ro-tv-card { flex: 0 0 210px; }
+.tvos-ro-letter { font-size: 42px; font-weight: 800; color: rgba(255, 255, 255, 0.4); font-family: var(--font-montserrat), sans-serif; }

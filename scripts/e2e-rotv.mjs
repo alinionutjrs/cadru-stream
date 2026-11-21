@@ -18,19 +18,25 @@ await p.evaluate(() => document.querySelector('.ro-tv-card')?.dispatchEvent(new 
 await p.waitForTimeout(4500);
 ok((await p.$$('.ro-tv-episode')).length >= 3, 'Lista de episoade');
 
-// 3) player multi-server (post 39311: 3 oglinzi VK)
+// 3) player multi-server (post 39311 — serverele vor varia în timp; citim din API)
+const api = await (await fetch(BASE + '/api/veziaici?mode=post&id=39311')).json();
+const srv = Array.isArray(api) ? api : (api.servers || []);
 await p.goto(BASE + '/ro-tv/play/39311', { waitUntil: 'domcontentloaded' });
 await p.waitForTimeout(5000);
 const iframe = await p.$('.ro-tv-iframe');
 const src = iframe ? await iframe.evaluate((el) => el.src) : '';
-ok(!!iframe && /vk(video|\.com)/.test(src), 'Player VK încărcat', src.slice(0, 55));
+ok(!!iframe && !!srv.length && src.includes(new URL(srv[0].url).host), `Player încărcat = Server 1 (${srv.length} servere)`, src.slice(0, 55));
 const chips = await p.$$('.ro-tv-servers .settings-chip');
-ok(chips.length >= 3, `Comutator de servere (${chips.length})`);
 const before = await p.evaluate(() => document.querySelector('.ro-tv-iframe')?.src || '');
-await p.evaluate(() => document.querySelectorAll('.ro-tv-servers .settings-chip')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-await p.waitForTimeout(1200);
-const after = await p.evaluate(() => document.querySelector('.ro-tv-iframe')?.src || '');
-ok(after && after !== before, 'Comutare Server 2 → alt iframe', after.slice(0, 55));
+if (srv.length >= 2) {
+  ok(chips.length === srv.length, `Comutator de servere (${chips.length}/${srv.length})`);
+  await p.evaluate(() => document.querySelectorAll('.ro-tv-servers .settings-chip')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  await p.waitForTimeout(1200);
+  const after = await p.evaluate(() => document.querySelector('.ro-tv-iframe')?.src || '');
+  ok(after && after !== before, 'Comutare Server 2 → alt iframe', after.slice(0, 55));
+} else {
+  ok(chips.length === 0, 'Episod cu 1 server — fără switcher (corect)', before.slice(0, 55));
+}
 
 // 4) episod fără servere → fallback curat
 await p.goto(BASE + '/ro-tv/play/39296', { waitUntil: 'domcontentloaded' });
