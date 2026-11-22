@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Download, Upload, UserRound, Trash2, Activity, Database, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Download, Upload, UserRound, Trash2, Activity, Database, ShieldCheck, X } from "lucide-react";
 
 import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
 import { createBackup, importBackup, validateBackup, deleteProfile, normalizePlayerSettings, CONTROL_KEYS, CONTROL_LABELS } from "@/lib/storage/profiles";
 import { normalizePreferences } from "@/lib/storage/preferences";
+import "../settings-exit.css";
 
 export default function SettingsPage() {
+  const router = useRouter();
   const profile = useActiveProfile();
   const [prefs, setPrefs] = useStorageField<Record<string, unknown>>("cadru-next.preferences");
   const [settings, setSettings] = useStorageField<Record<string, unknown>>("cadru-next.player-settings");
@@ -17,6 +20,25 @@ export default function SettingsPage() {
   const [profileError, setProfileError] = useState("");
   const [importNote, setImportNote] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Ieșire rapidă din setări: buton „Închide" + tasta Escape.
+  // Revenim de unde a venit userul; dacă pagina a fost deschisă direct (fără istoric
+  // în cadrul site-ului), mergem la catalog.
+  const exitSettings = () => {
+    try {
+      const sameOrigin = document.referrer && new URL(document.referrer).origin === window.location.origin;
+      if (sameOrigin && window.history.length > 1) router.back();
+      else router.push("/");
+    } catch {
+      router.push("/");
+    }
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") exitSettings(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const exportBackup = () => {
     const payload = createBackup();
@@ -48,7 +70,13 @@ export default function SettingsPage() {
 
   return (
     <div className="page-settings">
-      <h1 className="page-title">Setări</h1>
+      <div className="settings-topbar">
+        <h1 className="page-title">Setări</h1>
+        <button type="button" className="settings-exit" onClick={exitSettings} data-tv-focus aria-label="Ieși din setări și revino la catalog">
+          <X size={16} aria-hidden />
+          <span>Închide</span>
+        </button>
+      </div>
 
       <section className="settings-card" aria-labelledby="profiles-title">
         <h2 id="profiles-title" className="section-title"><UserRound size={16} aria-hidden /> Profiluri</h2>

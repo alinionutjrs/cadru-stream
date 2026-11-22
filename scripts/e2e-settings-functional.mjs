@@ -156,6 +156,16 @@ rep('autoRoSubtitles salvat în preferințe', typeof prefs.autoRoSubtitles === '
 rep('preferredServer salvat în preferințe', typeof prefs.preferredServer === 'string');
 rep('autoSkipIntro + tvMode + theme prezente', 'autoSkipIntro' in prefs && 'tvMode' in prefs && 'theme' in prefs);
 
+// ---------- 10. Ieșire din /settings: buton „Închide" vizibil chiar te scoate ----------
+await page.goto(BASE + '/settings', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(2500);
+const exitBtn = await page.$('.settings-exit');
+const exitVisible = exitBtn ? await exitBtn.isVisible() : false;
+await exitBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+await page.waitForTimeout(1800);
+const leftSettings = !page.url().includes('/settings');
+rep('Ieșire din setări: buton „Închide" vizibil și funcțional', !!exitBtn && exitVisible && leftSettings, page.url().slice(0, 60));
+
 console.log(`\nErori JS: ${errors.length}`);
 errors.slice(0, 3).forEach((e) => console.log('  ' + e.slice(0, 140)));
 const passed = results.filter(Boolean).length;

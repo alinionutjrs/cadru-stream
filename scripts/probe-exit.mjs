@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+const BASE = process.env.BASE || 'http://localhost:3000';
+const b = await chromium.launch(); const p = await b.newPage();
+await p.goto(BASE + '/settings', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(2500);
+const btn = await p.$('.settings-exit');
+const vis = btn ? await btn.isVisible() : false;
+const label = btn ? (await btn.textContent() || '').trim() : '(lipsă)';
+await btn?.evaluate((el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await p.waitForTimeout(1800);
+const urlAfter = p.url();
+const ok = !!btn && vis && !urlAfter.includes('/settings');
+await p.goto(BASE + '/settings', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(1500);
+await p.screenshot({ path: 'refs/local/settings-exit.png', clip: { x: 0, y: 0, width: 1280, height: 420 } });
+// mobil: fără overflow
+const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+await m.goto(BASE + '/settings', { waitUntil: 'domcontentloaded' });
+await m.waitForTimeout(2000);
+const ov = await m.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+const exitMobile = await m.$('.settings-exit');
+const exitMobileVis = exitMobile ? await exitMobile.isVisible() : false;
+await b.close();
+console.log(JSON.stringify({ btn: !!btn, vis, label, urlAfter, ok, mobileOverflow: ov.sw > ov.cw, ov, exitMobileVis }));

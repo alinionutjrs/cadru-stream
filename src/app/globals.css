@@ -489,6 +489,7 @@ button { font-family: inherit; color: inherit; }
 /* ---------------- Pagini ---------------- */
 main { min-height: 60vh; }
 .page-title { font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
+
 .page-explore, .page-search, .page-calendar, .page-history, .page-watchlist, .page-settings, .page-person, .page-diagnostics {
   padding: 108px 56px 80px;
   max-width: 1560px;
