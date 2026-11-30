@@ -1,0 +1,55 @@
+name: 🐛 Raportare bug
+description: Semnalează un comportament incorect sau o eroare
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mulțumim că raportezi! Completează câmpurile de mai jos ca să putem reproduce problema rapid.
+  - type: textarea
+    id: descriere
+    attributes:
+      label: Descrierea problemei
+      description: Ce s-a întâmplat și ce te-ai fi așteptat să se întâmple?
+    validations:
+      required: true
+  - type: textarea
+    id: reproducere
+    attributes:
+      label: Pași de reproducere
+      placeholder: |
+        1. Deschide „..."
+        2. Apasă pe „..."
+        3. Vezi eroarea
+    validations:
+      required: true
+  - type: dropdown
+    id: mediu
+    attributes:
+      label: Unde apare problema?
+      options:
+        - Desktop (browser)
+        - Mobil (browser)
+        - Smart TV / Mod TV (/tv)
+        - Player
+        - Local (npm run dev)
+        - Altul
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL / pagină
+      placeholder: ex. https://cadru-stream.vercel.app/watch/movie/27205
+  - type: textarea
+    id: console
+    attributes:
+      label: Erori din consolă (opțional)
+      description: F12 → Console → copiază mesajele roșii.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmări
+      options:
+        - label: Am verificat că problema nu a fost deja raportată
+          required: true

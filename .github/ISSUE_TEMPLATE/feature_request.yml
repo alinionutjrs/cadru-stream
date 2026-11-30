@@ -1,0 +1,37 @@
+name: ✨ Propunere funcționalitate
+description: Sugerează o idee nouă sau o îmbunătățire
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Ce problemă rezolvă?
+      description: Descrie cazul de utilizare, nu doar soluția.
+    validations:
+      required: true
+  - type: textarea
+    id: solutie
+    attributes:
+      label: Soluția propusă
+    validations:
+      required: true
+  - type: dropdown
+    id: zona
+    attributes:
+      label: Zona afectată
+      options:
+        - Interfață / UX
+        - Player
+        - Subtitrări
+        - Mod TV
+        - Catalog / surse
+        - Performanță
+        - Altul
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      options:
+        - label: Am verificat că propunerea nu există deja
+          required: true

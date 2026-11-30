@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Întrebări și discuții
+    url: https://github.com/alinionutjrs/cadru-stream/discussions
+    about: Pentru întrebări generale și discuții despre proiect.
+  - name: 🔒 Raportare vulnerabilitate (privat)
+    url: https://github.com/alinionutjrs/cadru-stream/security/advisories/new
+    about: NU raporta vulnerabilități de securitate ca issue publică. Folosește raportarea privată.
