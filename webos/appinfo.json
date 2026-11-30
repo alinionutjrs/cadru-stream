@@ -1,0 +1,19 @@
+{
+  "id": "eu.cadru.stream",
+  "version": "2.0.0",
+  "vendor": "CADRU",
+  "type": "web",
+  "main": "index.html",
+  "title": "CADRU STREAM",
+  "icon": "icon.png",
+  "largeIcon": "icon130.png",
+  "bgImage": "bg.png",
+  "bgColor": "#141414",
+  "themeColor": "#E50914",
+  "resolution": "1920x1080",
+  "handwritingRecognition": false,
+  "voiceRecognition": false,
+  "supportGIP": false,
+  "transparent": false,
+  "modalWindow": false
+}

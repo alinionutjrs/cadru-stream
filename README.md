@@ -81,6 +81,14 @@ npm run dev                  # http://localhost:3000
 
 Sau cu CLI: `npm i -g vercel && vercel`.
 
+## 📺 LG webOS TV
+
+Compatibilitate nativă: deschis în browserul televizorului, site-ul trece automat în **Mod TV**
+(navigare telecomandă, focus mărit, taste webOS Back/Play/Pause/Stop/Rewind/FF).
+
+Dorești iconiță în Launcher? Pachetul din [`webos/`](webos/README.md) se instalează pe LG
+Developer Mode (`ares-package webos && ares-install …`) — apare ca aplicație cu splash screen.
+
 ## 🧪 Testare
 
 ```bash

@@ -1,0 +1,19 @@
+{
+  "name": "CADRU STREAM",
+  "short_name": "CADRU",
+  "description": "Platformă premium de filme și seriale — interfață Netflix, subtitrări românești multi-sursă, Mod TV.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#141414",
+  "theme_color": "#E50914",
+  "lang": "ro",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

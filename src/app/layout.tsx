@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04120B",
+  themeColor: "#141414",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -24,6 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Fonturile se încarcă la runtime (ca pe cinejoy.pk) — next/font/google rupe build-urile pe Vercel
             (fetch-ul de fonturi din build a eșuat cu BUILD_UTILS_SPAWN_1 pe toate deployment-urile de producție). */}
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/icon-192.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

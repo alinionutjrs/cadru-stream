@@ -81,6 +81,14 @@ npm run dev                  # http://localhost:3000
 
 Or with the CLI: `npm i -g vercel && vercel`.
 
+## 📺 LG webOS TV
+
+Native compatibility: opened in the TV's browser, the site automatically switches to **TV mode**
+(remote navigation, enlarged focus, webOS Back/Play/Pause/Stop/Rewind/FF keys).
+
+Want a Launcher icon? The package in [`webos/`](webos/README.md) installs via LG Developer Mode
+(`ares-package webos && ares-install …`) — it shows up as an app with a splash screen.
+
 ## 🧪 Testing
 
 ```bash
