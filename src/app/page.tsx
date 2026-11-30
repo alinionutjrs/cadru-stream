@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { aniTrending, type AniListMedia } from "@/lib/catalog";
+import { aniTrending } from "@/lib/catalog";
 import { tmdbList, genreNameRo } from "@/lib/tmdb";
 import { Hero, type HeroItem } from "@/components/hero";
 import { CardsRow, Top10Row, Row } from "@/components/cards";
@@ -10,52 +11,176 @@ import { vzShows, vzShowPoster } from "@/lib/veziaici";
 
 export const dynamic = "force-dynamic";
 
-interface HomeData {
-  trending: Awaited<ReturnType<typeof tmdbList>>;
-  top10: Awaited<ReturnType<typeof tmdbList>>;
-  trendingTv: Awaited<ReturnType<typeof tmdbList>>;
-  popularTv: Awaited<ReturnType<typeof tmdbList>>;
-  nowPlaying: Awaited<ReturnType<typeof tmdbList>>;
-  topRated: Awaited<ReturnType<typeof tmdbList>>;
-  topRatedTv: Awaited<ReturnType<typeof tmdbList>>;
-  netflixMovies: Awaited<ReturnType<typeof tmdbList>>;
-  netflixTv: Awaited<ReturnType<typeof tmdbList>>;
-  romanian: Awaited<ReturnType<typeof tmdbList>>;
-  anime: AniListMedia[];
+/**
+ * HOME cu STREAMING Suspense (App Router):
+ * — shell-ul (nav + zonele fără date) se afișează INSTANT
+ * — fiecare rând se încarcă la server independent și curge în pagină
+ *   când datele lui sunt gata (fără să blocheze restul)
+ * — skeleton-urile reservă exact spațiul final (fără layout shift)
+ */
+
+/* ────────────── fallback-uri (skeleton-uri Netflin) ────────────── */
+
+function RowSkeleton({ title, wide = false }: { title: string; wide?: boolean }) {
+  return (
+    <section className="row nf-skel-row" aria-label={`${title} — se încarcă`}>
+      <div className="row-head">
+        <h2 className="row-title">{title}</h2>
+      </div>
+      <div className={`nf-skel-cards ${wide ? "wide" : ""}`} aria-hidden>
+        {Array.from({ length: 7 }).map((_, i) => (
+          <span key={i} className={`nf-skel-card ${wide ? "wide" : ""}`} />
+        ))}
+      </div>
+    </section>
+  );
 }
 
-async function loadHome(): Promise<HomeData> {
-  const [
-    trending, top10, trendingTv, popularTv, nowPlaying, topRated, topRatedTv,
-    netflixMovies, netflixTv, romanian, anime,
-  ] = await Promise.allSettled([
-    tmdbList("/trending/movie/week", {}, 600),
-    tmdbList("/trending/all/week", {}, 600),
-    tmdbList("/trending/tv/week", {}, 600),
-    tmdbList("/tv/popular", {}, 600),
-    tmdbList("/movie/now_playing", { region: "RO" }, 600),
-    tmdbList("/movie/top_rated", {}, 3600),
-    tmdbList("/tv/top_rated", {}, 3600),
-    tmdbList("/discover/movie", { with_watch_providers: "8", watch_region: "US", sort_by: "popularity.desc" }, 900),
-    tmdbList("/discover/tv", { with_watch_providers: "8", watch_region: "US", sort_by: "popularity.desc" }, 900),
-    tmdbList("/discover/movie", { with_origin_language: "ro", sort_by: "popularity.desc" }, 900),
-    aniTrending(16),
-  ]);
-  const val = <T,>(r: PromiseSettledResult<T>, fallback: T): T => (r.status === "fulfilled" ? r.value : fallback);
-  return {
-    trending: val(trending, []),
-    top10: val(top10, []),
-    trendingTv: val(trendingTv, []),
-    popularTv: val(popularTv, []),
-    nowPlaying: val(nowPlaying, []),
-    topRated: val(topRated, []),
-    topRatedTv: val(topRatedTv, []),
-    netflixMovies: val(netflixMovies, []),
-    netflixTv: val(netflixTv, []),
-    romanian: val(romanian, []),
-    anime: val(anime, []),
-  };
+function HeroSkeleton() {
+  return (
+    <section className="hero nf-skel-hero" aria-label="Recomandarea zilei — se încarcă">
+      <div className="nf-skel-hero-body" aria-hidden>
+        <span className="nf-skel-line w40" />
+        <span className="nf-skel-line w70" />
+        <span className="nf-skel-line w25" />
+      </div>
+    </section>
+  );
 }
+
+/* ────────────── secțiuni streamed (server components) ────────────── */
+
+async function HeroSection() {
+  const trending = await tmdbList("/trending/movie/week", {}, 600);
+  const heroItems: HeroItem[] = trending.slice(0, 5).map((item) => ({ ...item, logo: null }));
+  // Logo-urile se obțin la server pentru primele 5 titluri (în paralel)
+  await Promise.allSettled(
+    heroItems.map(async (item, i) => {
+      try {
+        const res = await fetch(
+          `https://api.themoviedb.org/3/${item.kind}/${item.id}/images?api_key=${process.env.TMDB_API_KEY}&include_image_language=ro,en,null`,
+          { cache: "no-store", signal: AbortSignal.timeout(8000) }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { logos?: { file_path: string; iso_639_1: string | null }[] };
+        const logo = data.logos?.find((l) => l.iso_639_1 === "ro") || data.logos?.find((l) => l.iso_639_1 === "en") || data.logos?.[0];
+        if (logo) heroItems[i].logo = `https://image.tmdb.org/t/p/w500${logo.file_path}`;
+      } catch {
+        // fără logo — se folosește titlul text
+      }
+    })
+  );
+  return <Hero items={heroItems} />;
+}
+
+async function Top10Section() {
+  const top10 = await tmdbList("/trending/all/week", {}, 600);
+  return <Top10Row items={top10} title="Top 10 astăzi" />;
+}
+
+async function TrendingMoviesSection() {
+  const trending = await tmdbList("/trending/movie/week", {}, 600);
+  return <CardsRow items={trending.slice(5)} title="Filme în tendințe" href="/explore?type=movie&sort=trending" wide />;
+}
+
+async function TrendingTvSection() {
+  const trendingTv = await tmdbList("/trending/tv/week", {}, 600);
+  return <CardsRow items={trendingTv} title="Seriale în tendințe" href="/explore?type=tv" wide />;
+}
+
+async function NetflixMoviesSection() {
+  const netflixMovies = await tmdbList("/discover/movie", { with_watch_providers: "8", watch_region: "US", sort_by: "popularity.desc" }, 900);
+  if (netflixMovies.length === 0) return null;
+  return <CardsRow items={netflixMovies} title="Filme pe Netflix" href="/explore?type=movie" wide />;
+}
+
+async function NetflixTvSection() {
+  const netflixTv = await tmdbList("/discover/tv", { with_watch_providers: "8", watch_region: "US", sort_by: "popularity.desc" }, 900);
+  if (netflixTv.length === 0) return null;
+  return <CardsRow items={netflixTv} title="Seriale pe Netflix" href="/explore?type=tv" wide />;
+}
+
+async function NowPlayingSection() {
+  const nowPlaying = await tmdbList("/movie/now_playing", { region: "RO" }, 600);
+  if (nowPlaying.length === 0) return null;
+  return <CardsRow items={nowPlaying} title="Lansări recente în cinematografe" href="/explore?type=movie" wide />;
+}
+
+async function TopRatedMoviesSection() {
+  const topRated = await tmdbList("/movie/top_rated", {}, 3600);
+  return <CardsRow items={topRated} title="Cele mai apreciate filme" href="/explore?type=movie&sort=rating" wide />;
+}
+
+async function TopRatedTvSection() {
+  const topRatedTv = await tmdbList("/tv/top_rated", {}, 3600);
+  return <CardsRow items={topRatedTv} title="Cele mai apreciate seriale" href="/explore?type=tv&sort=rating" wide />;
+}
+
+async function RomanianSection() {
+  const romanian = await tmdbList("/discover/movie", { with_origin_language: "ro", sort_by: "popularity.desc" }, 900);
+  if (romanian.length === 0) return null;
+  return <CardsRow items={romanian} title="Cine românesc în evidență" href="/explore?type=movie&origin=ro" wide />;
+}
+
+async function AnimeSection() {
+  const anime = await aniTrending(16);
+  if (anime.length === 0) return null;
+  return (
+    <Row title="Catalog anime" subtitle="AniList · tendințe" href="/explore?type=anime">
+      {anime.map((a) => (
+        <Link
+          key={a.id}
+          href={`/search?q=${encodeURIComponent(a.title.romaji || a.title.english || "")}`}
+          className="anime-card"
+          data-tv-focus
+          aria-label={a.title.romaji || a.title.english || "Anime"}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.coverImage.large} alt="" loading="lazy" className="anime-poster" />
+          <span className="card-title">{a.title.romaji || a.title.english}</span>
+          <span className="card-meta">
+            {a.seasonYear || ""}
+            {a.averageScore ? ` · ${(a.averageScore / 10).toLocaleString("ro-RO", { maximumFractionDigits: 1 })} ★` : ""}
+          </span>
+        </Link>
+      ))}
+    </Row>
+  );
+}
+
+async function VeziAiciSection() {
+  const vzAll = await vzShows().catch(() => []);
+  const vzTop = vzAll.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+  const vzPosters = await Promise.allSettled(vzTop.map((s) => vzShowPoster(s.id)));
+  const vzTiles = vzTop.map((s, i) => ({ ...s, poster: vzPosters[i].status === "fulfilled" ? vzPosters[i].value : null }));
+  if (vzTiles.length === 0) return null;
+  return (
+    <section className="row" aria-label="Emisiuni românești VeziAici">
+      <div className="row-head">
+        <h2 className="row-title">Emisiuni românești</h2>
+        <Link href="/ro-tv" className="row-more" data-tv-focus>Toate</Link>
+      </div>
+      <div className="ro-tv-strip">
+        {vzTiles.map((s) => (
+          <Link key={s.id} href={`/ro-tv/${s.id}`} className="ro-tv-card" data-tv-focus>
+            <span className="ro-tv-poster">
+              {s.poster ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.poster} alt="" loading="lazy" />
+              ) : (
+                <span className="ro-tv-letter">{s.name.slice(0, 1).toUpperCase()}</span>
+              )}
+              <span className="ro-tv-count">{s.count} ep.</span>
+            </span>
+            <span className="ro-tv-name">{s.name}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ────────────── date statice (randate instant, fără fetch) ────────────── */
 
 const COLLECTIONS: { name: string; params: Record<string, string>; kind: "movie" | "tv" }[] = [
   { name: "Universul Marvel", params: { with_companies: "420", sort_by: "popularity.desc" }, kind: "movie" },
@@ -79,50 +204,36 @@ const PROVIDER_TILES: { n: string; s: string }[] = [
   { n: "Viduki", s: "embed" },
 ];
 
-export default async function HomePage() {
-  const data = await loadHome();
+/* ────────────── pagina ────────────── */
 
-  // Emisiuni românești (VeziAici.NET) — rail cu afișe
-  const vzAll = await vzShows().catch(() => []);
-  const vzTop = vzAll.slice().sort((a, b) => b.count - a.count).slice(0, 12);
-  const vzPosters = await Promise.allSettled(vzTop.map((s) => vzShowPoster(s.id)));
-  const vzTiles = vzTop.map((s, i) => ({ ...s, poster: vzPosters[i].status === "fulfilled" ? vzPosters[i].value : null }));
-
-  const heroItems: HeroItem[] = data.trending.slice(0, 5).map((item, i) => ({
-    ...item,
-    logo: null,
-  }));
-  // Logo-urile se obțin la server pentru primele 5 titluri (în paralel)
-  await Promise.allSettled(
-    data.trending.slice(0, 5).map(async (item, i) => {
-      try {
-        const res = await fetch(
-          `https://api.themoviedb.org/3/${item.kind}/${item.id}/images?api_key=${process.env.TMDB_API_KEY}&include_image_language=ro,en,null`,
-          { cache: "no-store", signal: AbortSignal.timeout(8000) }
-        );
-        if (!res.ok) return;
-        const data2 = (await res.json()) as { logos?: { file_path: string; iso_639_1: string | null }[] };
-        const logo = data2.logos?.find((l) => l.iso_639_1 === "ro") || data2.logos?.find((l) => l.iso_639_1 === "en") || data2.logos?.[0];
-        if (logo) heroItems[i].logo = `https://image.tmdb.org/t/p/w500${logo.file_path}`;
-      } catch {
-        // fără logo — se folosește titlul text
-      }
-    })
-  );
-
+export default function HomePage() {
   return (
     <div className="page-home">
       <TvLanding />
-      <Hero items={heroItems} />
+      <Suspense fallback={<HeroSkeleton />}>
+        <HeroSection />
+      </Suspense>
 
       <div className="page-home-rows">
         <ContinueWatching />
-        <Top10Row items={data.top10} title="Top 10 astăzi" />
-        <CardsRow items={data.trending.slice(5)} title="Filme în tendințe" href="/explore?type=movie&sort=trending" wide />
-        <CardsRow items={data.trendingTv} title="Seriale în tendințe" href="/explore?type=tv" wide />
-        {data.netflixMovies.length > 0 && <CardsRow items={data.netflixMovies} title="Filme pe Netflix" href="/explore?type=movie" wide />}
-        {data.netflixTv.length > 0 && <CardsRow items={data.netflixTv} title="Seriale pe Netflix" href="/explore?type=tv" wide />}
-        {data.nowPlaying.length > 0 && <CardsRow items={data.nowPlaying} title="Lansări recente în cinematografe" href="/explore?type=movie" wide />}
+        <Suspense fallback={<RowSkeleton title="Top 10 astăzi" />}>
+          <Top10Section />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Filme în tendințe" wide />}>
+          <TrendingMoviesSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Seriale în tendințe" wide />}>
+          <TrendingTvSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Filme pe Netflix" wide />}>
+          <NetflixMoviesSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Seriale pe Netflix" wide />}>
+          <NetflixTvSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Lansări recente în cinematografe" wide />}>
+          <NowPlayingSection />
+        </Suspense>
 
         <section className="row provider-strip" aria-label="Surse de redare disponibile">
           <div className="row-head">
@@ -139,8 +250,12 @@ export default async function HomePage() {
         </section>
 
         <PersonalizedRow />
-        <CardsRow items={data.topRated} title="Cele mai apreciate filme" href="/explore?type=movie&sort=rating" wide />
-        <CardsRow items={data.topRatedTv} title="Cele mai apreciate seriale" href="/explore?type=tv&sort=rating" wide />
+        <Suspense fallback={<RowSkeleton title="Cele mai apreciate filme" wide />}>
+          <TopRatedMoviesSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Cele mai apreciate seriale" wide />}>
+          <TopRatedTvSection />
+        </Suspense>
 
         <section className="row" aria-label="Filme după gen">
           <div className="row-head">
@@ -168,24 +283,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {data.anime.length > 0 && (
-          <Row title="Catalog anime" subtitle="AniList · tendințe" href="/explore?type=anime">
-            {data.anime.map((anime) => (
-              <Link
-                key={anime.id}
-                href={`/search?q=${encodeURIComponent(anime.title.romaji || anime.title.english || "")}`}
-                className="anime-card"
-                data-tv-focus
-                aria-label={anime.title.romaji || anime.title.english || "Anime"}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={anime.coverImage.large} alt="" loading="lazy" className="anime-poster" />
-                <span className="card-title">{anime.title.romaji || anime.title.english}</span>
-                <span className="card-meta">{anime.seasonYear || ""}{anime.averageScore ? ` · ${(anime.averageScore / 10).toLocaleString("ro-RO", { maximumFractionDigits: 1 })} ★` : ""}</span>
-              </Link>
-            ))}
-          </Row>
-        )}
+        <Suspense fallback={<RowSkeleton title="Catalog anime" />}>
+          <AnimeSection />
+        </Suspense>
 
         <section className="row" aria-label="Colecții">
           <div className="row-head">
@@ -204,32 +304,12 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {data.romanian.length > 0 && <CardsRow items={data.romanian} title="Cine românesc în evidență" href="/explore?type=movie&origin=ro" wide />}
-
-        {vzTiles.length > 0 && (
-          <section className="row" aria-label="Emisiuni românești VeziAici">
-            <div className="row-head">
-              <h2 className="row-title">Emisiuni românești</h2>
-              <Link href="/ro-tv" className="row-more" data-tv-focus>Toate</Link>
-            </div>
-            <div className="ro-tv-strip">
-              {vzTiles.map((s) => (
-                <Link key={s.id} href={`/ro-tv/${s.id}`} className="ro-tv-card" data-tv-focus>
-                  <span className="ro-tv-poster">
-                    {s.poster ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={s.poster} alt="" loading="lazy" />
-                    ) : (
-                      <span className="ro-tv-letter">{s.name.slice(0, 1).toUpperCase()}</span>
-                    )}
-                    <span className="ro-tv-count">{s.count} ep.</span>
-                  </span>
-                  <span className="ro-tv-name">{s.name}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        <Suspense fallback={<RowSkeleton title="Cine românesc în evidență" wide />}>
+          <RomanianSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton title="Emisiuni românești" />}>
+          <VeziAiciSection />
+        </Suspense>
       </div>
     </div>
   );

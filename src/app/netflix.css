@@ -58,3 +58,17 @@ html.reduce-motion[data-cj-theme="netflix"] .media-card:hover .card-frame { tran
 @keyframes pwa-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
 html.reduce-motion .pwa-install { animation: none; }
 @media (max-width: 640px) { .pwa-install { left: 12px; bottom: 12px; padding: 10px 13px; font-size: 12.5px; } }
+
+/* Streaming home — skeletons care reservă spațiul final (anti-CLS, pulse Netflin) */
+.nf-skel-hero { background: linear-gradient(180deg, #181818 0%, #101010 100%); min-height: 78vh; display: flex; align-items: flex-end; }
+.nf-skel-hero-body { display: flex; flex-direction: column; gap: 16px; padding: 0 4vw 70px; width: 100%; }
+.nf-skel-line { display: block; height: 26px; border-radius: 6px; animation: nf-pulse 1.5s ease-in-out infinite; background: #1E1E1E; }
+.nf-skel-line.w40 { width: 40%; } .nf-skel-line.w70 { width: 70%; height: 18px; } .nf-skel-line.w25 { width: 25%; height: 14px; }
+.nf-skel-cards { display: flex; gap: 14px; overflow: hidden; }
+.nf-skel-card { flex: 0 0 clamp(110px, 13vw, 185px); aspect-ratio: 2 / 3; border-radius: 6px; animation: nf-pulse 1.5s ease-in-out infinite; background: #181818; }
+.nf-skel-card.wide { flex-basis: clamp(180px, 24vw, 330px); aspect-ratio: 16 / 9; }
+.nf-skel-card:nth-child(2n) { animation-delay: .15s; } .nf-skel-card:nth-child(3n) { animation-delay: .3s; }
+@keyframes nf-pulse { 0%, 100% { background: #181818; } 50% { background: #242424; } }
+html.reduce-motion .nf-skel-card, html.reduce-motion .nf-skel-line,
+html.tv-mode .nf-skel-card, html.tv-mode .nf-skel-line { animation: none; background: #1A1A1A; }
+@media (prefers-reduced-motion: reduce) { .nf-skel-card, .nf-skel-line { animation: none; } }

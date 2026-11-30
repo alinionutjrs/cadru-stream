@@ -31,6 +31,7 @@
 - 🇷🇴 **Subtitrări românești multi-sursă** — agregare din surse publice cu prioritate RO, sincronizare fină (offset + drift), stilizare completă (font, mărime, culoare, glow)
 - 🖥️ **Mod TV** — navigare cu telecomanda (D-pad spațial), taste webOS (back 461, play/pause 415), focus vizibil mărit, interfață dedicată pe `/tv`
 - 🇷🇴 **Emisiuni românești** — catalog live din [VeziAici.NET](https://veziaici.net) (Survivor, Asia Express, Las Fierbinți, Chefi la Cuțite și multe altele)
+- ⚡ **Încărcare instant** — home cu streaming Suspense (shell instant, rândurile curg pe măsură ce sosesc) și skeletons pe toate rutele, fără layout shift
 - 🌓 **Interfață Netflix implicită** — zoom la hover pe carduri, hero cinematic, nav solid — plus 11 teme CADRU și accent personalizat
 - 👤 **Profiluri multiple** — istoric, progres, listă personală și setări separate per profil, cu backup/export JSON
 - 🔀 **Servere multiple cu failover** — Wing nativ (HKDF lumen-gate), Vidora, VidSrc, AutoEmbed și altele, cu comutare instant

@@ -31,6 +31,7 @@
 - 🇷🇴 **Multi-source Romanian subtitles** — aggregated from public sources with RO priority, fine sync tuning (offset + drift), full styling (font, size, color, glow)
 - 🖥️ **TV mode** — remote-control navigation (spatial D-pad), webOS keys (back 461, play/pause 415), enlarged visible focus, dedicated interface at `/tv`
 - 🇷🇴 **Romanian shows** — live catalog from [VeziAici.NET](https://veziaici.net) (Survivor, Asia Express, Las Fierbinți, Chefi la Cuțite and many more)
+- ⚡ **Instant loading** — Suspense-streamed home (instant shell, rows stream in as data arrives) with skeletons on every route, zero layout shift
 - 🌓 **Netflix interface by default** — card hover zoom, cinematic hero, solid nav — plus 11 CADRU themes and custom accent colors
 - 👤 **Multiple profiles** — separate history, progress, watchlist, and settings per profile, with JSON backup/export
 - 🔀 **Multiple servers with failover** — native Wing (HKDF lumen-gate), Vidora, VidSrc, AutoEmbed and more, with instant switching

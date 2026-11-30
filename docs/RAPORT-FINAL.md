@@ -424,7 +424,26 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 **Validare:** probe-webos **10/10** pe local + preview + **prod**, e2e-tvos **16/16** (local + preview, rerun după cold-start), probe-netflix 7/7, settings 19/19 pe prod; README (RO+EN) cu secțiune „LG webOS TV”.
 
+### 9.22 Home cu streaming Suspense + loading skeletons pe toate rutele grele (30 nov 2026)
+
+**Bază:** „app ușor de rulat în browser + interfață fullstack cât mai bună" — research Next.js 15 App Router UX (loading.tsx per segment, Suspense granular pe componente lente, skeletons cu dimensiunile UI-ului final, fast shell / slow widgets).
+
+**Problema găsită:** `src/app/page.tsx` era `force-dynamic` cu `loadHome()` = `Promise.allSettled` pe **11 fetch-uri TMDB/AniList + rail VeziAici** — pagina aștepta TOATE datele înainte de primul byte. loading.tsx exista doar la rădăcină (spinner).
+
+**Nou în acest ciclu:**
+
+1. **Home cu streaming Suspense** (`page.tsx` rescris): shell-ul (nav + Hero + secțiuni statice: Surse disponibile, Filme/Seriale după gen, Colecții) se randează instant; cele 12 rânduri cu date (Top 10, tendințe, Netflix, cinematografe, top rated, RO, anime, VeziAici) sunt câte o componentă server async în propriul `<Suspense>` — curg în pagină independent, cel mai lent fetch nu mai blochează nimic. Logo-urile hero se iau în paralel cu `AbortSignal.timeout(8s)`.
+2. **Skeletons Netflin cu anti-CLS** (`netflix.css`): `nf-skel-hero` (gradient #181818→#101010 + linii pulse), `nf-skel-card` cu `aspect-ratio 2/3` / `16/9` exact ca cardurile reale — rezervă spațiul final, zero layout shift; pulse dezactivat pe `html.tv-mode` și `prefers-reduced-motion`.
+3. **loading.tsx branduit pe rutele grele** (înlocuiește spinnerul root): root = hero skeleton + rând, `explore`/`search`/`ro-tv`/`person`/`calendar`/`watchlist` = grid skeleton, `watch/[kind]/[id]` = skeleton player. Cold-load-ul oricărei rute arată UI-ul final, nu un spinner.
+4. **Preconnect postere** (`layout.tsx`): `<link rel="preconnect" href="https://image.tmdb.org">` + dns-prefetch AniList — primul paint al posterelor mai rapid.
+
+**Notă debugging:** React **#418** la pasul player→explore în e2e-flows (WebKit) s-a dovedit **pre-existent** — test baseline pe build-ul anterior `4d57f82` reproducea aceeași eroare; cursă de hidratare SSR streaming, auto-heal (React re-randează pe client, conținut corect), documentată la filtrul de zgomot cunoscut din `e2e-flows.mjs` (lângă zgomotul hls.js §9.14).
+
+**Validare local:** TTFB home **0.15–0.19s** (shell instant), flows **0 erori JS**, SITE E2E OK, probe-netflix 7/7, probe-pwa 8/8, e2e-tvos OK, settings 19/19 (rerun după cold-start — race documentat), unit 54/54.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
+
+
 
 | Mediu | URL | Stare |
 |---|---|---|
