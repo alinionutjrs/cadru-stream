@@ -1,0 +1,169 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   TEMA NETFLIN pentru Mod TV (html.tv-mode)
+   Reimplementare după tokens oficiale din ahza-code/Netflin (Jellyfin CSS):
+   — „black, greys, and red only where it counts"
+   — bg #101010, surface #181818, red #E50914 / hover #C11119
+   — butoane secundare mute rgb(109 109 110 / .7) — „less clutter"
+   — skeleton pulse pe postere până sosesc imaginile
+   Doar CSS (fără JS), respectă reduce-motion. Importat din layout.tsx.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html.tv-mode {
+  --nf-bg: #101010;
+  --nf-surface: #181818;
+  --nf-surface-raised: #242424;
+  --nf-line: rgb(255 255 255 / 0.1);
+  --nf-outline: rgb(255 255 255 / 0.5);
+  --nf-red: #e50914;
+  --nf-red-hover: #c11119;
+  --nf-text: #fff;
+  --nf-text-dim: #b3b3b3;
+  --nf-text-mute: #8c8c8c;
+  --nf-fill-btn: rgb(109 109 110 / 0.7);
+  --nf-fill-btn-hover: rgb(109 109 110 / 0.4);
+  /* tema Netflix pură pe TV — întregul layer cinejoy urmează tokens NF: */
+  --cj-bg: var(--nf-bg);
+  --cj-accent: var(--nf-red);
+  color-scheme: dark;
+}
+
+/* ── fundal + arie generală ── */
+html.tv-mode body {
+  background: var(--nf-bg);
+  color: var(--nf-text);
+}
+html.tv-mode .tvos-hero-shade {
+  background:
+    linear-gradient(90deg, rgba(16, 16, 16, 0.92) 0%, rgba(16, 16, 16, 0.35) 55%, transparent 78%),
+    linear-gradient(180deg, rgba(16, 16, 16, 0) 42%, rgba(16, 16, 16, 0.6) 78%, #101010 100%);
+}
+
+/* ── tab-uri: uppercase, dim → alb, activ cu roșu unde contează ── */
+html.tv-mode .tvos-tab {
+  color: var(--nf-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  border-radius: 8px;
+}
+html.tv-mode .tvos-tab:hover { color: var(--nf-text); }
+html.tv-mode .tvos-tab.active {
+  color: var(--nf-text);
+  background: var(--nf-red);
+  outline: none;
+}
+
+/* ── carduri: surface gri, radius 6, meta discretă (less clutter) ── */
+html.tv-mode .tvos-card {
+  background: transparent;
+  border-radius: 6px;
+}
+html.tv-mode .tvos-card-title {
+  color: var(--nf-text);
+  font-weight: 700;
+}
+html.tv-mode .tvos-card-meta,
+html.tv-mode .tvos-row-title,
+html.tv-mode .tvos-shelf-title {
+  color: var(--nf-text-mute);
+}
+html.tv-mode .tvos-row-title {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ── postere: skeleton pulse până încarcă imaginea (like Netflin) ── */
+@keyframes nf-skeleton-pulse {
+  0%, 100% { background: #181818; }
+  50% { background: #242424; }
+}
+html.tv-mode .tvos-poster {
+  background: var(--nf-surface);
+  border-radius: 6px;
+  animation: nf-skeleton-pulse 1.6s ease-in-out infinite;
+}
+html.tv-mode .tvos-poster img {
+  animation: nf-poster-arrive 0.25s ease-out;
+  border-radius: 6px;
+}
+@keyframes nf-poster-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* litera-mare fallback (emisiuni fără poster) rămâne statică, pe surface */
+html.tv-mode .tvos-ro-letter {
+  animation: none;
+  background: var(--nf-surface);
+  color: var(--nf-text-dim);
+}
+
+/* ── FOCUS: cel mai important semnal pe TV — alb, mare, cu zoom (Netflix TV) ── */
+html.tv-mode .tvos-card:focus {
+  outline: none;
+  z-index: 8;
+}
+html.tv-mode .tvos-card:focus .tvos-poster {
+  outline: 4px solid var(--nf-text);
+  outline-offset: 3px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
+  animation-play-state: paused;
+}
+html.tv-mode .tvos-card:focus .tvos-card-title { color: var(--nf-text); }
+
+/* ── butoane hero: roșu doar unde contează + secundar mute ── */
+html.tv-mode .tvos-btn.primary,
+html.tv-mode .tvos-btn[data-primary],
+html.tv-mode .tvos-hero .tvos-btn:first-child {
+  background: var(--nf-red);
+  color: var(--nf-text);
+  border-color: var(--nf-red);
+  font-weight: 800;
+  border-radius: 6px;
+}
+html.tv-mode .tvos-btn.primary:hover,
+html.tv-mode .tvos-btn.primary:focus {
+  background: var(--nf-red-hover);
+  border-color: var(--nf-red-hover);
+}
+html.tv-mode .tvos-btn {
+  border-radius: 6px;
+  background: var(--nf-fill-btn);
+  color: var(--nf-text);
+  border-color: transparent;
+}
+html.tv-mode .tvos-btn:focus {
+  outline: 3px solid var(--nf-outline);
+  outline-offset: 2px;
+  background: var(--nf-fill-btn-hover);
+}
+
+/* ── header TV: bară negru pur, brand cu roșu doar pe literă/accent ── */
+html.tv-mode .tvos-top {
+  background: rgb(16 16 16 / 0.92);
+  border-bottom: 1px solid var(--nf-line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ── pagini TV secundare (settings din TV) — liniile subtile NF ── */
+html.tv-mode .settings-card {
+  background: var(--nf-surface);
+  border-color: var(--nf-line);
+  border-radius: 8px;
+}
+html.tv-mode .section-title { color: var(--nf-text); }
+
+/* ── reduce-motion: fără pulse, fără zoom, fără fade ── */
+html.tv-mode.reduce-motion .tvos-poster,
+html.tv-mode.reduce-motion .tvos-poster img {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.tv-mode .tvos-poster,
+  html.tv-mode .tvos-poster img { animation: none; }
+}
+
+/* ── ecrane mici de TV (HD-ready) ── */
+@media (max-width: 1280px) {
+  html.tv-mode .tvos-poster { border-radius: 5px; }
+}

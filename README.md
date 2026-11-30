@@ -86,6 +86,9 @@ Sau cu CLI: `npm i -g vercel && vercel`.
 Compatibilitate nativă: deschis în browserul televizorului, site-ul trece automat în **Mod TV**
 (navigare telecomandă, focus mărit, taste webOS Back/Play/Pause/Stop/Rewind/FF).
 
+Mod TV folosește **tema Netflin** (reimplementare CSS după [ahza-code/Netflin](https://github.com/ahza-code/Netflin)):
+negru `#101010`, roșu doar unde contează, tab-uri uppercase, skeleton pulse pe postere, focus mare cu zoom.
+
 Dorești iconiță în Launcher? Pachetul din [`webos/`](webos/README.md) se instalează pe LG
 Developer Mode (`ares-package webos && ares-install …`) — apare ca aplicație cu splash screen.
 

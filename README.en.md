@@ -86,6 +86,9 @@ Or with the CLI: `npm i -g vercel && vercel`.
 Native compatibility: opened in the TV's browser, the site automatically switches to **TV mode**
 (remote navigation, enlarged focus, webOS Back/Play/Pause/Stop/Rewind/FF keys).
 
+TV mode uses the **Netflin theme** (CSS reimplementation of [ahza-code/Netflin](https://github.com/ahza-code/Netflin)):
+black `#101010`, red only where it counts, uppercase tabs, skeleton pulse on posters, big zoomed focus.
+
 Want a Launcher icon? The package in [`webos/`](webos/README.md) installs via LG Developer Mode
 (`ares-package webos && ares-install …`) — it shows up as an app with a splash screen.
 
