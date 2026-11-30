@@ -84,7 +84,9 @@ export async function tmdbFetch<T>(
       const res = await fetch(url, {
         signal: controller.signal,
         headers: { accept: "application/json" },
-        cache: "no-store",
+        // Data Cache Next.js: răspunsul persistă pe CDN-ul Vercel între instanțe
+        // (cold start rapid), TTL-ul in-memory rămâne cache L1.
+        next: { revalidate: Math.min(Math.max(ttl, 60), 86400) },
       });
       if (res.status === 429) {
         const retry = Number(res.headers.get("retry-after") || "1");

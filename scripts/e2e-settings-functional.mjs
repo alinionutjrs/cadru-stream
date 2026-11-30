@@ -17,10 +17,17 @@ await store(page, () => localStorage.clear());
 
 // helper: deschide sertarul din pilulă
 const openDrawer = async () => {
-  await page.evaluate(() => document.querySelectorAll('.nav-chip')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  await page.waitForTimeout(500);
-  await page.evaluate(() => [...document.querySelectorAll('.portal-item')].find((i) => (i.textContent || '').includes('Setări'))?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  await page.waitForTimeout(700);
+  // polling până la hidratare: click-urile pre-React nu deschid portalul (cursă de timing)
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => document.querySelectorAll('.nav-chip')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForTimeout(400);
+    if (await page.evaluate(() => !!document.querySelector('.portal-menu'))) break;
+  }
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => [...document.querySelectorAll('.portal-item')].find((i) => (i.textContent || '').includes('Setări'))?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForTimeout(400);
+    if (await page.evaluate(() => !!document.querySelector('.settings-drawer'))) break;
+  }
 };
 const closeDrawer = async () => {
   await page.evaluate(() => document.querySelector('.drawer-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));

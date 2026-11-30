@@ -59,7 +59,7 @@ async function HeroSection() {
       try {
         const res = await fetch(
           `https://api.themoviedb.org/3/${item.kind}/${item.id}/images?api_key=${process.env.TMDB_API_KEY}&include_image_language=ro,en,null`,
-          { cache: "no-store", signal: AbortSignal.timeout(8000) }
+          { next: { revalidate: 600 }, signal: AbortSignal.timeout(8000) }
         );
         if (!res.ok) return;
         const data = (await res.json()) as { logos?: { file_path: string; iso_639_1: string | null }[] };
