@@ -1,8 +1,15 @@
 import { searchMulti } from "@/lib/catalog";
+import type { Metadata } from "next";
 import { MediaCard } from "@/components/cards";
 import { Search } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Căutare",
+  description: "Rezultate de căutare filme și seriale.",
+  robots: { index: false, follow: false },
+};
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;

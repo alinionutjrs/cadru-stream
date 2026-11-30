@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -13,6 +14,23 @@ interface CreditItem {
   character?: string;
   release_date: string;
   vote_average: number;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^[1-9]\d{0,9}$/.test(id)) return { title: "Persoană" };
+  try {
+    const p = await tmdbFetchLocalized<{ name: string; biography?: string; profile_path?: string | null }>(`/person/${id}`, { ttl: 1800 });
+    const img = p.profile_path ? imageUrl(p.profile_path, "w500") || undefined : undefined;
+    return {
+      title: p.name,
+      description: (p.biography || "").slice(0, 300) || `Filme și seriale cu ${p.name} pe CADRU STREAM.`,
+      alternates: { canonical: `/person/${id}` },
+      openGraph: { title: p.name, images: img ? [{ url: img }] : undefined },
+    };
+  } catch {
+    return { title: "Persoană" };
+  }
 }
 
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {

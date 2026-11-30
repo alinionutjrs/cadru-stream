@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: WatchProps) {
   if (kind !== "movie" && kind !== "tv") return { title: "Cadru" };
   try {
     const detail = await getTitle(kind, id);
-    return { title: `${detail.title} — Cadru`, description: detail.overview.slice(0, 150) };
+    return { title: `${detail.title} — Cadru`, description: detail.overview.slice(0, 150), robots: { index: false, follow: false } };
   } catch {
     return { title: "Cadru" };
   }

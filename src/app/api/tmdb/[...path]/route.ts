@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ path: s
   const params = Object.fromEntries(new URL(request.url).searchParams.entries());
   try {
     const data = await tmdbFetch<unknown>(joined, { params, ttl: 300, language: "ro-RO" });
-    return Response.json(data, { headers: { "cache-control": "private, max-age=120" } });
+    return Response.json(data, { headers: { "cache-control": "public, s-maxage=120, stale-while-revalidate=600" } });
   } catch (error) {
     const status = error instanceof Error && "status" in error ? (error as { status?: number }).status ?? 502 : 502;
     return jsonError("TMDB nu răspunde corespunzător.", status);

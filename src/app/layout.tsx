@@ -8,9 +8,32 @@ import { PwaBoot } from "@/components/pwa-boot";
 import { Brand } from "@/components/brand";
 
 export const metadata: Metadata = {
-  title: "CADRU — Cinema personal",
-  description: "CADRU STREAM — platformă premium de filme și seriale: catalog cinematic, player Apple TV, subtitrări românești și sincronizare audio automată.",
+  metadataBase: new URL("https://cadru-stream.vercel.app"),
+  title: {
+    default: "CADRU STREAM — filme și seriale online cu subtitrări românești",
+    template: "%s · CADRU STREAM",
+  },
+  description:
+    "CADRU STREAM — platformă premium de filme și seriale: catalog cinematic, player Apple TV, subtitrări românești multi-sursă și sincronizare audio automată.",
   applicationName: "Cadru Stream",
+  keywords: ["filme online", "seriale online", "subtitrări românești", "streaming românesc", " filme gratis", "CADRU STREAM"],
+  category: "entertainment",
+  openGraph: {
+    type: "website",
+    locale: "ro_RO",
+    url: "/",
+    siteName: "CADRU STREAM",
+    title: "CADRU STREAM — filme și seriale online cu subtitrări românești",
+    description: "Catalog cinematic, player Apple TV, subtitrări românești multi-sursă.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "CADRU STREAM" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CADRU STREAM",
+    description: "Filme și seriale online cu subtitrări românești.",
+    images: ["/og.png"],
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

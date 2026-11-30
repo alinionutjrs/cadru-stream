@@ -1,9 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { tmdbList, genreNameRo } from "@/lib/tmdb";
 import { MediaCard } from "@/components/cards";
 import type { MediaItem } from "@/lib/tmdb";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Explorare filme și seriale",
+  description: "Caută și filtrează filme, seriale și anime după gen, rating și popularitate — cu subtitrări românești.",
+};
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const query = await searchParams;

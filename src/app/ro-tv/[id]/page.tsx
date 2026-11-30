@@ -1,7 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vzEpisodes, vzShows } from "@/lib/veziaici";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const catId = Number(id) || 0;
+  const show = (await vzShows().catch(() => [])).find((x) => x.id === catId);
+  const name = show?.name || "Emisiune românească";
+  return {
+    title: name,
+    description: `Emisiuni și seriale românești: ${name} — episoade complete pe CADRU STREAM.`,
+    alternates: { canonical: `/ro-tv/${id}` },
+  };
+}
 
 export default async function RoTvShowPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
   const { id } = await params;

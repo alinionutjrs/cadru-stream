@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         crew: detail.crew ?? [],
         similar,
       },
-      { headers: { "cache-control": "private, max-age=120" } }
+      { headers: { "cache-control": "public, s-maxage=120, stale-while-revalidate=600" } }
     );
   } catch (error) {
     const status = error instanceof Error && "status" in error ? (error as { status?: number }).status ?? 502 : 502;
