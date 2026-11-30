@@ -15,6 +15,7 @@ export const THEMES: Record<string, [string, string, string]> = {
   pink: ["#200f20", "#371e38", "#fc9de0"],
   dark: ["#101010", "#252525", "#c0c0c0"],
   amoled: ["#000000", "#101010", "#c5ceff"],
+  netflix: ["#141414", "#181818", "#E50914"],
 };
 
 export interface Preferences {
@@ -37,7 +38,7 @@ const PREFERENCE_THEMES = [...Object.keys(THEMES), "custom"];
 
 export function normalizePreferences(raw: unknown): Preferences {
   const base: Preferences = {
-    theme: "default",
+    theme: "netflix",
     customAccent: null,
     previewAutoplay: true,
     reduceMotion: false,
@@ -46,7 +47,7 @@ export function normalizePreferences(raw: unknown): Preferences {
     autoRoSubtitles: true,
     episodeViewStyle: "carrousel",
     detailViewType: "page",
-    imageLogos: true,
+    imageLogos: false,
     autoTrailers: false,
     spoilerFree: false,
     autoSkipIntro: false,
@@ -73,6 +74,7 @@ export function normalizePreferences(raw: unknown): Preferences {
 export function applyTheme(prefs: Preferences): void {
   const theme = THEMES[prefs.theme] || THEMES.default;
   const [bg, surface, accent] = theme;
+  document.documentElement.dataset.cjTheme = THEMES[prefs.theme] ? prefs.theme : "default";
   const root = document.documentElement.style;
   root.setProperty("--bg", bg);
   root.setProperty("--surface", surface);

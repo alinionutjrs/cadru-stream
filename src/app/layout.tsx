@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./netflix.css";
 import { Nav } from "@/components/nav";
 import { TvBoot } from "@/components/tv-boot";
 import { Brand } from "@/components/brand";

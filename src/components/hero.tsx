@@ -7,7 +7,8 @@ import { Play, Plus, Check, Info, Star } from "lucide-react";
 
 import type { MediaItem } from "@/lib/tmdb";
 import { inWatchlist, toggleWatchlist } from "@/lib/storage/watchlist";
-import { useActiveProfile } from "@/lib/storage/hooks";
+import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
+import { normalizePreferences } from "@/lib/storage/preferences";
 
 export interface HeroItem extends MediaItem {
   logo?: string | null;
@@ -17,6 +18,8 @@ export interface HeroItem extends MediaItem {
 export function Hero({ items }: { items: HeroItem[] }) {
   const [index, setIndex] = useState(0);
   const profile = useActiveProfile();
+  const [siteRaw] = useStorageField<Record<string, unknown>>("cadru-next.preferences");
+  const sitePrefs = normalizePreferences(siteRaw);
   const item = items[index];
   const [saved, setSaved] = useState(false);
 
@@ -55,7 +58,7 @@ export function Hero({ items }: { items: HeroItem[] }) {
         <div className="hero-scrim" />
       </div>
       <div className="hero-content">
-        {item.logo ? (
+        {item.logo && sitePrefs.imageLogos ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.logo} alt={item.title} className="hero-logo" />
         ) : (

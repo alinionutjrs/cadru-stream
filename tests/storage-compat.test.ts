@@ -114,7 +114,8 @@ test("normalizePlayerSettings păstrează câmpurile cunoscute și validează va
   const siteDefault = normalizePreferences(null);
   assert.equal(siteDefault.episodeViewStyle, "carrousel");
   assert.equal(siteDefault.detailViewType, "page");
-  assert.equal(siteDefault.imageLogos, true);
+  assert.equal(siteDefault.imageLogos, false); // fix bug: titlurile de pe postere rămân vizibile
+  assert.equal(siteDefault.theme, "netflix"); // interfața Netflix implicită pentru vizitatori noi
   assert.equal(siteDefault.spoilerFree, false);
   assert.equal(normalizePreferences({ episodeViewStyle: "lista" }).episodeViewStyle, "carrousel"); // invalid → default
 });

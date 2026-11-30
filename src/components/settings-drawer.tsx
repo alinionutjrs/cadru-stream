@@ -62,6 +62,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
   const themeNames: Record<string, string> = {
     default: "Implicit", surface: "Suprafață", aero: "Aero", blue: "Albastru", teal: "Turcoaz",
     forest: "Pădure", mocha: "Mocca", red: "Roșu", pink: "Roz", dark: "Gri", amoled: "AMOLED",
+    netflix: "Netflix",
   };
   const fontOptions = [
     { id: "clean", label: "Cinejoy (modern)" },
@@ -140,8 +141,8 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
             </div>
 
             <Toggle
-              label="Logouri în loc de text"
-              description="Titlurile filmelor și serialelor apar ca imagini; textul de sub postere se ascunde."
+              label="Logo mare în hero"
+              description="Titlul din hero apare ca logo-ul oficial al filmului (unde există). Numele de pe postere rămân mereu vizibile."
               on={site.imageLogos}
               onToggle={() => setSite({ imageLogos: !site.imageLogos })}
             />

@@ -1,0 +1,42 @@
+/* TEMA NETFLIX — UX/UI stil Netflix. Importat din layout.tsx după globals.css (astfel câștigă la specificitate egală).
+   Principii din skill-ul ui-ux-pro-max: tokens semantice, motion DOAR CSS hover/active, densitate moderată, anti-slop. */
+html.image-logos .card-title { display: -webkit-box; } /* BUG FIX: titlurile de pe postere rămân mereu vizibile */
+/* ================= TEMA NETFLIX — UX/UI stil Netflix (scope pe data-cj-theme) =================
+   Principii din skill-ul ui-ux-pro-max: tokens semantice (var(--cj-*)), motion DOAR CSS
+   hover/active, densitate moderată, anti-slop (fără gradient-uri generice — culori reale Netflix). */
+html[data-cj-theme="netflix"] {
+  color-scheme: dark;
+}
+html[data-cj-theme="netflix"] .card-frame,
+html[data-cj-theme="netflix"] .card-img { border-radius: 6px; }
+html[data-cj-theme="netflix"] .card-frame {
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.28s ease;
+}
+html[data-cj-theme="netflix"] .media-card { position: relative; }
+html[data-cj-theme="netflix"] .media-card:hover { z-index: 6; }
+html[data-cj-theme="netflix"] .media-card:hover .card-frame {
+  transform: scale(1.07) translateY(-4px);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65);
+}
+html[data-cj-theme="netflix"] .card-title { color: #fff; font-weight: 700; margin-top: 9px; }
+html[data-cj-theme="netflix"] .card-meta { color: rgba(255, 255, 255, 0.55); }
+html[data-cj-theme="netflix"] .row-title { color: #fff; font-weight: 800; letter-spacing: -0.01em; }
+html[data-cj-theme="netflix"] .hero-scrim {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.1) 62%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(20, 20, 20, 0.5) 58%, #141414 100%);
+}
+html[data-cj-theme="netflix"] .hero-title { font-weight: 900; letter-spacing: -0.02em; }
+html[data-cj-theme="netflix"] .nav-pill {
+  background: rgba(10, 10, 10, 0.82);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-cj-theme="netflix"] .nav-logo { color: #E50914; }
+html[data-cj-theme="netflix"] .btn.primary {
+  background: #E50914; border-color: #E50914; color: #fff;
+}
+html[data-cj-theme="netflix"] .btn.primary:hover { background: #f6121d; }
+html[data-cj-theme="netflix"] ::selection { background: rgba(229, 9, 20, 0.45); }
+html[data-cj-theme="netflix"] ::-webkit-scrollbar-thumb { background: #333; }
+/* reduce-motion rămâne respectat în tema Netflix și pentru zoom-ul cardurilor */
+html.reduce-motion[data-cj-theme="netflix"] .media-card:hover .card-frame { transform: none; transition: none; }

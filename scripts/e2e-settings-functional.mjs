@@ -62,20 +62,20 @@ await closeDrawer();
 // ---------- 3. REDUCE MOTION omoară tranzițiile ----------
 await toggleTest(page, openDrawer, closeDrawer, toggleByLabel, 'Reduce Motion', rep, store);
 
-// ---------- 4. IMAGE LOGOS ascunde/afișează titlurile ----------
+// ---------- 4. IMAGE LOGOS: titlurile rămân mereu vizibile (fix bug #nume-invizibile) ----------
 await page.goto(BASE + '/search?q=break', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2500);
 const titleDisplayOn = await store(page, () => { const t = document.querySelector('.card-title'); return t ? getComputedStyle(t).display : 'missing'; });
-rep('Logouri ON: titlurile de sub postere ascunse', titleDisplayOn === 'none', titleDisplayOn);
+rep('Logouri ON: titlurile RĂMÂN vizibile (bug fix)', titleDisplayOn !== 'none', titleDisplayOn);
 await openDrawer();
-await toggleByLabel('Logouri în loc de text');
+await toggleByLabel('Logo mare în hero');
 await closeDrawer();
 await page.goto(BASE + '/search?q=break', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2500);
 const titleDisplayOff = await store(page, () => { const t = document.querySelector('.card-title'); return t ? getComputedStyle(t).display : 'missing'; });
 rep('Logouri OFF: titlurile vizibile', titleDisplayOff !== 'none', titleDisplayOff);
 await openDrawer();
-await toggleByLabel('Logouri în loc de text'); // repornește (starea implicită)
+await toggleByLabel('Logo mare în hero'); // repornește
 await closeDrawer();
 
 // ---------- 5. DETAIL VIEW TYPE: Fereastră deschide modalul ----------
@@ -156,12 +156,20 @@ rep('autoRoSubtitles salvat în preferințe', typeof prefs.autoRoSubtitles === '
 rep('preferredServer salvat în preferințe', typeof prefs.preferredServer === 'string');
 rep('autoSkipIntro + tvMode + theme prezente', 'autoSkipIntro' in prefs && 'tvMode' in prefs && 'theme' in prefs);
 
+// ---------- 9b. Tema Netflix: aplicată implicit, accent roșu ----------
+await page.evaluate(() => localStorage.setItem('cadru-next.preferences', JSON.stringify({ theme: 'netflix' })));
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(2500);
+const netflixAccent = await store(page, () => getComputedStyle(document.documentElement).getPropertyValue('--cj-accent').trim());
+const netflixAttr = await store(page, () => document.documentElement.dataset.cjTheme || '(lipsă)');
+rep('Tema Netflix: aplicată (data-cj-theme + accent #E50914)', netflixAttr === 'netflix' && /#e50914/i.test(netflixAccent), `${netflixAttr} · ${netflixAccent}`);
+
 // ---------- 10. Ieșire din /settings: buton „Închide" vizibil chiar te scoate ----------
 await page.goto(BASE + '/settings', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2500);
 const exitBtn = await page.$('.settings-exit');
 const exitVisible = exitBtn ? await exitBtn.isVisible() : false;
-await exitBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+await exitBtn?.evaluate((el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 await page.waitForTimeout(1800);
 const leftSettings = !page.url().includes('/settings');
 rep('Ieșire din setări: buton „Închide" vizibil și funcțional', !!exitBtn && exitVisible && leftSettings, page.url().slice(0, 60));

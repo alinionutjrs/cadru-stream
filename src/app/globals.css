@@ -1589,7 +1589,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   animation-duration: 0.001s !important;
   transition-duration: 0.001s !important;
 }
-html.image-logos .card-title { display: none; }
+html.image-logos .card-title { display: none; } /* neutralizată în netflix.css — titlurile rămân mereu vizibile */
 html.spoiler-free .continue-card .continue-title { filter: blur(5px); }
 .spoiler-hidden { filter: blur(4px); }
 

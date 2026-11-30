@@ -34,7 +34,7 @@ const drawer = (await page.textContent('.settings-drawer')) || '';
 ok(drawer.includes('Aspect') && drawer.includes('Temă'), 'Setări: Aspect + Temă');
 ok(drawer.includes('Stilul listei de episoade') && drawer.includes('Carusel') && drawer.includes('Grilă'), 'Setări: Stil episoade Carusel/Grilă');
 ok(drawer.includes('Modul de deschidere a detaliilor') && drawer.includes('Fereastră'), 'Setări: Detail View Page/Fereastră');
-ok(drawer.includes('Logouri în loc de text'), 'Setări: Use Image Logos');
+ok(drawer.includes('Logo mare în hero'), 'Setări: Logo mare în hero');
 ok(drawer.includes('Trailers automate'), 'Setări: Trailers');
 ok(drawer.includes('Mod fără spoilere'), 'Setări: Spoiler-Free');
 ok(drawer.includes('Reducere mișcare'), 'Setări: Reduce Motion');
