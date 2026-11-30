@@ -410,11 +410,26 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 **Notă infra:** deploy prin conector API nu este viabil pentru surse complete (parametrul `files` ÎNLOCUIEȘTE sursa — build `NEXT_NO_VERSION`/`module_not_found` pe `dpl_4UmTyBq3d8…` și `dpl_EwZS4RLR…`); deploy-urile se fac cu CLI (device-flow re-autentificat `nby6tc4f9r-3934`).
 
+### 9.21 Compatibilitate webOS completă — aplicație instalabilă LG TV (30 nov 2026)
+
+**Comit:** `b44fe80` — „webOS complet: manifest PWA fullscreen + pachet instalabil LG TV”. **Prod:** `dpl_HHEpoZL7tJh42GyKQMCjkWkZptqE` (preview `db0lnbui9` verificat înainte de promovare).
+
+**Baza existentă păstrată:** detecție UA webOS cu redirect `/` → `/tv` (TvBoot), navigare spațială D-pad, tastele telecomenzii (`tv-keys.ts`: webOS 461 back, 415 play, 413 stop, 412 rew, 417 ff + Tizen 10009/10252/19 + Fire TV), focus vizibil, badge „LG webOS · mod TV”.
+
+**Nou în acest ciclu:**
+
+1. **Manifest PWA TV-first** (`public/manifest.webmanifest`): `display: fullscreen`, `orientation: landscape`, `lang: ro`, iconițe 192/512 (inclusiv maskable), theme `#141414`/`#E50914` — legat în `<head>` cu iconițe + apple-touch-icon; `theme-color` actualizat la Netflix default.
+2. **Pachet aplicație LG webOS** (`webos/`): `appinfo.json` (id `eu.cadru.stream`, type web, 1920×1080, splash + iconițe), `index.html` cu redirect instant către `/tv` producție, icon.png 80×80, icon130.png 130×130, bg.png splash 1280×720 (brand roșu/negru CADRU), README cu pașii exacti `ares-package` / `ares-install` (LG Developer Mode) — aplicația apare în Launcher-ul TV-ului.
+3. **probe-webos.mjs** (10 verificări): manifest servit + valid, iconițe 200 png, manifest legat în head, appinfo valid, iconițe webOS pe disc, redirect webOS UA → /tv, badge webOS vizibil.
+
+**Validare:** probe-webos **10/10** pe local + preview + **prod**, e2e-tvos **16/16** (local + preview, rerun după cold-start), probe-netflix 7/7, settings 19/19 pe prod; README (RO+EN) cu secțiune „LG webOS TV”.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
 
 | Mediu | URL | Stare |
 |---|---|---|
-| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (21 nov, **dpl_CyKADqb3Yes3cD7uyamJZMniUHn7** — **interfață Netflix implicită + titluri mereu vizibile + ieșire setări**); probe-netflix 7/7 + settings 19/19 + tvos 16/16 + rotv OK |
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_HHEpoZL7tJh42GyKQMCjkWkZptqE** — **webOS complet: PWA manifest + pachet LG TV instalabil**); probe-webos 10/10 + netflix 7/7 + settings 19/19 |
+| Preview (30 nov) | https://cadru-stream-db0lnbui9-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (webos 10/10, tvos 16/16) |
 | Preview (21 nov) | https://cadru-stream-e31q74jzq-nby6tc4f9r-3934s-projects.vercel.app | ✅ baterie completă înainte de promovare (netflix 7/7, settings 19/19, flows, site, menus 18/18, tvos, webkit 0, rotv) |
 | Preview (21 nov) | https://cadru-stream-dt5ue9mj8-nby6tc4f9r-3934s-projects.vercel.app | ✅ baterie completă înainte de promovare (rotv, settings 17/17, flows, site, menus 18/18, tvos 16/16, webkit 0) |
 | Preview (21 nov) | https://cadru-stream-h08hkrqqq-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat complet înainte de promovare (flows 0 erori JS, smoke 18/18) |
@@ -430,7 +445,8 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
 - **Deployment PRODUCȚIE (actual):** `dpl_FtsV1Ke63FuBDTJp6VqJGgt45UWX` (target production, 21 nov 2026, alias https://cadru-stream.vercel.app — **design cinejoy.pk complet**, commit `eaf1cf5`).
 - **Deployment PRODUCȚIE (actual):** `dpl_3YeQsfV8nSBY2pk29riWkp4qprLN` (21 nov — **toate setările funcționale: teme globale, autoplay, prioritate RO, sursă preferată**; commit `d1dd2f7`).
-- **Deployment PRODUCȚIE (actual):** `dpl_CyKADqb3Yes3cD7uyamJZMniUHn7` (21 nov — **interfață Netflix implicită + fix titluri invizibile + ieșire din setări**; comituri `cd74cfe` + `998b9d8`).
+- **Deployment PRODUCȚIE (actual):** `dpl_HHEpoZL7tJh42GyKQMCjkWkZptqE` (30 nov — **webOS complet: manifest PWA fullscreen + pachet LG TV instalabil**; commit `b44fe80`).
+- **Deployment anterior:** `dpl_CyKADqb3Yes3cD7uyamJZMniUHn7` (21 nov — **interfață Netflix implicită + fix titluri invizibile + ieșire din setări**; comituri `cd74cfe` + `998b9d8`).
 - **Deployment anterior:** `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (21 nov — **audit fullstack + Mod TV: tab „Emisiuni RO” în /tv, Permissions-Policy, e2e adaptive**; commit `0d25d1d`).
 - **Deployment anterior:** `dpl_Dr1jMjry88CBnUrYkqojrR6Bc1CR` (21 nov — **sursă nouă VeziAici.NET: /ro-tv emisiuni și seriale românești**; commit `2fc64c5`). NOTĂ: deployment-urile prod `dpl_7vyQRz35…`, `dpl_…ocq4dt7ro`, `dpl_…acmny1dow` au eșuat la build — `next/font/google` (fetch de fonturi în build) a picat pe worker-ele Vercel cu `BUILD_UTILS_SPAWN_1`; fix: fonturile Inter+Montserrat se încarcă la runtime prin `<link>` Google Fonts (identic cu cinejoy.pk), build-ul nu mai depinde de rețea.
 - **Deployment anterior:** `dpl_2iLYUaSFx923Hhm6RPpnYQqd4p8A` (setări player cinejoy: o singură roată + fix hidratare /watch).
