@@ -465,7 +465,31 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 **Validare:** unit 54/54, site OK, flows 0 erori, menus 18/18, tvos OK, webkit 0, rotv OK, settings 19/19, probe-netflix 7/7, probe-pwa 8/8, probe-webos 10/10, probe-sources 8/8 — local + probe-uri repetate pe PROD (netflix 7/7, pwa 8/8, webos 10/10, tvos OK, robots/sitemap/title/JSON-LD/CSP live).
 
+### 9.24 Rust evaluat + viteză reală (Data Cache) + CSP cu nonce (30 nov 2026)
+
+**Comit:** `aadf271` — „Rust/WASM evaluat cu benchmark (parser 5000 cue-uri = 33ms V8 - nu se justifica); viteza reala: Data Cache Vercel pe tmdbFetch + hero logos (s-maxage cross-instanta); hardening CSP cu nonce per-request pe middleware (fallback unsafe-inline pentru webOS vechi, exclus pagini statice prerenderate); e2e-settings: polling hidratare -> 19/19 determinist". **Prod:** `dpl_BhwN8eJjWDthV7Wuhmk1hri97MfQ` (preview `con6xvz04`).
+
+**1. Rust/WASM — evaluat cu benchmark, NU implementat (decizie cu numere):**
+- Întrebare: „Rust dacă ar fi mai rapid?" — unicul traseu CPU relevant client-side e parserul de subtitrări (`srtToVtt`).
+- Benchmark V8: SRT sintetic **0.67 MB / 5000 cue-uri** (taguri, `{\an8}`, entități, diacritice) → **median 32.8ms**.
+- Un modul Rust→WASM ar aduce ~10–20ms economie (invizibil, o dată per episod), dar: fragilitate în plus la build pe Vercel (toolchain WASM), riscuri de compatibilitate pe webOS-uri vechi, complicare la mentenanță. **Aplicația e I/O-bound (rețea), nu CPU-bound — Rust nu o face mai rapidă în mod user-visibil.** Decizie documentată; revisitable dacă apar căi cu adevărat CPU-heavy.
+
+**2. Viteza reală implementată — Data Cache Vercel:**
+- `tmdbFetch`: `cache: "no-store"` → **`next: { revalidate: ttl }`** — răspunsurile TMDB persistă în Data Cache-ul Vercel ÎNTRE instanțe (cold start rapid, mai puține apeluri TMDB); TTL-ul in-memory rămâne cache L1.
+- Logo-urile hero (fetch `/images`): `no-store` → `revalidate: 600`.
+
+**3. Securitate — CSP cu nonce per-request (`src/middleware.ts`):**
+- Middleware pe Edge: nonce crypto per request, CSP cu `script-src 'self' 'nonce-…' 'unsafe-inline'` — browserele moderne (CSP2+) ignoră 'unsafe-inline' când e prezent nonce → doar script-urile marcate rulează; browserele TV vechi (webOS/Tizen 3) nu cunosc nonce → cad pe 'unsafe-inline' (graceful degradation). Fără 'strict-dynamic' (compat TV vechi).
+- Next.js marchează automat script-urile proprii cu nonce-ul din antetul request-ului — verificat în HTML.
+- **Bug prins de propriul e2e:** paginile PRERENDERATE static (calendar/history/settings/watchlist/diagnostics/offline) aveau script-uri fără nonce (generate la build, fără middleware) + CSP-nonce → hidratare blocată în browsere moderne (webkit 29 erori, flows „Connection closed"). Fix: paginile statice EXCLUSE din matcher — primesc CSP-ul static din next.config; nonce-ul rămâne pe paginile dinamice cu SSR de date (acolo e relevant XSS). Verificat pe PROD: nonce pe `/` (1), fără nonce pe `/settings` (0).
+
+**4. Test robustness:** e2e-settings avea cursă de hidratare (click înainte de React → portalul nu se deschide → teme „neschimbate") — aparent 15/18 consistent; fix test-only cu polling până la `.portal-menu`/`.settings-drawer` → **19/19 × 3 rulări consecutive** (aplicația nu era afectată: un utilizator real nu poate click-ui un element neinteractiv).
+
+**Validare:** unit 54/54, site OK, flows 0 erori, tvos OK, webkit 0, menus 18/18, rotv OK, settings 19/19×3, sursa-probe 8/8, netflix 7/7, pwa 8/8, webos 10/10; pe PROD: nonce live + script-uri marcate, netflix 7/7, sursa-probe 8/8, tvos OK.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
+
+
 
 
 
@@ -473,9 +497,11 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 | Mediu | URL | Stare |
 |---|---|---|
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_BhwN8eJjWDthV7Wuhmk1hri97MfQ** — **CSP nonce per-request + Data Cache TMDB**); netflix 7/7 + sursa-probe 8/8 + tvos OK |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_6B8LZhJ9mf7CqybH8rDBMsMqJGYV** — **audit: SEO complet + CSP + /title JSON-LD + 0 vulnerabilități**); netflix 7/7 + pwa 8/8 + webos 10/10 + sursa-probe 8/8 |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_5gVBNPzKkBKJKFkW6ztwBiXH9FiV** — **home streaming Suspense + skeletons anti-CLS**); netflix 7/7 + pwa 8/8 + webos 10/10, TTFB shell 0.49s |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_HHEpoZL7tJh42GyKQMCjkWkZptqE** — **webOS complet: PWA manifest + pachet LG TV instalabil**); probe-webos 10/10 + netflix 7/7 + settings 19/19 |
+| Preview (30 nov) | https://cadru-stream-con6xvz04-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (CSP nonce, Data Cache, baterie completă) |
 | Preview (30 nov) | https://cadru-stream-ndu2xdjlh-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (audit complet: SEO, CSP, /title, sursa-probe 8/8) |
 | Preview (30 nov) | https://cadru-stream-nx4q32qps-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (home streaming, skeleton /explore, netflix 7/7, pwa 8/8) |
 | Preview (30 nov) | https://cadru-stream-db0lnbui9-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (webos 10/10, tvos 16/16) |
@@ -494,6 +520,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
 - **Deployment PRODUCȚIE (actual):** `dpl_FtsV1Ke63FuBDTJp6VqJGgt45UWX` (target production, 21 nov 2026, alias https://cadru-stream.vercel.app — **design cinejoy.pk complet**, commit `eaf1cf5`).
 - **Deployment PRODUCȚIE (actual):** `dpl_3YeQsfV8nSBY2pk29riWkp4qprLN` (21 nov — **toate setările funcționale: teme globale, autoplay, prioritate RO, sursă preferată**; commit `d1dd2f7`).
+- **Deployment PRODUCȚIE (actual):** `dpl_BhwN8eJjWDthV7Wuhmk1hri97MfQ` (30 nov — **CSP cu nonce per-request pe middleware + Data Cache Vercel pe TMDB; Rust/WASM evaluat cu benchmark (nu se justifică)**; commit `aadf271`).
 - **Deployment PRODUCȚIE (actual):** `dpl_6B8LZhJ9mf7CqybH8rDBMsMqJGYV` (30 nov — **audit fullstack: SEO (robots/sitemap/metadata/JSON-LD//title), CSP, postcss fix 0 vuln, cache CDN pe API**; commit `1d30db3`).
 - **Deployment PRODUCȚIE (actual):** `dpl_5gVBNPzKkBKJKFkW6ztwBiXH9FiV` (30 nov — **home streaming Suspense: shell instant + 12 rânduri în Suspense + skeletons anti-CLS pe rutele grele**; commit `2ca92ab`).
 - **Deployment PRODUCȚIE (actual):** `dpl_HHEpoZL7tJh42GyKQMCjkWkZptqE` (30 nov — **webOS complet: manifest PWA fullscreen + pachet LG TV instalabil**; commit `b44fe80`).
@@ -506,5 +533,5 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 - **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) → `eaf1cf5` (**fix build prod: fonturi la runtime**) → `d1dd2f7` (**toate setările funcționale**) → `2fc64c5` (**VeziAici.NET — emisiuni RO**) → `21efb36` (docs §9.18) → `0d25d1d` (**audit fullstack + Mod TV**) → `998b9d8` (**ieșire din setări**) → `cd74cfe` (**interfață Netflix + fix titluri**) → `4d57f82` (**tema Netflin pe Mod TV**) → `43fcceb` (**PWA: service worker + offline + instalare**) → `2ca92ab` (**home streaming Suspense + skeletons**) → `1d30db3` (**audit fullstack: SEO + CSP + viteza**).
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) → `eaf1cf5` (**fix build prod: fonturi la runtime**) → `d1dd2f7` (**toate setările funcționale**) → `2fc64c5` (**VeziAici.NET — emisiuni RO**) → `21efb36` (docs §9.18) → `0d25d1d` (**audit fullstack + Mod TV**) → `998b9d8` (**ieșire din setări**) → `cd74cfe` (**interfață Netflix + fix titluri**) → `4d57f82` (**tema Netflin pe Mod TV**) → `43fcceb` (**PWA: service worker + offline + instalare**) → `2ca92ab` (**home streaming Suspense + skeletons**) → `1d30db3` (**audit fullstack: SEO + CSP + viteza**) → `aadf271` (**CSP nonce + Data Cache; Rust evaluat**).
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
