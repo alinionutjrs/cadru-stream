@@ -3,6 +3,7 @@ import "./globals.css";
 import "./netflix.css";
 import { Nav } from "@/components/nav";
 import { TvBoot } from "@/components/tv-boot";
+import { PwaBoot } from "@/components/pwa-boot";
 import { Brand } from "@/components/brand";
 
 export const metadata: Metadata = {
@@ -25,6 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Fonturile se încarcă la runtime (ca pe cinejoy.pk) — next/font/google rupe build-urile pe Vercel
             (fetch-ul de fonturi din build a eșuat cu BUILD_UTILS_SPAWN_1 pe toate deployment-urile de producție). */}
         <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="CADRU" />
         <link rel="icon" href="/icon-192.png" type="image/png" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <TvBoot />
+        <PwaBoot />
         <Nav />
         <main id="main">{children}</main>
         <footer className="site-footer">

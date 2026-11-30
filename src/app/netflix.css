@@ -40,3 +40,21 @@ html[data-cj-theme="netflix"] ::selection { background: rgba(229, 9, 20, 0.45); 
 html[data-cj-theme="netflix"] ::-webkit-scrollbar-thumb { background: #333; }
 /* reduce-motion rămâne respectat în tema Netflix și pentru zoom-ul cardurilor */
 html.reduce-motion[data-cj-theme="netflix"] .media-card:hover .card-frame { transform: none; transition: none; }
+
+/* PWA — buton discret „Instalează aplicația” (când browserul permite instalarea) */
+.pwa-install {
+  position: fixed; left: 18px; bottom: 18px; z-index: 70;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(14,14,16,.85); color: #fff;
+  font: 700 13.5px/1 Inter, sans-serif; cursor: pointer;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  animation: pwa-in .28s cubic-bezier(.2,.7,.3,1);
+}
+.pwa-install:hover { border-color: var(--cj-accent, #95ff50); }
+.pwa-install-close { margin-left: 6px; color: #888; font-size: 15px; line-height: 1; }
+.pwa-install-close:hover { color: #fff; }
+@keyframes pwa-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+html.reduce-motion .pwa-install { animation: none; }
+@media (max-width: 640px) { .pwa-install { left: 12px; bottom: 12px; padding: 10px 13px; font-size: 12.5px; } }
