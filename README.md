@@ -1,5 +1,11 @@
 <div align="center">
 
+**🇷🇴 Română** · [🇬🇧 English](README.en.md)
+
+</div>
+
+<div align="center">
+
 # 🎬 CADRU STREAM
 
 **Platformă premium de filme și seriale — interfață Netflix, subtitrări românești multi-sursă, Mod TV și profiluri multiple.**
@@ -131,7 +137,7 @@ la dezvoltarea funcțiilor noi și la mentenanța surselor:
 
 ## 🤝 Contribuții
 
-Contribuțiile sunt binevenite! Citește [CONTRIBUTING.md](CONTRIBUTING.md) pentru mediu local,
+Contribuțiile sunt binevenite! Citește [CONTRIBUTING.md](CONTRIBUTING.md) (sau [versiunea în engleză](CONTRIBUTING.en.md)) pentru mediu local,
 reguli și checklist-ul PR-ului. Pentru bug-uri folosește [template-urile de issue](.github/ISSUE_TEMPLATE/).
 
 ## 📄 Licență

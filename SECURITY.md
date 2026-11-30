@@ -1,5 +1,7 @@
 # Politica de securitate
 
+**🇷🇴 Română** · [🇬🇧 English](SECURITY.en.md)
+
 ## Raportare vulnerabilități
 
 Dacă descoperi o vulnerabilitate de securitate, **NU deschide un issue public**.

@@ -1,55 +1,56 @@
-name: 🐛 Raportare bug
-description: Semnalează un comportament incorect sau o eroare
+name: 🐛 Raportare bug / Bug report
+description: Semnalează un comportament incorect · Report incorrect behavior
 labels: ["bug", "triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Mulțumim că raportezi! Completează câmpurile de mai jos ca să putem reproduce problema rapid.
+        🇷🇴 Mulțumim că raportezi! Completează câmpurile ca să putem reproduce problema rapid.
+        🇬🇧 Thanks for reporting! Fill in the fields below so we can reproduce the issue quickly.
   - type: textarea
     id: descriere
     attributes:
-      label: Descrierea problemei
-      description: Ce s-a întâmplat și ce te-ai fi așteptat să se întâmple?
+      label: Descrierea problemei / Problem description
+      description: Ce s-a întâmplat și ce te-ai fi așteptat? / What happened and what did you expect?
     validations:
       required: true
   - type: textarea
     id: reproducere
     attributes:
-      label: Pași de reproducere
+      label: Pași de reproducere / Steps to reproduce
       placeholder: |
-        1. Deschide „..."
-        2. Apasă pe „..."
-        3. Vezi eroarea
+        1. Deschide / Open "..."
+        2. Apasă / Click "..."
+        3. Vezi eroarea / See the error
     validations:
       required: true
   - type: dropdown
     id: mediu
     attributes:
-      label: Unde apare problema?
+      label: Unde apare problema? / Where does it happen?
       options:
         - Desktop (browser)
-        - Mobil (browser)
-        - Smart TV / Mod TV (/tv)
+        - Mobil / Mobile (browser)
+        - Smart TV / TV mode (/tv)
         - Player
         - Local (npm run dev)
-        - Altul
+        - Altul / Other
     validations:
       required: true
   - type: input
     id: url
     attributes:
-      label: URL / pagină
+      label: URL / pagină / page
       placeholder: ex. https://cadru-stream.vercel.app/watch/movie/27205
   - type: textarea
     id: console
     attributes:
-      label: Erori din consolă (opțional)
-      description: F12 → Console → copiază mesajele roșii.
+      label: Erori din consolă (opțional) / Console errors (optional)
+      description: F12 → Console → copiază mesajele roșii / copy the red messages.
   - type: checkboxes
     id: confirm
     attributes:
-      label: Confirmări
+      label: Confirmări / Confirmations
       options:
-        - label: Am verificat că problema nu a fost deja raportată
+        - label: Am verificat că problema nu a fost deja raportată / I checked this wasn't already reported
           required: true

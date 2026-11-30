@@ -1,5 +1,7 @@
 # Ghid de contribuție
 
+**🇷🇴 Română** · [🇬🇧 English](CONTRIBUTING.en.md)
+
 Mulțumim că vrei să contribui la **CADRU STREAM**! 🎬
 
 ## Cum să începi
