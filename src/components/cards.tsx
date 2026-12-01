@@ -54,8 +54,24 @@ export function MediaCard({ item, priority = false, wide = false, index }: { ite
           setModalOpen(true);
         }}
       >
-        <span className="card-frame">
+          <span className="card-frame">
           <CardImage item={item} priority={priority} wide={wide} />
+          {/* Panou info la hover (semnătura Netflix): match % + an + tip + acțiuni rapide.
+              aria-hidden + pointer-events:none — tot cardul rămâne link. */}
+          {item.vote_average > 0 && (
+            <span className="card-hover-info" aria-hidden>
+              <span className="chi-top">
+                <span className={`chi-match ${item.vote_average >= 7 ? "good" : ""}`}>{Math.round(item.vote_average * 10)}% potrivire</span>
+                {item.release_date ? <span className="chi-year">{item.release_date.slice(0, 4)}</span> : null}
+                <span className="chi-kind">{item.kind === "tv" ? "Serial" : "Film"}</span>
+              </span>
+              <span className="chi-actions">
+                <span className="chi-btn"><Play size={11} aria-hidden /></span>
+                <span className="chi-btn"><Plus size={11} aria-hidden /></span>
+                <span className="chi-btn"><ChevronRight size={11} aria-hidden /></span>
+              </span>
+            </span>
+          )}
           {typeof index === "number" && <span className="top10-rank" aria-hidden>{index + 1}</span>}
           {item.vote_average > 6.5 && (
             <span className="card-rating">

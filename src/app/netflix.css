@@ -72,3 +72,66 @@ html.reduce-motion .pwa-install { animation: none; }
 html.reduce-motion .nf-skel-card, html.reduce-motion .nf-skel-line,
 html.tv-mode .nf-skel-card, html.tv-mode .nf-skel-line { animation: none; background: #1A1A1A; }
 @media (prefers-reduced-motion: reduce) { .nf-skel-card, .nf-skel-line { animation: none; } }
+
+
+/* Netflix-exact: nav solid la scroll + glass futurist */
+html[data-cj-theme="netflix"] .site-nav.scrolled,
+html[data-cj-theme="netflix"] .site-nav:hover {
+  background: rgba(11, 11, 11, 0.88);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Panou info la hover pe carduri (semnătura Netflix) — pointer-events none, tot cardul rămâne link */
+.card-hover-info {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 26px 10px 10px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.88) 55%);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+  pointer-events: none;
+}
+.chi-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.chi-match { font-size: 11px; font-weight: 800; color: #e50914; letter-spacing: .2px; }
+.chi-match.good { color: #46d369; }
+.chi-year { font-size: 10.5px; color: #b3b3b3; }
+.chi-kind { font-size: 10.5px; color: #8c8c8c; }
+.chi-actions { display: flex; gap: 6px; }
+.chi-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgb(109 109 110 / .75); color: #fff; }
+.chi-btn:first-child { background: #e50914; }
+@media (hover: hover) and (pointer: fine) {
+  .media-card:hover .card-hover-info, .media-card:focus-within .card-hover-info { opacity: 1; transform: translateY(0); }
+}
+html.reduce-motion .card-hover-info { transition: none; }
+
+/* Glow roșu futurist pe hero (subtil) */
+html[data-cj-theme="netflix"] .hero::after {
+  content: "";
+  position: absolute;
+  left: -10%; right: -10%; bottom: -22%;
+  height: 62%;
+  background: radial-gradient(58% 100% at 50% 100%, rgba(229, 9, 20, 0.16), transparent 70%);
+  pointer-events: none;
+}
+html[data-cj-theme="netflix"] .hero::after { z-index: 1; }
+html[data-cj-theme="netflix"] .hero-content { position: relative; z-index: 2; }
+html[data-cj-theme="netflix"] .btn.primary.hero-cta { box-shadow: 0 0 0 rgba(229,9,20,0); transition: box-shadow .25s ease, transform .25s ease; }
+html[data-cj-theme="netflix"] .btn.primary.hero-cta:hover { box-shadow: 0 6px 26px rgba(229, 9, 20, 0.45); transform: translateY(-1px); }
+
+/* Link activ în nav: underline accent roșu (Netflix tabs) */
+html[data-cj-theme="netflix"] .nav-link.active { color: #fff; }
+html[data-cj-theme="netflix"] .nav-link { position: relative; }
+html[data-cj-theme="netflix"] .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: #e50914;
+}
