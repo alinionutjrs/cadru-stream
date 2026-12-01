@@ -63,6 +63,39 @@ await p.waitForTimeout(600);
 const h3s = await p.evaluate(() => [...document.querySelectorAll('.settings-drawer h3')].map((h) => h.textContent.trim()));
 rep('sertar: 4 secțiuni cu h3', h3s.length === 4, h3s.join(' · '));
 
+// 7) buton „Închide" VIZIBIL pe desktop și mobil (width>0, în viewport, etichetat)
+const closeBox = await p.evaluate(() => {
+  const e = document.querySelector('.settings-drawer .drawer-close');
+  if (!e) return null;
+  const b = e.getBoundingClientRect();
+  return { w: b.width, ok: b.width > 60 && b.right <= innerWidth && b.left >= 0, text: e.textContent.trim() };
+});
+rep('buton „Închide" etichetat + vizibil (desktop)', !!closeBox && closeBox.ok, closeBox ? `${closeBox.text} ${Math.round(closeBox.w)}px` : 'lipsește');
+await p.setViewportSize({ width: 390, height: 844 });
+await p.waitForTimeout(400);
+const closeBoxM = await p.evaluate(() => {
+  const e = document.querySelector('.settings-drawer .drawer-close');
+  if (!e) return null;
+  const b = e.getBoundingClientRect();
+  return { w: b.width, ok: b.width > 60 && b.right <= innerWidth && b.left >= 0 };
+});
+rep('buton „Închide" vizibil pe mobil 390px', !!closeBoxM && closeBoxM.ok, closeBoxM ? `${Math.round(closeBoxM.w)}px` : 'lipsește');
+await p.setViewportSize({ width: 1440, height: 900 });
+
+// 8) Escape + backdrop închid sertarul
+await p.evaluate(() => document.querySelector('.settings-drawer')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+await p.waitForTimeout(500);
+rep('Escape închide sertarul', await p.evaluate(() => !document.querySelector('.settings-drawer')));
+await p.evaluate(() => document.querySelector('.nav-chip-settings')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await p.waitForTimeout(500);
+await p.mouse.click(200, 450);
+await p.waitForTimeout(500);
+rep('click pe fundal (backdrop) închide sertarul', await p.evaluate(() => !document.querySelector('.settings-drawer')));
+
+// 9) /settings pagină: buton „Ieși" vizibil
+const exitHtml = await (await fetch(`${BASE}/settings`)).text();
+rep('/settings: buton „Ieși din setări" prezent', exitHtml.includes('settings-exit') && exitHtml.includes('Ieși din setări'));
+
 await b.close();
 console.log(`\nSETTINGS-VIS-PROBE: ${ok}/${total} OK`);
 process.exit(ok === total ? 0 : 1);

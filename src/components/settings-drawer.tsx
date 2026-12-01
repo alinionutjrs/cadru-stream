@@ -77,16 +77,17 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
       <aside className="settings-drawer" role="dialog" aria-label="Setările site-ului" data-tv-escape="true">
         <div className="drawer-head">
           <h2>Setări</h2>
-          <div className="drawer-quicknav" role="navigation" aria-label="Sari direct la secțiune">
-            {[["sec-aspect", "Aspect"], ["sec-play", "Redare"], ["sec-controls", "Comenzi player"], ["sec-subs", "Subtitrări"]].map(([id, label]) => (
-              <button key={id} type="button" className="drawer-quick" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} data-tv-focus>
-                {label}
-              </button>
-            ))}
-          </div>
           <button type="button" className="drawer-close" onClick={onClose} aria-label="Închide setările" data-tv-focus>
-            <X size={18} aria-hidden />
+            <X size={16} aria-hidden />
+            <span>Închide</span>
           </button>
+        </div>
+        <div className="drawer-quicknav" role="navigation" aria-label="Sari direct la secțiune">
+          {[["sec-aspect", "Aspect"], ["sec-play", "Redare"], ["sec-controls", "Comenzi player"], ["sec-subs", "Subtitrări"]].map(([id, label]) => (
+            <button key={id} type="button" className="drawer-quick" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} data-tv-focus>
+              {label}
+            </button>
+          ))}
         </div>
         <div className="drawer-body">
           {/* ---------------- Aspect (interfața site) ---------------- */}
