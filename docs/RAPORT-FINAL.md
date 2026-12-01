@@ -533,7 +533,20 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 **Validare:** probe-netflix 7/7 (zoom transform păstrat, titluri vizibile, mobil fără overflow), unit 54/54, site OK, flows 0, tvos OK, webkit 0, menus 18/18, rotv OK, settings 19/19, sursa 8/8, pwa 8/8, webos 10/10, prefetch 5/5, anime 9/9; screenshot: `refs/local/netflix-hover.png` (panou info) + `netflix-home.png`/`netflix-mobile.png` re-capturate. Pe PROD: netflix 7/7 + panouri în HTML.
 
-## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
+### 9.28 Trailer preview la hover + splash „Cine se uită?" (30 nov 2026)
+
+**Comit:** `93b1526` — „Netflix-exact: trailer preview la hover (dwell 1.5s, iframe YouTube muted cu dedupe single-active, unmount la leave, off pe touch/TV/reduce-motion; fix regex /youtube/i case-insensitive); splash 'Cine se uită?' Netflix-exact doar cu >=2 profiluri + sessionStorage flag (1 profil implicit = zero frictiune); probe-preview 6/6". **Prod:** `dpl_7EPjJN4Zrp5q9xEUcSjyQcJdSte3` (preview `7y8nr5nfw`).
+
+**1. Trailer preview la hover (semnătura Netflix):** `useTrailerPreview` (`src/lib/intent-prefetch.ts`) — dwell **1.5s** pe card → fetch `/api/tmdb/{kind}/{id}/videos?language=en-US&include_video_language=en,ro,null` (Data Cache la server) → primul YouTube Trailer/Teaser (preferă `official`) → **iframe mut autoplays loop, fără controls**, pointer-events none; la leave: unmount (playback oprit instant) + abort. Guard-uri: o singură previzualizare activă (`currentTrailerOwner`), max 1 fetch/card/sesiune, **off pe touch (`hover:none`), Mod TV și reduce-motion**. Cost de bandă doar la intenție.
+**Bug prins de probe:** filtrul site folosea `/youtube/` case-sensitive, TMDB trimite „YouTube" cu Y mare → 0 rezultate pe orice film (descoperit pe Shawshank, 21 videoclipuri „invizibile") → `/youtube/i` fix → probe pe card determinist (Shawshank 278 / Godfather / Dark Knight).
+
+**2. Splash „Cine se uită?" (Netflix-exact):** `src/components/profile-splash.tsx` + CSS (fundal #141414, titlu mare, avataruri 112px colorate din paleta Netflix, hover alb + scale 1.07). Apare DOAR când: registry are **≥2 profiluri** ȘI `sessionStorage["cadru-next.profile-chosen"]` nesetată. Cu 1 profil (implicit + e2e) nu apare niciodată — zero fricțiune. Click → `setProfile` + flag sesiune + dismiss; schimbarea din portalul nav setează același flag. Auto-skip pe SSR-safe (pornim ascuns, fără flash).
+
+**Probe nou — `scripts/probe-preview.mjs` (6/6 local + PROD):** idle 0 fetch trailer; hover 2.7s pe Shawshank → iframe YouTube montat; leave → demontat; 1 profil → fără splash; 2 profiluri (registry injectat cu UUID valid) → splash cu 2 avataruri; click → dismiss + profil activ setat.
+
+**Validare:** unit 54/54, site OK, flows 0, tvos OK, webkit 0, menus 18/18, rotv OK, settings 19/19, sursa 8/8, netflix 7/7, pwa 8/8, webos 10/10, prefetch 5/5, anime 9/9, preview 6/6 — și pe PROD (preview 6/6, netflix 7/7).
+
+
 
 
 
