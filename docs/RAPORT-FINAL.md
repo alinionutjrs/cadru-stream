@@ -501,7 +501,27 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 **Validare:** unit 54/54, site OK, flows 0 erori, menus 18/18, tvos OK, webkit 0, rotv OK, settings 19/19, sursa-probe 8/8, netflix 7/7, pwa 8/8, webos 10/10, prefetch 5/5 — și pe PROD (prefetch 5/5, netflix 7/7, tvos OK).
 
+### 9.26 Pachet rapid personal: anime cu pagini proprii, share, sitemap complet, AI crawlers (30 nov 2026)
+
+**Comit:** `33481ab` — „Anime: pagina /title/anime/[id] cu JSON-LD/canonical/OG din AniList (aniMedia cu Data Cache) + AnimeCard cu prefetch pe intentie; buton Distribuie (Web Share API + clipboard fallback) pe toate paginile de titlu; robots: AI crawlers expliciti; sitemap: +16 anime +12 emisiuni ro-tv (76 URL-uri); probe-anime 9/9". **Prod:** `dpl_6fRH7D754FPow7xy34qAmx48gCf1` (preview `n0994oba6`).
+
+**Context:** platformă personală → excludem sincronizarea cu conturi (overkill); prioritate pe partajare de link-uri și conținut.
+
+**1. Pagini de titlu pentru Anime** (`/title/anime/[id]`): înainte cardurile anime duceau la `/search?q=…` (fără casă SEO proprie). Acum: `aniMedia(id)` nou în `src/lib/catalog.ts` (AniList GraphQL, `next.revalidate: 3600` — Data Cache); pagină server-rendered cu banner, copertă, titlu romaji+englez, descriere curățată de HTML, genuri, format/status traduse (TV/MOVIE/OVA/ONA → ro), scor AniList; JSON-LD Movie/TVSeries după `format`; canonical + OG cu coperta reală; „▶ Opțiuni de vizionare" → /search (fluxul existent de rezolvare); `notFound()` la ID invalid (verificat: stream-ul închis curat).
+
+**2. Card anime cu prefetch pe intenție** (`src/components/anime-card.tsx`): 16 carduri din home pointează la `/title/anime/[id]` cu `prefetch={false}` + dwell/focus/touch (același pattern §9.25).
+
+**3. Buton „Distribuie"** (`src/components/share-button.tsx`): Web Share API (mobil/TV) cu fallback clipboard + stare „Link copiat!"; pe toate paginile de titlu (movie/tv/anime) — platformă personală = share-uri către prieteni mai frumoase (OG arată deja posterul real).
+
+**4. SEO completare:** `robots.ts` expune explicit GPTBot/ClaudeBot/PerplexityBot (recomandare din research); `sitemap.ts` +16 anime trending + top 12 emisiuni VeziAici → **76 URL-uri**.
+
+**Probe nou — `scripts/probe-anime.mjs` (9/9 local + PROD):** sitemap anime/ro-tv, robots AI, pagina anime randează (H1+JSON-LD), canonical, Distribuie, home cu 16 linkuri /title/anime, Distribuie pe /title/movie.
+
+**Validare:** unit 54/54, site OK, flows 0, tvos OK, webkit 0, menus 18/18, rotv OK, settings 19/19, sursa 8/8, netflix 7/7, pwa 8/8, webos 10/10, prefetch 5/5, anime 9/9 — și pe PROD.
+
 ## 10. URL Preview / Producție (deploiate și verificate 20 nov 2026)
+
+
 
 
 
@@ -513,11 +533,13 @@ Producție: `dpl_6HsxtxXCiyzQjTi1Kigs1cE66uFw` (Ready, 21 nov).
 
 | Mediu | URL | Stare |
 |---|---|---|
+| **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_6fRH7D754FPow7xy34qAmx48gCf1** — **pagini anime proprii + Distribuie + sitemap 76 URL**); anime 9/9 + netflix 7/7 |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_5aBh39XxqXqZSpUtk5yws8EbFcgq** — **prefetch pe intenție + staleTimes 30s**); prefetch 5/5 + netflix 7/7 + tvos OK |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_BhwN8eJjWDthV7Wuhmk1hri97MfQ** — **CSP nonce per-request + Data Cache TMDB**); netflix 7/7 + sursa-probe 8/8 + tvos OK |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_6B8LZhJ9mf7CqybH8rDBMsMqJGYV** — **audit: SEO complet + CSP + /title JSON-LD + 0 vulnerabilități**); netflix 7/7 + pwa 8/8 + webos 10/10 + sursa-probe 8/8 |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_5gVBNPzKkBKJKFkW6ztwBiXH9FiV** — **home streaming Suspense + skeletons anti-CLS**); netflix 7/7 + pwa 8/8 + webos 10/10, TTFB shell 0.49s |
 | **Producție** | https://cadru-stream.vercel.app | ✅ LIVE (30 nov, **dpl_HHEpoZL7tJh42GyKQMCjkWkZptqE** — **webOS complet: PWA manifest + pachet LG TV instalabil**); probe-webos 10/10 + netflix 7/7 + settings 19/19 |
+| Preview (30 nov) | https://cadru-stream-n0994oba6-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (anime 9/9, baterie completă) |
 | Preview (30 nov) | https://cadru-stream-bop7hho63-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (prefetch 5/5, baterie completă) |
 | Preview (30 nov) | https://cadru-stream-con6xvz04-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (CSP nonce, Data Cache, baterie completă) |
 | Preview (30 nov) | https://cadru-stream-ndu2xdjlh-nby6tc4f9r-3934s-projects.vercel.app | ✅ verificat înainte de promovare (audit complet: SEO, CSP, /title, sursa-probe 8/8) |
@@ -538,6 +560,7 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 - **Commit git:** `b47969838e0f201014c3db336b5cc5db9efaf128` (branch `main`, mesaj: „CADRU STREAM 2.0.0 — reconstrucție completă: player Apple TV style, Netflix × Apple TV home, subtitrări RO multi-sursă, Sync to Audio, servere preserve (urlIntegrityOk true)”; deploy prin CLI Vercel 66.6.0, build remote iad1) + **hotfix iOS** `a4288b8` (snapshot-uri stabile, hidratare diagnostics, sandbox WebKit, test regresie, e2e WebKit).
 - **Deployment PRODUCȚIE (actual):** `dpl_FtsV1Ke63FuBDTJp6VqJGgt45UWX` (target production, 21 nov 2026, alias https://cadru-stream.vercel.app — **design cinejoy.pk complet**, commit `eaf1cf5`).
 - **Deployment PRODUCȚIE (actual):** `dpl_3YeQsfV8nSBY2pk29riWkp4qprLN` (21 nov — **toate setările funcționale: teme globale, autoplay, prioritate RO, sursă preferată**; commit `d1dd2f7`).
+- **Deployment PRODUCȚIE (actual):** `dpl_6fRH7D754FPow7xy34qAmx48gCf1` (30 nov — **pagini de titlu anime (AniList + JSON-LD), buton Distribuie, sitemap 76 URL-uri, AI crawlers**; commit `33481ab`).
 - **Deployment PRODUCȚIE (actual):** `dpl_5aBh39XxqXqZSpUtk5yws8EbFcgq` (30 nov — **prefetch pe intenție (hover-dwell/focus/touch) + staleTimes 30s: navigare catalog→player instant**; commit `9d34ab8`).
 - **Deployment PRODUCȚIE (actual):** `dpl_BhwN8eJjWDthV7Wuhmk1hri97MfQ` (30 nov — **CSP cu nonce per-request pe middleware + Data Cache Vercel pe TMDB; Rust/WASM evaluat cu benchmark (nu se justifică)**; commit `aadf271`).
 - **Deployment PRODUCȚIE (actual):** `dpl_6B8LZhJ9mf7CqybH8rDBMsMqJGYV` (30 nov — **audit fullstack: SEO (robots/sitemap/metadata/JSON-LD//title), CSP, postcss fix 0 vuln, cache CDN pe API**; commit `1d30db3`).
@@ -552,5 +575,5 @@ Securitate deploy: `TMDB_API_KEY` și `MEDIA_SIGNING_SECRET` doar pe server (tar
 - **Deployment anterior:** `dpl_eTK6KfqE6Q6RmdYJFaC748ozyH2q` (meniu principal + sertar Setări + /shorts).
 - **Deploymenturi anterioare:** `dpl_Epc1yuKikmdyzZe2TYTfz4w3HMtA` (Setări player 5 tab-uri), `dpl_2oy9DSPrDyGVHQP5ZPCzfR8hzeuS` (RO obligatoriu multi-sursă), `dpl_Gn2rVSwpYcQbSiBiAryjbkda8btm` (CADRU TV), `dpl_AdqczgeeiLRW4p8sjaCfRfkHUBdj` (fullscreen + VidSpark + sync un click).
 - **Deploymenturi anterioare:** `dpl_7ppPwAbuvjg1hZvEaVndHxFwdsXV` (wing nativ), `dpl_UxkquuThos9xiXxGURsc1tSnkrkD` (chip manual), `dpl_5R3v7j8EkKbXjQsveqT9oN8JZ5t3` (sandbox eliminat), `dpl_G5MFoWBXg2bJdZnyFS9Mw4Wzgbe5` (meniuri mobile), `dpl_2iXbXoPJiKjH9YV8tVQEc9LwYPiH` (UX embed), `dpl_9LBry8jYCHMzoRmuaaUQ6Rfb2Y2G` (hotfix iOS #185), `dpl_Bks9rQKzFqjNjxhpmaoqznUACWQM` (producția inițială).
-- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) → `eaf1cf5` (**fix build prod: fonturi la runtime**) → `d1dd2f7` (**toate setările funcționale**) → `2fc64c5` (**VeziAici.NET — emisiuni RO**) → `21efb36` (docs §9.18) → `0d25d1d` (**audit fullstack + Mod TV**) → `998b9d8` (**ieșire din setări**) → `cd74cfe` (**interfață Netflix + fix titluri**) → `4d57f82` (**tema Netflin pe Mod TV**) → `43fcceb` (**PWA: service worker + offline + instalare**) → `2ca92ab` (**home streaming Suspense + skeletons**) → `1d30db3` (**audit fullstack: SEO + CSP + viteza**) → `aadf271` (**CSP nonce + Data Cache; Rust evaluat**) → `9d34ab8` (**prefetch pe intenție + staleTimes**).
+- **Commit-uri:** `b4796983` (reconstrucție) → `a4288b8` (hotfix iOS) → `63007f5` (UX embed) → `644862e` (meniuri mobile) → `14f9f8d` (sandbox eliminat) → `f12df75` (chip manual) → `3ef4132` (wing nativ) → `0782d23` (fullscreen toate platformele) → `88097ec` (VidSpark nativ + proxy content-aware + buton Sync-to-Audio cu un click) → `87fce08` (**CADRU TV** — ruta /tv, taste telecomandă, e2e webOS) → `e3f3b46` (**RO obligatoriu multi-sursă**) → `2e0161d` (**Setări cinejoy.pk — 5 tab-uri funcționale**) → `8bc9bf4` (**meniu principal + sertar Setări site + /shorts**) → `7c4d179` (**fix mobil sertar/modal portal în body**) → `75b76f6` (**audit total — 6 fix-uri**) → `1a459d8` (retry tranziente) → `b2f9edd` (**Setări cinejoy.pk — o singură roată, grid 2×2, Subs/Sync/Sleep/Party/Playback + fix #418**) → `6e65b0f` (**design cinejoy.pk complet — reskin fullstack**) → `eaf1cf5` (**fix build prod: fonturi la runtime**) → `d1dd2f7` (**toate setările funcționale**) → `2fc64c5` (**VeziAici.NET — emisiuni RO**) → `21efb36` (docs §9.18) → `0d25d1d` (**audit fullstack + Mod TV**) → `998b9d8` (**ieșire din setări**) → `cd74cfe` (**interfață Netflix + fix titluri**) → `4d57f82` (**tema Netflin pe Mod TV**) → `43fcceb` (**PWA: service worker + offline + instalare**) → `2ca92ab` (**home streaming Suspense + skeletons**) → `1d30db3` (**audit fullstack: SEO + CSP + viteza**) → `aadf271` (**CSP nonce + Data Cache; Rust evaluat**) → `9d34ab8` (**prefetch pe intenție + staleTimes**) → `33481ab` (**pagini anime + Distribuie + sitemap complet**).
 - **Rollback disponibil:** `dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv` (producția anterioară reconstrucției) — `vercel redeploy dpl_GUe3eVMsUMsdFc8c6jCn4dK2q8vv`.
