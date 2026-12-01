@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useIntentPrefetch } from "@/lib/intent-prefetch";
 import { DetailModal } from "./detail-modal";
 import { ChevronLeft, ChevronRight, Star, Plus, Check, Play } from "lucide-react";
 
@@ -36,13 +37,17 @@ export function MediaCard({ item, priority = false, wide = false, index }: { ite
   const site = useMemo(() => normalizePreferences(sitePrefs), [sitePrefs]);
   const [modalOpen, setModalOpen] = useState(false);
   const isSaved = saved ?? (() => { try { return inWatchlist(profile.active, { kind: item.kind, id: item.id }); } catch { return false; } })();
+  // prefetch pe intenție (hover ținut / focus TV / touch), nu la viewport
+  const prefetchProps = useIntentPrefetch(`/watch/${item.kind}/${item.id}`);
 
   return (
     <div className={`media-card ${wide ? "wide" : ""}`} data-tv-focus>
       <Link
         href={`/watch/${item.kind}/${item.id}`}
+        prefetch={false}
         className="card-link"
         aria-label={`${item.title} — deschide`}
+        {...prefetchProps}
         onClick={(event) => {
           if (site.detailViewType !== "modal") return;
           event.preventDefault();

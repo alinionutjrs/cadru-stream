@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Router Cache client: paginile dinamice navigăm de-abia acum rămân valabile 30s
+  // → back-navigation și navigările repetate instant (din cache, fără re-fetch)
+  experimental: {
+    staleTimes: { dynamic: 30, static: 300 },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" },
