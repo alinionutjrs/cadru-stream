@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./netflix.css";
@@ -81,7 +82,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             CADRU nu găzduiește, nu stochează și nu distribuie fișiere media. Tot conținutul este
             preluat din surse terțe; subtitrările românești sunt agregate din mai multe surse.
           </p>
-          <a className="footer-contact" href="mailto:contact@cadru.stream">contact@cadru.stream</a>
+          <p className="footer-links">
+            <a className="footer-contact" href="mailto:contact@cadru.stream">contact@cadru.stream</a>
+            <Link href="/settings" className="footer-settings">⚙ Setări</Link>
+          </p>
         </footer>
       </body>
     </html>

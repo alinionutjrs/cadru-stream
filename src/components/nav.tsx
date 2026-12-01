@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Settings2, Tv, UserRound, X } from "lucide-react";
+import { Search, Settings2, SlidersHorizontal, Tv, UserRound, X } from "lucide-react";
 import { enableTvNavigation } from "@/lib/tv";
 
 import { useActiveProfile, useStorageField } from "@/lib/storage/hooks";
@@ -118,6 +118,17 @@ export function Nav() {
           >
             <Tv size={16} aria-hidden />
             <span className="sr-only">Mod TV</span>
+          </button>
+          <button
+            type="button"
+            className="nav-chip nav-chip-settings"
+            onClick={() => { setPortalOpen(false); setDrawerOpen(true); }}
+            aria-haspopup="dialog"
+            title="Setări — aspect, redare, subtitrări"
+            data-tv-focus
+          >
+            <SlidersHorizontal size={16} aria-hidden />
+            <span className="sr-only">Setări</span>
           </button>
           <div className="nav-portal-anchor">
             <button

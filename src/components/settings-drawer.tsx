@@ -77,13 +77,20 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
       <aside className="settings-drawer" role="dialog" aria-label="Setările site-ului" data-tv-escape="true">
         <div className="drawer-head">
           <h2>Setări</h2>
+          <div className="drawer-quicknav" role="navigation" aria-label="Sari direct la secțiune">
+            {[["sec-aspect", "Aspect"], ["sec-play", "Redare"], ["sec-controls", "Comenzi player"], ["sec-subs", "Subtitrări"]].map(([id, label]) => (
+              <button key={id} type="button" className="drawer-quick" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} data-tv-focus>
+                {label}
+              </button>
+            ))}
+          </div>
           <button type="button" className="drawer-close" onClick={onClose} aria-label="Închide setările" data-tv-focus>
             <X size={18} aria-hidden />
           </button>
         </div>
         <div className="drawer-body">
           {/* ---------------- Aspect (interfața site) ---------------- */}
-          <section className="pref-section">
+          <section className="pref-section" id="sec-aspect">
             <h3>Aspect</h3>
             <p className="pref-section-desc">Paleta de culori și modul de prezentare al întregii interfețe.</p>
 
@@ -167,7 +174,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           </section>
 
           {/* ---------------- Redare (player) ---------------- */}
-          <section className="pref-section">
+          <section className="pref-section" id="sec-play">
             <h3>Redare</h3>
             <p className="pref-section-desc">Comportamentul playerului la terminarea episoadelor și la salturi.</p>
             <Toggle
@@ -194,7 +201,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           </section>
 
           {/* ---------------- Comenzi player ---------------- */}
-          <section className="pref-section">
+          <section className="pref-section" id="sec-controls">
             <h3>Comenzile playerului</h3>
             <p className="pref-section-desc">Ascunde butoanele pe care nu le folosești din bara playerului.</p>
             <div className="pref-controls">
@@ -218,7 +225,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
           </section>
 
           {/* ---------------- Subtitrări ---------------- */}
-          <section className="pref-section">
+          <section className="pref-section" id="sec-subs">
             <h3>Subtitrări</h3>
             <p className="pref-section-desc">Selectarea automată și aspectul textului.</p>
             <Toggle

@@ -19,7 +19,7 @@ await store(page, () => localStorage.clear());
 const openDrawer = async () => {
   // polling până la hidratare: click-urile pre-React nu deschid portalul (cursă de timing)
   for (let i = 0; i < 12; i++) {
-    await page.evaluate(() => document.querySelectorAll('.nav-chip')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('.nav-portal-anchor .nav-chip')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await page.waitForTimeout(400);
     if (await page.evaluate(() => !!document.querySelector('.portal-menu'))) break;
   }
