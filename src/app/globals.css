@@ -2501,3 +2501,6 @@ a:hover .row-title, .row-head:hover .row-title { color: #fff; }
 .cast-name { font-size: 13px; font-weight: 600; }
 .cast-role { font-size: 11px; color: var(--text-2); }
 @media (max-width: 720px) { .title-head { flex-direction: column; align-items: flex-start; } .title-poster { width: 150px; } }
+
+.title-share { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: var(--radius-m); background: rgb(109 109 110 / .7); color: #fff; font-weight: 600; border: none; cursor: pointer; font-size: 14px; transition: transform var(--transition); }
+.title-share:hover { transform: scale(1.03); }

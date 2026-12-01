@@ -8,6 +8,7 @@ import { ContinueWatching } from "@/components/continue-watching";
 import { PersonalizedRow } from "@/components/personalized";
 import { TvLanding } from "@/components/tv/tv-os";
 import { vzShows, vzShowPoster } from "@/lib/veziaici";
+import { AnimeCard } from "@/components/anime-card";
 
 export const dynamic = "force-dynamic";
 
@@ -128,21 +129,14 @@ async function AnimeSection() {
   return (
     <Row title="Catalog anime" subtitle="AniList · tendințe" href="/explore?type=anime">
       {anime.map((a) => (
-        <Link
+        <AnimeCard
           key={a.id}
-          href={`/search?q=${encodeURIComponent(a.title.romaji || a.title.english || "")}`}
-          className="anime-card"
-          data-tv-focus
-          aria-label={a.title.romaji || a.title.english || "Anime"}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.coverImage.large} alt="" loading="lazy" className="anime-poster" />
-          <span className="card-title">{a.title.romaji || a.title.english}</span>
-          <span className="card-meta">
-            {a.seasonYear || ""}
-            {a.averageScore ? ` · ${(a.averageScore / 10).toLocaleString("ro-RO", { maximumFractionDigits: 1 })} ★` : ""}
-          </span>
-        </Link>
+          id={a.id}
+          title={a.title.romaji || a.title.english || "Anime"}
+          cover={a.coverImage.large}
+          year={a.seasonYear}
+          score={a.averageScore}
+        />
       ))}
     </Row>
   );

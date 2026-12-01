@@ -184,7 +184,7 @@ export async function tvmazeScheduleByImdb(imdbId: string): Promise<{ nextEpisod
 
 /* ------------------------------ AniList ------------------------------ */
 
-export interface AniListMedia { id: number; title: { romaji: string; english: string }; coverImage: { large: string }; bannerImage: string | null; averageScore: number; seasonYear: number; description?: string }
+export interface AniListMedia { id: number; title: { romaji: string; english: string }; coverImage: { extraLarge?: string; large: string }; bannerImage: string | null; averageScore: number; seasonYear: number; description?: string }
 
 export async function aniTrending(perPage = 18): Promise<AniListMedia[]> {
   const query = `query ($perPage: Int) { Page(page: 1, perPage: $perPage) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { id title { romaji english } coverImage { large } bannerImage averageScore seasonYear description(asHtml: false) } } }`;
@@ -201,6 +201,32 @@ export async function aniTrending(perPage = 18): Promise<AniListMedia[]> {
     return json.data?.Page?.media || [];
   } catch {
     return [];
+  }
+}
+
+export interface AniListMediaFull extends AniListMedia {
+  genres?: string[];
+  episodes?: number | null;
+  format?: string | null;
+  status?: string | null;
+}
+
+/** Detalii anime după ID AniList (cu Data Cache — persistă între instanțe). */
+export async function aniMedia(id: number): Promise<AniListMediaFull | null> {
+  const query = `query ($id: Int) { Media(id: $id, type: ANIME) { id title { romaji english } coverImage { extraLarge large } bannerImage averageScore seasonYear description(asHtml: false) genres episodes format status } }`;
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ query, variables: { id } }),
+      signal: AbortSignal.timeout(9000),
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: { Media?: AniListMediaFull } };
+    return json.data?.Media || null;
+  } catch {
+    return null;
   }
 }
 

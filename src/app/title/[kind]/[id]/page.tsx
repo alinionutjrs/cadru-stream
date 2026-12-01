@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { tmdbFetchLocalized, imageUrl, genreNameRo } from "@/lib/tmdb";
 import { CardsRow } from "@/components/cards";
+import { ShareButton } from "@/components/share-button";
 
 export const dynamic = "force-dynamic";
 
@@ -168,6 +169,7 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
             <Link href={`/explore?type=${kind}&sort=trending`} className="title-more" data-tv-focus>
               Explorare
             </Link>
+            <ShareButton url={`${BASE}/title/${kindK}/${id}`} title={name} />
           </div>
         </div>
       </div>

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import { tmdbList } from "@/lib/tmdb";
+import { aniTrending } from "@/lib/catalog";
+import { vzShows } from "@/lib/veziaici";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +38,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     }));
-    return [...staticEntries, ...titleEntries];
+    const anime = await aniTrending(16).catch(() => []);
+    const animeEntries: MetadataRoute.Sitemap = anime.map((a) => ({
+      url: `${BASE}/title/anime/${a.id}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    }));
+    const vz = await vzShows().catch(() => []);
+    const vzTop = vz.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+    const vzEntries: MetadataRoute.Sitemap = vzTop.map((show) => ({
+      url: `${BASE}/ro-tv/${show.id}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.5,
+    }));
+    return [...staticEntries, ...titleEntries, ...animeEntries, ...vzEntries];
   } catch {
     return staticEntries;
   }
