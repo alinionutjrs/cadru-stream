@@ -2506,3 +2506,35 @@ a:hover .row-title, .row-head:hover .row-title { color: #fff; }
 
 .title-share { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: var(--radius-m); background: rgb(109 109 110 / .7); color: #fff; font-weight: 600; border: none; cursor: pointer; font-size: 14px; transition: transform var(--transition); }
 .title-share:hover { transform: scale(1.03); }
+
+/* =====================================================================
+   TV PERFORMANCE MODE (§9.30)
+   De ce: browserele TV (webOS/Tizen = Chromium 56–68, GPU/CPU slabe)
+   randeaza catastrofal blur/backdrop-filter (caz documentat: 1.3s -> 3.7s
+   la 2 straturi de blur; Tizen 4 nici nu are backdrop-filter). Regula de
+   aur pe TV: anima DOAR transform/opacity, restul instant. Aici oprim
+   tot ce costa GPU: glass/blur, umbre, tranziții, animații — pastram
+   spinner-ele, outline-ul de focus D-pad si blur-ul funcțional spoilere.
+   Se activeaza automat pe TV (tv-boot detecteaza UA) sau din Setari.
+   ===================================================================== */
+html.tv-mode *,
+html.tv-mode *::before,
+html.tv-mode *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition: none !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+html.tv-mode { --glass: rgb(21, 26, 34); --cj-glass: rgb(14, 14, 16); }
+html.tv-mode .short-media img { filter: none !important; }
+/* exceptii: feedback de incarcare (spinner) ramane animat */
+html.tv-mode .player-spinner { animation: spin 0.9s linear infinite !important; }
+html.tv-mode .spin { animation: sync-spin 1s linear infinite !important; }
+/* exceptii funcționale: blur spoilere raman (protecție, nu decor) */
+html.tv-mode.spoiler-free .continue-card .continue-title { filter: blur(5px) !important; }
+html.tv-mode .spoiler-hidden { filter: blur(4px) !important; }
+/* randare intarziata: randurile sub pliul ecranului nu costa nimic pana la scroll */
+html.tv-mode .row { content-visibility: auto; contain-intrinsic-size: auto 320px; }
