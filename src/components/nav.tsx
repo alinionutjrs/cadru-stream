@@ -152,7 +152,7 @@ export function Nav() {
                       type="button"
                       role="menuitem"
                       className={`portal-item profile ${p.id === profile.active ? "active" : ""}`}
-                      onClick={() => { profile.setProfile(p.id); setPortalOpen(false); }}
+                      onClick={() => { try { sessionStorage.setItem("cadru-next.profile-chosen", "1"); } catch { /* sesiune indisponibilă */ } profile.setProfile(p.id); setPortalOpen(false); }}
                       data-tv-focus
                     >
                       {p.name}

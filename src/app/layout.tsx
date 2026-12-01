@@ -6,6 +6,7 @@ import { Nav } from "@/components/nav";
 import { TvBoot } from "@/components/tv-boot";
 import { PwaBoot } from "@/components/pwa-boot";
 import { Brand } from "@/components/brand";
+import { ProfileSplash } from "@/components/profile-splash";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cadru-stream.vercel.app"),
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TvBoot />
         <PwaBoot />
         <Nav />
+        <ProfileSplash />
         <main id="main">{children}</main>
         <footer className="site-footer">
           <div className="footer-brand-row">

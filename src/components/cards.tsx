@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { useIntentPrefetch } from "@/lib/intent-prefetch";
+import { useIntentPrefetch, useTrailerPreview } from "@/lib/intent-prefetch";
 import { DetailModal } from "./detail-modal";
 import { ChevronLeft, ChevronRight, Star, Plus, Check, Play } from "lucide-react";
 
@@ -39,6 +39,8 @@ export function MediaCard({ item, priority = false, wide = false, index }: { ite
   const isSaved = saved ?? (() => { try { return inWatchlist(profile.active, { kind: item.kind, id: item.id }); } catch { return false; } })();
   // prefetch pe intenție (hover ținut / focus TV / touch), nu la viewport
   const prefetchProps = useIntentPrefetch(`/watch/${item.kind}/${item.id}`);
+  // previzualizare trailer după 1.5s de dwell (semnătura Netflix)
+  const { trailerUrl, onPointerEnter: trailerIn, onPointerLeave: trailerOut } = useTrailerPreview(item.kind, item.id);
 
   return (
     <div className={`media-card ${wide ? "wide" : ""}`} data-tv-focus>
@@ -47,7 +49,10 @@ export function MediaCard({ item, priority = false, wide = false, index }: { ite
         prefetch={false}
         className="card-link"
         aria-label={`${item.title} — deschide`}
-        {...prefetchProps}
+        onPointerEnter={() => { prefetchProps.onPointerEnter(); trailerIn(); }}
+        onPointerLeave={() => { prefetchProps.onPointerLeave(); trailerOut(); }}
+        onFocus={prefetchProps.onFocus}
+        onTouchStart={prefetchProps.onTouchStart}
         onClick={(event) => {
           if (site.detailViewType !== "modal") return;
           event.preventDefault();
@@ -56,6 +61,11 @@ export function MediaCard({ item, priority = false, wide = false, index }: { ite
       >
           <span className="card-frame">
           <CardImage item={item} priority={priority} wide={wide} />
+          {trailerUrl && (
+            <span className="card-trailer" aria-hidden>
+              <iframe src={trailerUrl} allow="autoplay; encrypted-media" tabIndex={-1} title="" />
+            </span>
+          )}
           {/* Panou info la hover (semnătura Netflix): match % + an + tip + acțiuni rapide.
               aria-hidden + pointer-events:none — tot cardul rămâne link. */}
           {item.vote_average > 0 && (
