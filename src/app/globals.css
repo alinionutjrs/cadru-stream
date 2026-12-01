@@ -32,6 +32,7 @@
 html { scroll-behavior: smooth; }
 
 html.tv-mode :focus { outline: none; }
+html.tv-mode [data-tv-focus]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 html.tv-mode [data-tv-focus]:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -2530,6 +2531,8 @@ html.tv-mode *::after {
 }
 html.tv-mode { --glass: rgb(21, 26, 34); --cj-glass: rgb(14, 14, 16); }
 html.tv-mode .short-media img { filter: none !important; }
+html.tv-mode .hero-logo { filter: none !important; }
+/* fallback :focus pentru webOS 6 / Chromium <86 (fara :focus-visible) */
 /* exceptii: feedback de incarcare (spinner) ramane animat */
 html.tv-mode .player-spinner { animation: spin 0.9s linear infinite !important; }
 html.tv-mode .spin { animation: sync-spin 1s linear infinite !important; }

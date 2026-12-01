@@ -39,6 +39,10 @@ export function useIntentPrefetch(href: string, enabled = true) {
 
   const schedule = useCallback(() => {
     if (!enabled || prefetched.has(href)) return;
+    // TV (webOS/Tizen): fără prefetch la pointer-sweep/touch — HTTP-ul TV e lent și
+    // prefetch-urile concurează cu imaginile vizibile (lag). Focus D-pad rămâne neafectat.
+    if (typeof document !== "undefined" && document.documentElement.classList.contains("tv-mode")) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches) return;
     if (timer.current !== null) return; // deja programat
     timer.current = window.setTimeout(() => {
       timer.current = null;

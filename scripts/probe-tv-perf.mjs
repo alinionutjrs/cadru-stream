@@ -85,6 +85,85 @@ const auto = await tv.evaluate(() => ({
 }));
 rep('AUTO: UA Tizen → tv-mode + tv-detected', auto.tv && auto.det, JSON.stringify(auto));
 
+// 10) webOS pointer-sweep: hover pe card → ZERO prefetch-uri RSC (spy pe window.fetch)
+const hero = await tv.evaluate(() => {
+  const e = document.createElement('span');
+  e.className = 'hero-logo';
+  document.body.appendChild(e);
+  const f = getComputedStyle(e).filter;
+  e.remove();
+  return f;
+});
+rep('tv-mode: hero-logo fără drop-shadow', hero === 'none', hero);
+await tv.evaluate(() => {
+  window.__rsc = 0;
+  const orig = window.fetch.bind(window);
+  window.fetch = (...args) => {
+    try {
+      const h = (args[1] || {}).headers;
+      if (h && (h instanceof Headers ? h.has('RSC') : typeof h === 'object' && 'RSC' in h)) window.__rsc++;
+    } catch {}
+    return orig(...args);
+  };
+});
+// (spy pe p = context desktop cu tv-mode activat manual; /filme e 404 sub UA TV — design TV funnelez pe /tv)
+await p.evaluate(() => {
+  window.__urls = [];
+  window.__total = 0;
+  const orig = window.fetch.bind(window);
+  window.fetch = (...args) => {
+    try {
+      window.__total++;
+      const inp = args[0];
+      const url = typeof inp === 'string' ? inp : inp?.url || inp?.href || String(inp);
+      const h = (args[1] || {}).headers;
+      const isRsc = h ? (h instanceof Headers ? h.has('rsc') : !!(h.rsc || h.RSC)) : false;
+      window.__urls.push(isRsc ? `RSC ${url}` : url);
+    } catch {}
+    return orig(...args);
+  };
+  document.documentElement.classList.add('tv-mode');
+});
+await p.mouse.move(10, 500);
+// hover pe 6 carduri (dwell 120ms fiecare): guard broken ar da ~6 prefetch-uri; hero-ul poate aduce 1 RSC de fundal (rotație slide)
+const cardsAll = await p.$$('.media-card');
+for (const c of cardsAll.slice(0, 6)) {
+  await c.hover();
+  await p.waitForTimeout(350);
+}
+await p.waitForTimeout(400);
+const tvUrls = await p.evaluate(() => window.__urls.slice());
+const hasWatchTv = tvUrls.filter((u) => u.startsWith('RSC'));
+rep('TV pointer sweep: max 1 RSC de fundal la 6 hover-uri (guard activ)', hasWatchTv.length <= 1, `${hasWatchTv.length} RSC din 6 hover-uri`);
+
+// control negativ: fără tv-mode, prefetch la hover merge (guard-ul nu strică desktopul)
+await p.evaluate(() => document.documentElement.classList.remove('tv-mode'));
+const cards2 = await p.$$('.media-card');
+let deskSeen = 0;
+for (const c of cards2.slice(0, 6)) {
+  const before = (await p.evaluate(() => window.__urls.length));
+  await c.hover();
+  await p.waitForTimeout(450);
+  deskSeen += await p.evaluate((b) => window.__urls.slice(b).filter((u) => u.startsWith('RSC')).length, before);
+}
+rep('desktop: prefetch la hover funcționează în continuare', deskSeen >= 4, `${deskSeen} prefetch RSC la 6 hover-uri`);
+await p.evaluate(() => document.documentElement.classList.add('tv-mode'));
+
+// 11) fallback focus pentru Chromium <86 (fara :focus-visible)
+const focusCss = await tv.evaluate(() => {
+  const cands = [...document.querySelectorAll('[data-tv-focus]')].filter((e) => (e.tagName === 'A' || e.tagName === 'BUTTON') && !e.disabled);
+  for (const e of cands) {
+    e.focus();
+    if (document.activeElement === e) {
+      const o = getComputedStyle(e).outlineStyle + '/' + getComputedStyle(e).outlineWidth;
+      e.blur();
+      return o;
+    }
+  }
+  return 'no-focusable';
+});
+rep('tv-mode: outline prezent la :focus (fallback <86)', !focusCss.startsWith('none') && focusCss !== 'missing' && focusCss !== 'no-focusable', focusCss);
+
 await b.close();
 console.log(`\nTV-PERF-PROBE: ${ok}/${total} OK`);
 process.exit(ok === total ? 0 : 1);
