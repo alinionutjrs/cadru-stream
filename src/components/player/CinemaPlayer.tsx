@@ -609,7 +609,6 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
       const list = JSON.parse(raw || "[]") as { item: { kind: string; id: number }; time: number; season?: string; episode?: string }[];
       const match = list.find((h) => h.item.kind === item.kind && h.item.id === item.id && (isTv ? h.season === season && h.episode === episode : true));
       if (match && match.time > 10) resumeAt.current = match.time;
-      console.log("RESUME-EFFECT", profileId, item.kind, item.id, "setat:", resumeAt.current);
     } catch { /* fără istoric */ }
   }, [profileId, item.kind, item.id, season, episode, isTv]);
 
@@ -658,9 +657,10 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   const onLoadedMetadata = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
+    // Reia de la pozitia din istoric; resumeAt se consuma la 'playing' REAL (nu aici):
+    // daca sursa nativa pica inainte de redare, embed-ul care urmeaza primeste inca startAt.
     if (resumeAt.current && resumeAt.current < (video.duration || Infinity) - 30) {
       video.currentTime = resumeAt.current;
-      resumeAt.current = null;
     }
     video.playbackRate = prefs.rate;
     if (props.autoplay) video.play().catch(() => undefined);
@@ -955,10 +955,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   /* --------------------- Randare --------------------- */
 
   const embedUrl = useMemo(
-    () => {
-      console.log("RESUME-MEMO", phase, source, resumeAt.current);
-      return phase === "embed" ? buildEmbedUrl(source, item.kind, String(item.id), season, episode, resumeAt.current && resumeAt.current > 10 ? Math.floor(resumeAt.current) : 0) : null;
-    },
+    () => (phase === "embed" ? buildEmbedUrl(source, item.kind, String(item.id), season, episode, resumeAt.current && resumeAt.current > 10 ? Math.floor(resumeAt.current) : 0) : null),
     [phase, source, item.kind, item.id, season, episode]
   );
 
@@ -1113,7 +1110,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
             onRateChange={() => { const v = videoRef.current; if (v) setMediaState((p) => ({ ...p, rate: v.playbackRate })); }}
             onEnded={onEnded}
             onWaiting={() => setPhase((p) => (p === "playing" ? "loading" : p))}
-            onPlaying={() => { setPhase("playing"); setStatusMessage(""); }}
+            onPlaying={() => { setPhase("playing"); setStatusMessage(""); resumeAt.current = null; }}
             onCanPlay={() => {
               setStatusMessage((current) => (current.startsWith("Se verifică") ? "" : current));
               const v = videoRef.current;
