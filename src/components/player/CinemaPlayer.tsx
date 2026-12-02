@@ -200,7 +200,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   }, [item.kind, item.id, season, episode, isTv]);
 
   const switchToEmbed = useCallback((target: string, auto: boolean, fromLabel = "Wing") => {
-    const url = buildEmbedUrl(target, item.kind, String(item.id), season, episode);
+    const url = buildEmbedUrl(target, item.kind, String(item.id), season, episode, resumeAt.current && resumeAt.current > 10 ? Math.floor(resumeAt.current) : 0);
     if (!url) return;
     telemetry("source_switch", 1);
     setSource(target);
@@ -634,6 +634,26 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     } catch { /* stocare indisponibilă */ }
   }, [profileId, item, season, episode, isTv, source]);
 
+  /** Progres din mesajele embedului (VidFast PLAYER_EVENT) — scrie direct în istoric. */
+  const saveEmbedProgress = useCallback((time: number, duration: number, completed: boolean) => {
+    if (!Number.isFinite(time) || time <= 0) return;
+    const now = Date.now();
+    if (!completed && now - progressSaved.current < 5000) return;
+    progressSaved.current = now;
+    try {
+      const key = profileId === "default" ? "cadru-next.history" : `cadru.profile.${profileId}.cadru-next.history`;
+      const list = JSON.parse(localStorage.getItem(key) || "[]") as Array<Record<string, unknown>>;
+      const entryKey = historyKey(item, season, episode);
+      const idOf = (h: Record<string, unknown>) => historyKey(h.item as { kind: MediaKind; id: number }, h.season as string | undefined, h.episode as string | undefined);
+      const next = [
+        { item, season: isTv ? season : undefined, episode: isTv ? episode : undefined, time, duration, updated: now, completed, provider: source },
+        ...list.filter((h) => idOf(h) !== entryKey),
+      ].slice(0, 500);
+      localStorage.setItem(key, JSON.stringify(next));
+      window.dispatchEvent(new Event("cadru-storage"));
+    } catch { /* stocare indisponibilă */ }
+  }, [profileId, item, season, episode, isTv, source]);
+
   const onLoadedMetadata = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -934,7 +954,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   /* --------------------- Randare --------------------- */
 
   const embedUrl = useMemo(
-    () => (phase === "embed" ? buildEmbedUrl(source, item.kind, String(item.id), season, episode) : null),
+    () => (phase === "embed" ? buildEmbedUrl(source, item.kind, String(item.id), season, episode, resumeAt.current && resumeAt.current > 10 ? Math.floor(resumeAt.current) : 0) : null),
     [phase, source, item.kind, item.id, season, episode]
   );
 
@@ -993,6 +1013,52 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
     }
   }, [source, failedSources, prefs.embedOrder, switchToEmbed]);
 
+  /* Puntea de mesaje VidFast (§9.33, patern Nightflix):
+     - { type: "PLAYER_EVENT", data: { event, currentTime, duration, ... } } — progres periodic
+     - payload legacy plat { id, timestamp/currentTime, duration, progress }
+     - { event: "status", data: 404 } — sursa nu are titlul → failover automat
+     Salvează progresul în istoric (Continuare vizionare funcționează și pe embed). */
+  useEffect(() => {
+    if (phase !== "embed") return;
+    const onEmbedMessage = (e: MessageEvent) => {
+      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow) return;
+      let root: Record<string, unknown> | null = null;
+      try {
+        if (typeof e.data === "string") root = JSON.parse(e.data) as Record<string, unknown>;
+        else if (e.data && typeof e.data === "object") root = e.data as Record<string, unknown>;
+      } catch { return; }
+      if (!root) return;
+      if ((root.event as string) === "status" && Number(root.data) >= 400) {
+        setStatusMessage("Sursa nu are titlul — se schimbă automat…");
+        manualEmbedFailover();
+        return;
+      }
+      let event = "timeupdate";
+      let currentTime = 0;
+      let duration = 0;
+      if ((root.type as string) === "PLAYER_EVENT") {
+        const d = (root.data || {}) as Record<string, unknown>;
+        event = String(d.event || "timeupdate").toLowerCase();
+        currentTime = Number(d.currentTime) || 0;
+        duration = Number(d.duration) || 0;
+      } else {
+        const d = (root.data && typeof root.data === "object" ? root.data : root) as Record<string, unknown>;
+        const ts = Number(d.timestamp ?? d.currentTime) || 0;
+        const pct = Number(d.progress) || 0;
+        if (!ts && !pct) return;
+        currentTime = ts;
+        duration = Number(d.duration) || (pct > 0 && ts > 0 ? ts / (pct / 100) : 0);
+      }
+      if (event === "ended") {
+        saveEmbedProgress(duration || currentTime, duration, true);
+        return;
+      }
+      if (currentTime > 0) saveEmbedProgress(currentTime, duration, false);
+    };
+    window.addEventListener("message", onEmbedMessage);
+    return () => window.removeEventListener("message", onEmbedMessage);
+  }, [phase, manualEmbedFailover, saveEmbedProgress]);
+
   return (
     <div
       ref={containerRef}
@@ -1015,6 +1081,10 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
             allowFullScreen
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             referrerPolicy="origin"
+            /* VidFast încarcă scripturi de pop-under care Anulează tap-urile și deschid ferestre
+               publicitare (fix Nightflix 3.0.1). Sandbox FĂRĂ allow-popups / allow-top-navigation
+               le blochează la nivel de browser; scripturile playerului rulează în continuare. */
+            sandbox={embedUrl.includes("vidfast.vc") ? "allow-scripts allow-same-origin allow-forms allow-presentation" : undefined}
             onLoad={() => { embedLoadedRef.current = true; }}
           />
           {embedStale && (

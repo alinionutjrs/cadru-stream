@@ -32,6 +32,19 @@ test("vidfast: este sursă embed validă și apare o singură dată în registry
   assert.equal(isKnownSource("vidfast"), true);
 });
 
+test("vidfast: startAt (resume) doar peste 10s, pe movie și tv", () => {
+  assert.equal(buildEmbedUrl("vidfast", "movie", "27205", "1", "1", 720), "https://vidfast.vc/movie/27205?autoPlay=true&startAt=720");
+  assert.equal(buildEmbedUrl("vidfast", "tv", "1396", "2", "7", 600), "https://vidfast.vc/tv/1396/2/7?startAt=600");
+  // sub prag → fără parametru
+  assert.equal(buildEmbedUrl("vidfast", "movie", "27205", "1", "1", 5), "https://vidfast.vc/movie/27205?autoPlay=true");
+  assert.equal(buildEmbedUrl("vidfast", "movie", "27205", "1", "1", 0), "https://vidfast.vc/movie/27205?autoPlay=true");
+});
+
+test("CONTRACT: celelalte surse IGNORĂ progresul (URL-urile rămân identice)", () => {
+  assert.equal(buildEmbedUrl("vidsrc", "movie", "27205", "1", "1", 720), "https://vidsrc.net/embed/movie/27205");
+  assert.equal(buildEmbedUrl("autoembed", "tv", "1396", "1", "1", 720), "https://player.autoembed.cc/embed/tv/1396/1/1");
+});
+
 test("CONTRACT: cele 8 surse embed originale + ordinea lor rămân INTACTE", () => {
   assert.deepEqual(EMBED_IDS, ["vidsrc", "autoembed", "vidy", "moviesapi", "embedwave", "vidcore", "vidrift", "viduki"]);
   assert.deepEqual(

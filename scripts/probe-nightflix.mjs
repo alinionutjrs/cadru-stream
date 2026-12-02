@@ -88,6 +88,49 @@ if (chip) {
   rep('UI: click actor → titlurile lui', actorHead && actorLinks >= 5, `${actorLinks} titluri`);
 }
 
+// 11) Nou & Popular: pagină + taburi + memento persistat
+const nouStatus = await fetch(`${BASE}/nou`).then((r) => r.status).catch(() => 0);
+rep('/nou răspunde 200', nouStatus === 200, `status ${nouStatus}`);
+await p.goto(`${BASE}/nou`, { waitUntil: 'networkidle', timeout: 45000 });
+await p.waitForTimeout(2500);
+const tabsN = await p.evaluate(() => document.querySelectorAll('.nh-tab').length);
+rep('Nou & Popular: 3 taburi (Tendințe/Apare curând/Amintiri)', tabsN === 3, `${tabsN} taburi`);
+await p.evaluate(() => [...document.querySelectorAll('.nh-tab')].find((t) => t.textContent.includes('Apare curând'))?.click());
+await p.waitForTimeout(700);
+const bellCount = await p.evaluate(() => document.querySelectorAll('.nh-bell').length);
+if (bellCount > 0) {
+  await p.evaluate(() => document.querySelector('.nh-bell')?.click());
+  await p.waitForTimeout(700);
+  const stored = await p.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('cadru-next.reminders') || '[]'); } catch { return []; }
+  });
+  rep('Amintește-mi: memento salvat per profil', Array.isArray(stored) && stored.length >= 1, `${(stored || []).length} memento(uri)`);
+  await p.evaluate(() => localStorage.removeItem('cadru-next.reminders'));
+} else {
+  rep('Amintește-mi: memento salvat per profil', false, 'niciun card „Apare curând"');
+}
+
+// 12) VidFast + istoric seed-uit (>10s) → iframe cu startAt (resume)
+await p.evaluate(() => {
+  localStorage.setItem('cadru-next.history', JSON.stringify([
+    { item: { kind: 'movie', id: 27205 }, time: 900, duration: 7200, updated: Date.now() - 1000, completed: false, provider: 'vidfast' },
+  ]));
+});
+await p.goto(`${BASE}/watch/movie/27205`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+await p.waitForTimeout(4000);
+await p.evaluate(() => document.querySelector('button.ctrl[aria-label="Setări"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+await p.waitForTimeout(600);
+await p.evaluate(() => [...document.querySelectorAll('.settings-card')].find((btn) => btn.textContent.includes('Server'))?.click());
+await p.waitForTimeout(600);
+await p.evaluate(() => [...document.querySelectorAll('.server-row')].find((r) => r.textContent.includes('VidFast'))?.click());
+await p.waitForTimeout(2500);
+const withStartAt = await p.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => (f.src || '').includes('vidfast.vc/movie/27205') && (f.src || '').includes('startAt=900')));
+rep('VidFast: resume cu startAt din istoric', withStartAt);
+// sandbox anti pop-under pe ACELAȘI iframe (fără allow-popups)
+const sandboxAttr = await p.evaluate(() => [...document.querySelectorAll('iframe')].find((f) => (f.src || '').includes('vidfast.vc'))?.getAttribute('sandbox') || '');
+rep('VidFast: iframe sandbox fără allow-popups (scut pop-under Nightflix 3.0.1)', !!sandboxAttr && !sandboxAttr.includes('allow-popups') && sandboxAttr.includes('allow-scripts'), sandboxAttr || 'lipsește');
+await p.evaluate(() => localStorage.removeItem('cadru-next.history'));
+
 await b.close();
 console.log(`\nNIGHTFLIX-PROBE: ${ok}/${total} OK`);
 process.exit(ok === total ? 0 : 1);

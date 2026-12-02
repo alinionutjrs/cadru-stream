@@ -74,7 +74,8 @@ export function buildEmbedUrl(
   kind: MediaKind,
   tmdbId: string,
   season = "1",
-  episode = "1"
+  episode = "1",
+  progressSeconds = 0
 ): string | undefined {
   if (!/^[1-9]\d{0,9}$/.test(tmdbId) || !["movie", "tv"].includes(kind) || !isEmbedSource(source)) {
     return undefined;
@@ -93,12 +94,14 @@ export function buildEmbedUrl(
       return `https://player.autoembed.cc/embed/${path}`;
     case "vidking":
       return `https://vidking.net/embed/${path}`;
-    case "vidfast":
+    case "vidfast": {
       // VidFast (vidfast.vc) — sursa built-in din Nightflix; pattern URL identic:
       // movie -> /movie/{id}?autoPlay=true ; tv -> /tv/{id}/{sezon}/{episod}
-      return kind === "movie"
-        ? `https://vidfast.vc/movie/${tmdbId}?autoPlay=true`
-        : `https://vidfast.vc/tv/${tmdbId}/${season}/${episode}`;
+      // startAt = secunde de la care se reia (resume, pattern Nightflix; doar vidfast)
+      const startAt = Number.isFinite(progressSeconds) && progressSeconds > 10 ? Math.floor(progressSeconds) : 0;
+      if (kind === "movie") return `https://vidfast.vc/movie/${tmdbId}?autoPlay=true${startAt ? `&startAt=${startAt}` : ""}`;
+      return `https://vidfast.vc/tv/${tmdbId}/${season}/${episode}${startAt ? `?startAt=${startAt}` : ""}`;
+    }
     case "vidy":
       return `https://www.vidy.st/${path}?autoplay=true`;
     case "moviesapi":

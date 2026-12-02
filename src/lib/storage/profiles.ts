@@ -17,8 +17,9 @@ export const STORAGE_FIELDS = [
   "cadru-next.searches",
   "cadru-next.tv-mode",
   "cadru-next.preferences",
-  // câmp nou (v2) — nu există în original, adăugat fără migrare distructivă:
+  // câmpuri noi (v2) — nu există în original, adăugate fără migrare distructivă:
   "cadru-next.sub-offsets",
+  "cadru-next.reminders",
 ] as const;
 
 export type StorageField = (typeof STORAGE_FIELDS)[number];
