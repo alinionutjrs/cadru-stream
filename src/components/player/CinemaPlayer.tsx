@@ -609,6 +609,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
       const list = JSON.parse(raw || "[]") as { item: { kind: string; id: number }; time: number; season?: string; episode?: string }[];
       const match = list.find((h) => h.item.kind === item.kind && h.item.id === item.id && (isTv ? h.season === season && h.episode === episode : true));
       if (match && match.time > 10) resumeAt.current = match.time;
+      console.log("RESUME-EFFECT", profileId, item.kind, item.id, "setat:", resumeAt.current);
     } catch { /* fără istoric */ }
   }, [profileId, item.kind, item.id, season, episode, isTv]);
 
@@ -954,7 +955,10 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
   /* --------------------- Randare --------------------- */
 
   const embedUrl = useMemo(
-    () => (phase === "embed" ? buildEmbedUrl(source, item.kind, String(item.id), season, episode, resumeAt.current && resumeAt.current > 10 ? Math.floor(resumeAt.current) : 0) : null),
+    () => {
+      console.log("RESUME-MEMO", phase, source, resumeAt.current);
+      return phase === "embed" ? buildEmbedUrl(source, item.kind, String(item.id), season, episode, resumeAt.current && resumeAt.current > 10 ? Math.floor(resumeAt.current) : 0) : null;
+    },
     [phase, source, item.kind, item.id, season, episode]
   );
 

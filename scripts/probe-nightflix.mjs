@@ -124,8 +124,13 @@ await p.evaluate(() => [...document.querySelectorAll('.settings-card')].find((bt
 await p.waitForTimeout(600);
 await p.evaluate(() => [...document.querySelectorAll('.server-row')].find((r) => r.textContent.includes('VidFast'))?.click());
 await p.waitForTimeout(2500);
-const withStartAt = await p.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => (f.src || '').includes('vidfast.vc/movie/27205') && (f.src || '').includes('startAt=900')));
-rep('VidFast: resume cu startAt din istoric', withStartAt);
+let withStartAt = false;
+for (let i = 0; i < 5 && !withStartAt; i++) {
+  await p.waitForTimeout(1200);
+  withStartAt = await p.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => (f.src || '').includes('vidfast.vc/movie/27205') && (f.src || '').includes('startAt=900')));
+}
+const dbgSrc = await p.evaluate(() => [...document.querySelectorAll('iframe')].map((f) => f.src.slice(0, 70)).join(' | ') || 'niciun iframe');
+rep('VidFast: resume cu startAt din istoric', withStartAt, dbgSrc);
 // sandbox anti pop-under pe ACELAȘI iframe (fără allow-popups)
 const sandboxAttr = await p.evaluate(() => [...document.querySelectorAll('iframe')].find((f) => (f.src || '').includes('vidfast.vc'))?.getAttribute('sandbox') || '');
 rep('VidFast: iframe sandbox fără allow-popups (scut pop-under Nightflix 3.0.1)', !!sandboxAttr && !sandboxAttr.includes('allow-popups') && sandboxAttr.includes('allow-scripts'), sandboxAttr || 'lipsește');
