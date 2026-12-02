@@ -33,10 +33,13 @@ export const EMBED_IDS: readonly string[] = SERVER_SOURCES.map((s) => s.id);
 export const NATIVE_IDS = ["wing", "direct"] as const;
 export const LEGACY_EXTRA_EMBEDS = ["vidking"] as const;
 
-/** Toate ID-urile de sursă valide, în ordinea originală: vidking, cele 8, wing, direct. */
+/** Toate ID-urile de sursă valide, în ordinea originală: vidking, cele 8, wing, direct.
+ *  "vidfast" (§9.32, sursă adăugată la cerere după Nightflix) e opțiune suplimentară în afara
+ *  failover-ului implicit — exact ca vidking: nu schimbă ordinea automată a celor 8. */
 export const ALL_SOURCE_IDS: readonly string[] = [
   "vidking",
   ...EMBED_IDS,
+  "vidfast",
   ...NATIVE_IDS,
 ];
 
@@ -45,7 +48,7 @@ export function isKnownSource(id: string): boolean {
 }
 
 export function isEmbedSource(id: string): boolean {
-  return EMBED_IDS.includes(id) || id === "vidking";
+  return EMBED_IDS.includes(id) || id === "vidking" || id === "vidfast";
 }
 
 export function isCinejoySource(id: string): boolean {
@@ -90,6 +93,12 @@ export function buildEmbedUrl(
       return `https://player.autoembed.cc/embed/${path}`;
     case "vidking":
       return `https://vidking.net/embed/${path}`;
+    case "vidfast":
+      // VidFast (vidfast.vc) — sursa built-in din Nightflix; pattern URL identic:
+      // movie -> /movie/{id}?autoPlay=true ; tv -> /tv/{id}/{sezon}/{episod}
+      return kind === "movie"
+        ? `https://vidfast.vc/movie/${tmdbId}?autoPlay=true`
+        : `https://vidfast.vc/tv/${tmdbId}/${season}/${episode}`;
     case "vidy":
       return `https://www.vidy.st/${path}?autoplay=true`;
     case "moviesapi":
@@ -153,6 +162,7 @@ export const SERVER_PRESENTATION: Record<string, ServerPresentation> = {
   vidrift: { alias: "Phoenix", realName: "Vidrift", variants: countVariants("vidrift") },
   viduki: { alias: "Nova", realName: "Viduki", variants: countVariants("viduki") },
   vidking: { alias: "Vidking", realName: "Vidking", variants: countVariants("vidking") },
+  vidfast: { alias: "VidFast", realName: "VidFast · vidfast.vc", variants: countVariants("vidfast") },
   wing: {
     alias: "Wing",
     realName: "Wing HLS",

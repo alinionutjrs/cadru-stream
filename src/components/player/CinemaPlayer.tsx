@@ -9,7 +9,7 @@ import {
   Moon, Users, Info, Type, Link as LinkIcon,
 } from "lucide-react";
 
-import { buildEmbedUrl, nextEmbedAfter, presentServer, SERVER_SOURCES, type MediaKind } from "@/lib/servers";
+import { buildEmbedUrl, isEmbedSource, nextEmbedAfter, presentServer, SERVER_SOURCES, type MediaKind } from "@/lib/servers";
 import { normalizeTvKey } from "@/lib/tv-keys";
 import { roSourceNames, langFlag, langName } from "@/lib/subtitle-meta";
 import { normalizePreferences } from "@/lib/storage/preferences";
@@ -227,7 +227,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
           const registry = readProfiles();
           const rawPrefs = readField<Record<string, unknown>>("cadru-next.preferences", registry.active);
           const pref = normalizePreferences(rawPrefs).preferredServer;
-          if (pref && pref !== "wing" && pref !== "vidking" && SERVER_SOURCES.some((srv) => srv.id === pref)) {
+          if (pref && pref !== "wing" && pref !== "vidking" && (SERVER_SOURCES.some((srv) => srv.id === pref) || pref === "vidfast")) {
             switchToEmbed(pref, false);
             return;
           }
@@ -1133,7 +1133,7 @@ export function CinemaPlayer(props: CinemaPlayerProps) {
               {[
                 { id: "wing", name: "Wing", sub: resolveInfo?.server && resolveInfo.server !== "vidora" ? `Cel mai rapid lane · ${resolveInfo.server}` : "Stream nativ · lane-uri gateway", active: source === "wing" && resolveInfo?.server !== "vidora" },
                 { id: "vidora", name: "VidSpark", sub: "MoviesAPI · stream nativ cu subtitrări", active: source === "wing" && resolveInfo?.server === "vidora" },
-                ...[...SERVER_SOURCES.map((s) => s.id), "vidking"].map((id) => ({ id, name: presentServer(id).alias, sub: presentServer(id).realName, active: source === id })),
+                ...[...SERVER_SOURCES.map((s) => s.id), "vidking", "vidfast"].map((id) => ({ id, name: presentServer(id).alias, sub: presentServer(id).realName, active: source === id })),
               ].map((srv) => (
                 <button key={srv.id} type="button" className={`server-row ${srv.active ? "active" : ""}`} onClick={() => switchSource(srv.id)} data-tv-focus>
                   <span className="server-flag" aria-hidden>🇺🇸</span>

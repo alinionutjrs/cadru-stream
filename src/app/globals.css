@@ -173,6 +173,22 @@ button { font-family: inherit; color: inherit; }
   padding: 6px;
   z-index: 120;
 }
+.search-actors { display: flex; gap: 8px; padding: 8px 10px 4px; flex-wrap: wrap; }
+.search-actor {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px 6px 7px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--hairline);
+  color: var(--text); cursor: pointer; font-size: 12.5px;
+  transition: background var(--transition), transform var(--transition);
+}
+.search-actor:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
+.search-actor-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,0.08); }
+.search-actor-avatar.empty { display: inline-block; }
+.search-actor-name { font-weight: 700; }
+.search-actor-role { color: var(--text-2); font-size: 11px; }
+.search-actor-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--text-2); font-size: 12px; cursor: pointer; padding: 8px 12px 0; }
+.search-actor-back:hover { color: var(--text); }
+.search-actor-head { padding: 6px 12px 0; font-weight: 700; color: var(--text); }
 .search-result {
   display: flex;
   flex-direction: column;

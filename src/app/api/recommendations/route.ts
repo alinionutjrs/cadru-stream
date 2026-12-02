@@ -10,6 +10,7 @@ const schema = z.object({
   kind: z.enum(["movie", "tv"]).optional(),
   basedOn: z.string().optional().default(""), // "movie:123,tv:456"
   limit: z.string().regex(/^\d{1,2}$/).optional().default("12"),
+  exclude: z.string().optional().default(""), // §9.32: "movie:123,tv:456" — exclud deja-vizionate
 });
 
 /**
@@ -24,6 +25,12 @@ export async function GET(request: NextRequest) {
   const parsed = await parseQuery(request, schema);
   if (!parsed.data) return parsed.error;
   const { kind, basedOn, limit } = parsed.data;
+  const exclude = new Set(
+    parsed.data.exclude
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean)
+  );
   const max = Number(limit);
 
   try {
@@ -56,7 +63,7 @@ export async function GET(request: NextRequest) {
         const item = list[i];
         if (!item) continue;
         const key = `${item.kind}:${item.id}`;
-        if (seen.has(key)) continue;
+        if (seen.has(key) || exclude.has(key)) continue;
         seen.add(key);
         results.push(item);
         if (results.length >= max) break;

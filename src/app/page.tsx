@@ -5,7 +5,7 @@ import { tmdbList, genreNameRo } from "@/lib/tmdb";
 import { Hero, type HeroItem } from "@/components/hero";
 import { CardsRow, Top10Row, Row } from "@/components/cards";
 import { ContinueWatching } from "@/components/continue-watching";
-import { PersonalizedRow } from "@/components/personalized";
+import { BecauseYouWatchedRows, PersonalizedRow } from "@/components/personalized";
 import { TvLanding } from "@/components/tv/tv-os";
 import { vzShows, vzShowPoster } from "@/lib/veziaici";
 import { AnimeCard } from "@/components/anime-card";
@@ -243,6 +243,7 @@ export default function HomePage() {
           </div>
         </section>
 
+        <BecauseYouWatchedRows />
         <PersonalizedRow />
         <Suspense fallback={<RowSkeleton title="Cele mai apreciate filme" wide />}>
           <TopRatedMoviesSection />

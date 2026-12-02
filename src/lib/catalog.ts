@@ -135,6 +135,45 @@ export async function searchMulti(query: string, kind: "movie" | "tv" | "multi" 
   return dedupeItems(items).slice(0, 30);
 }
 
+/* --------------------------- Căutare pe actori (§9.32, Nightflix) --------------------------- */
+
+export interface SearchPerson {
+  id: number;
+  name: string;
+  profile_path: string | null;
+  department: string;
+}
+
+/** Caută persoane (actori/regizori) pe TMDB /search/multi — interfața Nightflix caută și pe actori. */
+export async function searchPersons(query: string, limit = 3): Promise<SearchPerson[]> {
+  if (!query.trim() || query.length > 120) return [];
+  const data = await tmdbFetch<{ results?: Record<string, unknown>[] }>("/search/multi", {
+    params: { query, include_adult: "false" },
+    ttl: 60,
+  });
+  return (data.results || [])
+    .filter((r) => r.media_type === "person" && typeof r.name === "string")
+    .slice(0, limit)
+    .map((r) => ({
+      id: Number(r.id),
+      name: String(r.name),
+      profile_path: (r.profile_path as string | null) ?? null,
+      department: (r.known_for_department as string | undefined) || "Acting",
+    }))
+    .filter((p) => /^[1-9]\d{0,9}$/.test(String(p.id)));
+}
+
+/** Titlurile în care joacă o persoană (combined_credits, doar roluri de distribuție). */
+export async function getPersonTitles(personId: string): Promise<MediaItem[]> {
+  if (!/^[1-9]\d{0,9}$/.test(personId)) return [];
+  const data = await tmdbFetch<{ cast?: Record<string, unknown>[] }>(`/person/${personId}/combined_credits`, { ttl: 600 });
+  const items = (data.cast || [])
+    .filter((c) => c.media_type === "movie" || c.media_type === "tv")
+    .map((c) => normalizeItem(c))
+    .sort((a, b) => (b.vote_count || 0) * (b.vote_average || 0) - (a.vote_count || 0) * (a.vote_average || 0));
+  return dedupeItems(items).slice(0, 24);
+}
+
 /* ------------------------------ TVmaze ------------------------------ */
 
 export interface EpisodeInfo {
